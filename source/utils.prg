@@ -292,7 +292,7 @@ FUNCTION SR_ChangeStruct(cTableName, aNewStruct)
             ELSEIF aNewStruct[i, 2] != oWA:aFields[n, 2]
                IF aNewStruct[i, 2] $"CN" .AND. oWA:aFields[n, 2] $"CN" .AND. oWA:oSql:nSystemID == SQLRDD_RDBMS_POSTGR
 
-*                   IF "8.4" $ oWA:oSql:cSystemVers .OR. "9.0" $ oWA:oSql:cSystemVers
+//                   IF "8.4" $ oWA:oSql:cSystemVers .OR. "9.0" $ oWA:oSql:cSystemVers
                   IF oWA:oSql:lPostgresql8 .AND. !oWA:oSql:lPostgresql83
                      AAdd(aDirect, AClone(aNewStruct[i]))
                   ELSE
