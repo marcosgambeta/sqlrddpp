@@ -12,9 +12,9 @@ REQUEST ADS
 #xtranslate HB_HEVAL([<x,...>]) => heval(<x>)
 #endif
 
-STATIC s_hHashData := hb_hash()
+Static s_hHashData := hb_hash()
 
-STATIC s_TRACE_STRUCT := { ;
+Static s_TRACE_STRUCT := { ;
                          {"USUARIO",    "C", 10, 0},;
                          {"DATA",       "D", 08, 0},;
                          {"HORA",       "C", 08, 0},;
@@ -117,50 +117,50 @@ STATIC s_TRACE_STRUCT := { ;
 
 #define HB_COMPAT_C53
 
-STATIC s_nAliasTmp := 0
+Static s_nAliasTmp := 0
 
 FUNCTION OraEdit(nCursors, cTable, cWhere, aVarSust, nTop, nLeft, nBottom, ;
    nRight, axColumns, xUserFunc, acColumnSayPictures, acColumnHeaders, ;
    acHeadingSep, acColumnSep, acFootingSep, acColumnFootings, bPreBlock, ;
    bPostBlock )
 
-   LOCAL oTBR
-   LOCAL oTBC
-   LOCAL i
-   LOCAL nRet
-   LOCAL nKey
-   LOCAL bFunc
-   LOCAL nCursor
-   LOCAL cHdr
-   LOCAL nIndex
-   LOCAL lAppend
-   LOCAL lExcept
-   LOCAL cSql
-   LOCAL cCount
-   LOCAL n
-   LOCAL cBind
-   LOCAL nAt
-   LOCAL cFile
-   LOCAL nPosOrderBY
-   LOCAL cCols := ""
-   LOCAL nOldArea := Select()
-   LOCAL cAlias
-   LOCAL cQueryPage := ""
-   LOCAL nHigerBound
-   LOCAL nLowerBound
-   LOCAL nStep := 100
-   LOCAL aRet := {}
-   LOCAL cFiletoDelete := ""
-   LOCAL lInEof := .F.
-   LOCAL aTemp
-   LOCAL aPk
-   LOCAL cdesc := ""
-   LOCAL nRecno
-   LOCAL lDescIndex := .F.
-   LOCAL aTempCols := {}
-   LOCAL nApeStart := 1
-   LOCAL acolsadded := {}
-   LOCAL cTmp
+   Local oTBR
+   Local oTBC
+   Local i
+   Local nRet
+   Local nKey
+   Local bFunc
+   Local nCursor
+   Local cHdr
+   Local nIndex
+   Local lAppend
+   Local lExcept
+   Local cSql
+   Local cCount
+   Local n
+   Local cBind
+   Local nAt
+   Local cFile
+   Local nPosOrderBY
+   Local cCols := ""
+   Local nOldArea := Select()
+   Local cAlias
+   Local cQueryPage := ""
+   Local nHigerBound
+   Local nLowerBound
+   Local nStep := 100
+   Local aRet := {}
+   Local cFiletoDelete := ""
+   Local lInEof := .F.
+   Local aTemp
+   Local aPk
+   Local cdesc := ""
+   Local nRecno
+   Local lDescIndex := .F.
+   Local aTempCols := {}
+   Local nApeStart := 1
+   Local acolsadded := {}
+   Local cTmp
 
    //s_hHashData := hb_hash()
    SET SERVER LOCAL
@@ -168,7 +168,7 @@ FUNCTION OraEdit(nCursors, cTable, cWhere, aVarSust, nTop, nLeft, nBottom, ;
    IF Empty(axColumns) .OR. !HB_IsArray(axColumns)
       cCols := " * "
    ELSE
-      FOR EACH i IN axColumns
+      For Each i In axColumns
          IF "||" $ I
             cTmp := "TMP" + StrZero(nApeStart++, 3)
             cCols += i + " as " + cTmp + ","
@@ -176,23 +176,23 @@ FUNCTION OraEdit(nCursors, cTable, cWhere, aVarSust, nTop, nLeft, nBottom, ;
          ELSE
             cCols += i + ","
          ENDIF
-      NEXT
+      Next
 
       //cCols := SubStr(cCols, 1, Len(cCols) - 1)
 
-      FOR EACH acolsadded IN aTempCols
-         FOR EACH n IN acolsadded[2]
+      For Each acolsadded In aTempCols
+         For Each n In acolsadded[2]
             cCols += n + ","
-         NEXT
-      NEXT
+         Next
+      Next
 
       aPk := GETPRIMARYKEY(cTable)
 
-      FOR EACH cTmp IN aPk
+      For Each cTmp In aPk
          IF At(Upper(cTmp), Upper(cCols)) == 0
             cCols += cTmp + ","
          ENDIF
-      NEXT
+      Next
 
       cCols := SubStr(cCols, 1, Len(cCols) - 1)
    ENDIF
@@ -202,10 +202,10 @@ FUNCTION OraEdit(nCursors, cTable, cWhere, aVarSust, nTop, nLeft, nBottom, ;
 
    IF !Empty(cWhere) .AND. HB_IsArray(aVarSust)
 
-      FOR i := 1 TO Len(aVarSust)
+      For i := 1 To Len(aVarSust)
          cBind := ":" + AllTrim(Str(i))
          cWhere := StrTran(cWhere, cBind, sr_cdbvalue(aVarSust[i]))
-      NEXT i
+      Next i
      // nat := at
    ENDIF
    IF !Empty(cWhere)
@@ -225,9 +225,9 @@ FUNCTION OraEdit(nCursors, cTable, cWhere, aVarSust, nTop, nLeft, nBottom, ;
       ELSE
          aPk := GETPRIMARYKEY(cTable)
          IF Len(aPk) > 0
-            FOR EACH aTemp IN aPk
+            For Each aTemp In aPk
                cdesc += atemp + " ,"
-            NEXT
+            Next
             cdesc := SubStr(cdesc, 1, Len(cdesc) - 1)
          ENDIF
          IF !Empty(cDesc)
@@ -311,9 +311,9 @@ FUNCTION OraEdit(nCursors, cTable, cWhere, aVarSust, nTop, nLeft, nBottom, ;
 
       axColumns := Array(FCount())
 
-      FOR EACH i IN axColumns
+      For Each i In axColumns
          i := FieldName(SR_ENUMINDEX(i))
-      NEXT
+      Next
 
    ENDIF
 
@@ -440,7 +440,7 @@ FUNCTION OraEdit(nCursors, cTable, cWhere, aVarSust, nTop, nLeft, nBottom, ;
 
    // Build columns
    //
-   FOR EACH i IN axColumns
+   For Each i In axColumns
 
       IF !Empty(i)
 
@@ -533,7 +533,7 @@ FUNCTION OraEdit(nCursors, cTable, cWhere, aVarSust, nTop, nLeft, nBottom, ;
 
       ENDIF
 
-   NEXT
+   Next
 
    DispEnd()
 
@@ -569,7 +569,7 @@ FUNCTION OraEdit(nCursors, cTable, cWhere, aVarSust, nTop, nLeft, nBottom, ;
    // PROCESSING LOOP //
    /////////////////////
 
-   DO WHILE nRet != DE_ABORT
+   Do While nRet != DE_ABORT
 
       IF nRet = DE_CONT
 
@@ -646,10 +646,10 @@ FUNCTION OraEdit(nCursors, cTable, cWhere, aVarSust, nTop, nLeft, nBottom, ;
       ENDIF
 
       IF nRet == DE_ABORT
-         EXIT
+         Exit
 
       ELSEIF nRet == DE_REFRESH
-         LOOP
+         Loop
 
       //ELSEIF nRet == DE_APPEND .AND. !oTBR:Cargo
       //
@@ -679,11 +679,11 @@ FUNCTION OraEdit(nCursors, cTable, cWhere, aVarSust, nTop, nLeft, nBottom, ;
          nRet := dbe_CallUDF(bFunc, DE_EXCEPT, oTBR:colPos, GetCurValue(calias), oTBR, csql, cCount, cfile, calias, @nHigerBound, @nLowerBound, nStep, ctable)
 
          IF nRet == DE_ABORT
-            EXIT
+            Exit
          ENDIF
 
          IF dbe_ProcessKey(nKey, oTBR) = DE_ABORT
-            EXIT
+            Exit
          ENDIF
 
          IF HB_IsBlock(SetKey(nKey))
@@ -694,7 +694,7 @@ FUNCTION OraEdit(nCursors, cTable, cWhere, aVarSust, nTop, nLeft, nBottom, ;
 
       ENDIF
 
-   ENDDO
+   EndDo
 
    SetCursor(nCursor)
    SetPos(row(), 0)
@@ -717,23 +717,23 @@ FUNCTION OraEdit(nCursors, cTable, cWhere, aVarSust, nTop, nLeft, nBottom, ;
    ENDIF
 
 // Clipper's NG says that DBEdit always returns NIL, but doesn't.
-RETURN 0 //.T.
+Return 0 //.T.
 
 //-----------------------------------------------------//
-STATIC FUNCTION dbe_CallUDF(bFunc, nMode, nColPos, avalue, oTBR, csql, cCount, cfile, calias, nHigerBound, nLowerBound, nStep, cTable)
+Static Function dbe_CallUDF(bFunc, nMode, nColPos, avalue, oTBR, csql, cCount, cfile, calias, nHigerBound, nLowerBound, nStep, cTable)
 //-----------------------------------------------------//
 
-   LOCAL nRet
-   LOCAL nRec
-   LOCAL nKey
-   LOCAL nLastRec
-   LOCAL lDeleted
-   LOCAL lChanged
-   LOCAL aret := {}
-   LOCAL aField
-   LOCAL aVal
-   LOCAL cValues
-   LOCAL aValues := {}
+   Local nRet
+   Local nRec
+   Local nKey
+   Local nLastRec
+   Local lDeleted
+   Local lChanged
+   Local aret := {}
+   Local aField
+   Local aVal
+   Local cValues
+   Local aValues := {}
 
    nRet := DE_CONT
 
@@ -743,15 +743,15 @@ STATIC FUNCTION dbe_CallUDF(bFunc, nMode, nColPos, avalue, oTBR, csql, cCount, c
 
       IF nKey == K_ENTER .OR. nKey == K_ESC
          Inkey()
-         RETURN DE_ABORT
+         Return DE_ABORT
       ENDIF
 
-      DO WHILE nKey != 0
+      Do While nKey != 0
          Inkey()
          dbe_ProcessKey(nKey, oTBR)
          nRet := dbe_return(Eval(bFunc, DE_EXCEPT, nColPos, GetCurValue(calias)))
          IF nRet == DE_ABORT
-            EXIT
+            Exit
          ELSEIF nRet == DE_REFRESH
             //refreshFullData(csql, calias)
             oTBR:RefreshAll()
@@ -761,13 +761,13 @@ STATIC FUNCTION dbe_CallUDF(bFunc, nMode, nColPos, avalue, oTBR, csql, cCount, c
             oTBR:ForceStable()
          ENDIF
          nKey := NextKey()
-      ENDDO
+      EndDo
 
       IF nRet != DE_ABORT
          nRet := dbe_return(Eval(bFunc, DE_INIT, nColPos, GetCurValue(calias), oTBR))
       ENDIF
 
-      RETURN nRet
+      Return nRet
 
    ELSEIF nMode == DE_EXCEPT
 
@@ -827,12 +827,12 @@ STATIC FUNCTION dbe_CallUDF(bFunc, nMode, nColPos, avalue, oTBR, csql, cCount, c
          //   aField := hb_atokens(csql, ",")
          //   aVal := hb_atokens(cvalues, ",")
          //   (calias)->(DBAppend())
-         //   FOR i := 1 TO Len(afield)
+         //   For i := 1 To Len(afield)
          //      BEGIN SEQUENCE WITH __BreakBlock()
          //         (calias)->(FieldPut((calias)->(FieldPos(aField[i])), aval[i]))
          //      RECOVER
          //      END SEQUENCE
-         //   NEXT i
+         //   Next i
          //ENDIF
          //
          SR_GetConnection():Exec(cCount, , .T., @aret)
@@ -853,7 +853,7 @@ STATIC FUNCTION dbe_CallUDF(bFunc, nMode, nColPos, avalue, oTBR, csql, cCount, c
       lChanged := lChanged .OR. RecCount() != aret[1, 1]
    ENDIF
    IF nRet == DE_ABORT .OR. nRet = DE_APPEND
-      RETURN nRet
+      Return nRet
    ENDIF
 
    // The UDF has changed db/record, so dbedit need to be refreshed.
@@ -888,9 +888,9 @@ STATIC FUNCTION dbe_CallUDF(bFunc, nMode, nColPos, avalue, oTBR, csql, cCount, c
       ELSEIF (calias)->(Deleted()) .AND. (cAlias)->(LastRec()) != 0 .OR. aret[1, 1] <= (calias)->(RecCount()) // deleted
 
          IF SET(_SET_DELETED)
-            DO WHILE !Eof() .AND. Deleted()
+            Do While !Eof() .AND. Deleted()
                DBSkip()
-            ENDDO
+            EndDo
          ELSE
             dbe_syncpos(oTBR)
          ENDIF
@@ -940,7 +940,7 @@ STATIC FUNCTION dbe_CallUDF(bFunc, nMode, nColPos, avalue, oTBR, csql, cCount, c
       //
    ENDIF
 
-RETURN nRet
+Return nRet
 
 // dbe_Skipper()
 //
@@ -954,45 +954,45 @@ RETURN nRet
 // clipper\source\samples\tbdemo.prg
 
 //---------------------------------------//
-STATIC FUNCTION dbe_Skipper(nSkip, oTb, calias)
+Static Function dbe_Skipper(nSkip, oTb, calias)
 //---------------------------------------//
 
-   LOCAL lAppend := oTb:Cargo
-   LOCAL i := 0
+   Local lAppend := oTb:Cargo
+   Local i := 0
 
    lEof := .F.
-   DO CASE
-   CASE (nSkip = 0 .OR. LastRec() = 0)
+   Do Case
+   Case (nSkip = 0 .OR. LastRec() = 0)
       // Skip 0 (significant on a network)
       DBSkip(0)
-   CASE (nSkip > 0 .AND. !Eof())
-      DO WHILE (i < nSkip) // Skip Foward
+   Case (nSkip > 0 .AND. !Eof())
+      Do While (i < nSkip) // Skip Foward
          DBSkip(1)
          i++
          IF Eof() .AND. !lAppend
             s_hHashData[s_nAliastmp]["eof"] := .T.
             DBSkip(-1)
             i--
-            EXIT
+            Exit
          ENDIF
-      ENDDO
-   CASE (nSkip < 0)
-      DO WHILE (i > nSkip) // Skip backward
+      EndDo
+   Case (nSkip < 0)
+      Do While (i > nSkip) // Skip backward
          DBSkip(-1)
          IF Bof()
-            EXIT
+            Exit
          ENDIF
          i--
-      ENDDO
-   ENDCASE
+      EndDo
+   EndCase
 
-RETURN i
+Return i
 
 #ifdef HB_COMPAT_C53
-STATIC FUNCTION _MoveCol(oTBR, nKey)
+Static Function _MoveCol(oTBR, nKey)
 
-   LOCAL oTBR1
-   LOCAL oTBR2
+   Local oTBR1
+   Local oTBR2
 
    IF nKey == K_CTRL_DOWN .AND. oTBR:colPos < oTBR:colCount
       oTBR1 := oTBR:getColumn(oTBR:colPos)
@@ -1010,19 +1010,19 @@ STATIC FUNCTION _MoveCol(oTBR, nKey)
       oTBR:invalidate()
    ENDIF
 
-RETURN NIL
+Return NIL
 #endif
 
 //-----------------------------------//
-STATIC FUNCTION dbe_emptydb()
+Static Function dbe_emptydb()
 //-----------------------------------//
 // Verify if the current dbf is empty.
 //------------------------------------*
 
-   LOCAL lEmpty
+   Local lEmpty
 
    IF LastRec() == 0
-      RETURN .T.
+      Return .T.
    ENDIF
 
    IF !Empty(dbFilter())
@@ -1034,13 +1034,13 @@ STATIC FUNCTION dbe_emptydb()
       lEmpty := (OrdKeyNo() == 0)
    ENDIF
 
-RETURN lEmpty
+Return lEmpty
 
 //----------------------------------------//
-STATIC FUNCTION dbe_processKey(nKey, oTb)
+Static Function dbe_processKey(nKey, oTb)
 //----------------------------------------//
 
-   LOCAL nRet := DE_CONT
+   Local nRet := DE_CONT
 
 #ifdef HB_COMPAT_C53
    IF oTb:ApplyKey(nKey) == TBR_EXIT
@@ -1048,28 +1048,28 @@ STATIC FUNCTION dbe_processKey(nKey, oTb)
    ENDIF
 #else
    // xHarbour without 5.3 extensions code
-   SWITCH nKey
-   CASE K_DOWN       ; oTb:down()     ; EXIT
-   CASE K_UP         ; oTb:up()       ; EXIT
-   CASE K_LEFT       ; oTb:left()     ; EXIT
-   CASE K_RIGHT      ; oTb:right()    ; EXIT
-   CASE K_PGDN       ; oTb:pageDown() ; EXIT
-   CASE K_PGUP       ; oTb:pageUp()   ; EXIT
-   CASE K_CTRL_PGUP  ; oTb:goTop()    ; EXIT
-   CASE K_CTRL_PGDN  ; oTb:goBottom() ; EXIT
-   CASE K_HOME       ; oTb:home()     ; EXIT
-   CASE K_END        ; oTb:end()      ; EXIT
-   CASE K_CTRL_HOME  ; oTb:panHome()  ; EXIT
-   CASE K_CTRL_END   ; oTb:panEnd()   ; EXIT
-   CASE K_CTRL_LEFT  ; oTb:panLeft()  ; EXIT
-   CASE K_CTRL_RIGHT ; oTb:panRight()
-   ENDSWITCH
+   Switch nKey
+   Case K_DOWN       ; oTb:down()     ; Exit
+   Case K_UP         ; oTb:up()       ; Exit
+   Case K_LEFT       ; oTb:left()     ; Exit
+   Case K_RIGHT      ; oTb:right()    ; Exit
+   Case K_PGDN       ; oTb:pageDown() ; Exit
+   Case K_PGUP       ; oTb:pageUp()   ; Exit
+   Case K_CTRL_PGUP  ; oTb:goTop()    ; Exit
+   Case K_CTRL_PGDN  ; oTb:goBottom() ; Exit
+   Case K_HOME       ; oTb:home()     ; Exit
+   Case K_END        ; oTb:end()      ; Exit
+   Case K_CTRL_HOME  ; oTb:panHome()  ; Exit
+   Case K_CTRL_END   ; oTb:panEnd()   ; Exit
+   Case K_CTRL_LEFT  ; oTb:panLeft()  ; Exit
+   Case K_CTRL_RIGHT ; oTb:panRight()
+   EndSwitch
 #endif
 
-RETURN nRet
+Return nRet
 
 //--------------------------------//
-STATIC FUNCTION dbe_Return(n)
+Static Function dbe_Return(n)
 //--------------------------------//
 
    IF !hb_isnumeric(n)
@@ -1078,13 +1078,13 @@ STATIC FUNCTION dbe_Return(n)
       n := DE_CONT
    ENDIF
 
-RETURN n
+Return n
 
 //----------------------------------//
-STATIC FUNCTION dbe_cursorkey(nKey)
+Static Function dbe_cursorkey(nKey)
 //----------------------------------//
 
-   LOCAL aKeys := {K_LEFT, ;
+   Local aKeys := {K_LEFT, ;
                    K_RIGHT, ;
                    K_CTRL_LEFT, ;
                    K_CTRL_RIGHT, ;
@@ -1099,16 +1099,16 @@ STATIC FUNCTION dbe_cursorkey(nKey)
                    K_CTRL_PGUP, ;
                    K_CTRL_PGDN}
 
-RETURN (AScan(aKeys, nKey) != 0)
+Return (AScan(aKeys, nKey) != 0)
 
 //------------------------------//
-STATIC FUNCTION dbe_syncpos(oTb)
+Static Function dbe_syncpos(oTb)
 //------------------------------//
 
-   LOCAL nRec := RecNo()
-   LOCAL nKeyNo := 0
-   LOCAL nDel := 0
-   LOCAL lDeleted := .F.
+   Local nRec := RecNo()
+   Local nKeyNo := 0
+   Local nDel := 0
+   Local lDeleted := .F.
 
    IF IndexOrd() != 0
 
@@ -1124,12 +1124,12 @@ STATIC FUNCTION dbe_syncpos(oTb)
             oTb:RowPos := nKeyNo
          ELSE
             DBGoTop()
-            DO WHILE !Eof() .AND. RecNo() != nRec
+            Do While !Eof() .AND. RecNo() != nRec
                IF Deleted()
                   nDel++
                ENDIF
                DBSkip()
-            ENDDO
+            EndDo
             DBGoTo(nRec)
             oTb:RowPos := nKeyNo - nDel
          ENDIF
@@ -1144,26 +1144,26 @@ STATIC FUNCTION dbe_syncpos(oTb)
 
    ENDIF
 
-RETURN NIL
+Return NIL
 
 FUNCTION GetCurValue(calias)
 
-   LOCAL n
-   LOCAL aTemp := {}
+   Local n
+   Local aTemp := {}
 
-   FOR n := 1 TO (cAlias)->(FCount())
+   For n := 1 To (cAlias)->(FCount())
       AAdd(aTemp,(cAlias)->(FieldGet(n)))
-   NEXT n
+   Next n
    AAdd(aTemp,(calias)->(RecNo()))
 
-RETURN aTemp
+Return aTemp
 
-STATIC FUNCTION refreshFullData(csql, cAlias, cfile, nHigh, nLow, nStep)
+Static Function refreshFullData(csql, cAlias, cfile, nHigh, nLow, nStep)
 
-   LOCAL nRecno := 0
-   LOCAL ckey
-   LOCAL nBeforeTotRec := 0
-   LOCAL nAfterRec := 0
+   Local nRecno := 0
+   Local ckey
+   Local nBeforeTotRec := 0
+   Local nAfterRec := 0
 
    DEFAULT cFile TO (calias)->(dbinfo(10))
 
@@ -1197,14 +1197,14 @@ STATIC FUNCTION refreshFullData(csql, cAlias, cfile, nHigh, nLow, nStep)
       ENDIF
    ENDIF
 
-RETURN NIL
+Return NIL
 
 FUNCTION GETPRIMARYKEY(cTable)
 
-   LOCAL aRet := {}
-   LOCAL aFields := {}
-   LOCAL aTemp
-   LOCAL cSql
+   Local aRet := {}
+   Local aFields := {}
+   Local aTemp
+   Local cSql
 
    IF "." $ CTABLE
       CSQL :=  "SELECT cols.table_name, cols.column_name, cols.position, cons.status, cons.owner FROM all_constraints cons, all_cons_columns cols WHERE cols.table_name = " + sr_cdbvalue(Upper(AllTrim(SubStr(cTable, AT('.', CTABLE) + 1))) ) + " AND cons.constraint_type = 'P' AND cons.constraint_name = cols.constraint_name AND cons.owner = cols.owner ORDER BY cols.table_name, cols.position"
@@ -1213,32 +1213,32 @@ FUNCTION GETPRIMARYKEY(cTable)
    ENDIF
    SR_GetConnection():Exec(cSql, , .T., @aret)
    IF Len(aRet) > 0
-      FOR EACH aTemp IN aRet
+      For Each aTemp In aRet
          AAdd(aFields, AllTrim(aTemp[2]))
-      NEXT
+      Next
    ENDIF
 
-RETURN aFields
+Return aFields
 
 FUNCTION GETREFRESHCURVALUE(calias, ctable)
 
-   //LOCAL cTable := (calias)->(dbinfo(10))
-   LOCAL aFields := GETPRIMARYKEY(cTable)
-   LOCAL aFields2
-   LOCAL aTemp
-   LOCAL i := 1
-   LOCAL cSql := ""
-   LOCAL aret := {}
-   LOCAL adb := (calias)->(DBStruct())
-   LOCAL nPos
-   LOCAL ckey
-   LOCAL aTmp
+   //Local cTable := (calias)->(dbinfo(10))
+   Local aFields := GETPRIMARYKEY(cTable)
+   Local aFields2
+   Local aTemp
+   Local i := 1
+   Local cSql := ""
+   Local aret := {}
+   Local adb := (calias)->(DBStruct())
+   Local nPos
+   Local ckey
+   Local aTmp
 
    IF Len(aFields) > 0
       cSql := "select * from " + ctable
       cSql += " where "
 
-      FOR EACH aTemp IN aFields
+      For Each aTemp In aFields
          cKey := (calias)->(FieldGet((cAlias)->(FieldPos(aTemp))))
          IF Empty(ckey)
             cSql += " " + aTemp  + " is null "
@@ -1246,7 +1246,7 @@ FUNCTION GETREFRESHCURVALUE(calias, ctable)
             cSql += " " + aTemp  + " = " + sr_cdbvalue(ckey)
          ENDIF
          cSql += " AND "
-      NEXT
+      Next
       cSql := SubStr(cSql, 1, Len(csql) - 4)
 
       SR_GetConnection():Exec(cSql, , .T., @aret)
@@ -1254,46 +1254,46 @@ FUNCTION GETREFRESHCURVALUE(calias, ctable)
       IF Len(aret) > 0
          (calias)->(RLock())
          aTemp := aret[1]
-         FOR EACH aTmp IN aFields2
+         For Each aTmp In aFields2
             nPos := AScan(adb,{|x|x[1] == aFields2[i, 1]})
             IF nPos > 0
                (cAlias)->(FieldPut((cAlias)->(FieldPos(adb[nPos, 1])), aTemp[i]))
             ENDIF
             i++
-         NEXT
+         Next
          (calias)->(DBUnlock())
          nrecno := (calias)->(RecNo())
          (calias)->(DBGoTo(nrecno))
       ENDIF
    ENDIF
 
-RETURN NIL
+Return NIL
 
 FUNCTION GETREFRESHCURINSVALUE(calias, ctable, calias2)
 
-   //LOCAL cTable := (calias)->(dbinfo(10))
-   LOCAL aFields := GETPRIMARYKEY(cTable)
-   LOCAL aFields2
-   LOCAL aTemp
-   LOCAL i := 1
-   LOCAL cSql := ""
-   LOCAL aret := {}
-   LOCAL nrec
-   LOCAL uDat
-   LOCAL cfile := (calias2)->(dbinfo(10))
-   LOCAL cfield
-   LOCAL aTmpField
-   LOCAL nposf
-   LOCAL aTmp
+   //Local cTable := (calias)->(dbinfo(10))
+   Local aFields := GETPRIMARYKEY(cTable)
+   Local aFields2
+   Local aTemp
+   Local i := 1
+   Local cSql := ""
+   Local aret := {}
+   Local nrec
+   Local uDat
+   Local cfile := (calias2)->(dbinfo(10))
+   Local cfield
+   Local aTmpField
+   Local nposf
+   Local aTmp
 
    IF Len(aFields) > 0
       cSql := "select * from " + ctable
       cSql += " where "
 
-      FOR EACH aTemp IN aFields
+      For Each aTemp In aFields
          cSql += " " + aTemp  + " = " + sr_cdbvalue((calias)->(FieldGet((cAlias)->(FieldPos(aTemp)))))
          cSql += " AND "
-      NEXT
+      Next
 
       cSql := SubStr(cSql, 1, Len(csql) - 4)
       //corrigido neste ponto
@@ -1306,20 +1306,20 @@ FUNCTION GETREFRESHCURINSVALUE(calias, ctable, calias2)
 
       IF Len(aret) > 0
    
-         //FOR EACH aTemp IN aRet
+         //For Each aTemp In aRet
          (calias2)->(DBAppend())
          //tracelog(valtoprg(atemp), aFields2[i, 1])
          i := 1
          aTemp := aret[1]
-         FOR EACH aTmpField IN aFields2
+         For Each aTmpField In aFields2
             cField := aTmpField[1]
             nposf := (cAlias2)->(FieldPos(cField))
             (cAlias2)->(FieldPut(nposf, aTemp[i]))
             ++i
-         NEXT
+         Next
          (calias2)->(dbcommit())
          (calias2)->(DBUnlock())
-         //NEXT
+         //Next
    
          //nrec := (cAlias2)->(RecNo())
          //(calias2)->(DBGoTo(nrec))
@@ -1328,23 +1328,23 @@ FUNCTION GETREFRESHCURINSVALUE(calias, ctable, calias2)
 
    ENDIF
 
-RETURN NIL
+Return NIL
 
 FUNCTION IsPrimaryKeyDeleted(calias, cTable)
 
-   LOCAL aret := {}
-   LOCAL aFields := GETPRIMARYKEY(cTable)
-   LOCAL aFields2
-   LOCAL aTemp
-   LOCAL i := 1
-   LOCAL cSql := ""
-   LOCAL nFieldPos
-   LOCAL xVal
+   Local aret := {}
+   Local aFields := GETPRIMARYKEY(cTable)
+   Local aFields2
+   Local aTemp
+   Local i := 1
+   Local cSql := ""
+   Local nFieldPos
+   Local xVal
 
    IF Len(aFields) > 0
       cSql := "select * from " + ctable
       cSql += " where "
-      FOR EACH aTemp IN aFields
+      For Each aTemp In aFields
          nFieldPos := (cAlias)->(FieldPos(aTemp))
          xval := (calias)->(FieldGet(nfieldPos))
          IF Empty(xval)
@@ -1353,48 +1353,48 @@ FUNCTION IsPrimaryKeyDeleted(calias, cTable)
             cSql += " " + aTemp + " = " + sr_cdbvalue(xVal)
          ENDIF
          cSql += " AND "
-      NEXT
+      Next
       cSql := SubStr(cSql, 1, Len(csql) - 4)
 
       SR_GetConnection():Exec(cSql, , .T., @aret)
       IF Len(aRet ) == 0
-         RETURN .T.
+         Return .T.
       ENDIF
    ENDIF
 
-RETURN .F.
+Return .F.
 
 FUNCTION insertupdated(calias, ctable)
 
-   LOCAL aFields := GETPRIMARYKEY(cTable)
-   LOCAL cFields := ""
-   LOCAL cDesc := ""
-   LOCAL ctemp := (calias)->(dbinfo(10))
-   LOCAL cFileDrive := SubStr(cTemp, 1, RAt("\", cTemp) - 2)
-   LOCAL cFile := SubStr(cTemp, RAt("\", cTemp) + 1)
-   LOCAL aVal
-   LOCAL cSqlTmp := ""
-   LOCAL aTemp
-   LOCAL atemp2 := {}
-   LOCAL adb := (calias)->(DBStruct())
-   LOCAL nPos
-   LOCAL i := 1
-   LOCAL nrec
-   LOCAL cInsert := ""
-   LOCAL csql := ""
-   LOCAL cvalues := ""
-   LOCAL aField
+   Local aFields := GETPRIMARYKEY(cTable)
+   Local cFields := ""
+   Local cDesc := ""
+   Local ctemp := (calias)->(dbinfo(10))
+   Local cFileDrive := SubStr(cTemp, 1, RAt("\", cTemp) - 2)
+   Local cFile := SubStr(cTemp, RAt("\", cTemp) + 1)
+   Local aVal
+   Local cSqlTmp := ""
+   Local aTemp
+   Local atemp2 := {}
+   Local adb := (calias)->(DBStruct())
+   Local nPos
+   Local i := 1
+   Local nrec
+   Local cInsert := ""
+   Local csql := ""
+   Local cvalues := ""
+   Local aField
 
    cFile := SubStr(cfile, 1, At(".", cfile) - 1)
    IF Len(aFields) > 0
-      FOR EACH aTemp IN afields
+      For Each aTemp In afields
          cFields += aTemp + ","
          cdesc += atemp + " DESC,"
          nPos := AScan(adb,{|x|Upper(x[1]) == aTemp})
          IF nPos >0
             AAdd(aTemp2, adb[npos, 2])
          ENDIF
-      NEXT
+      Next
       cdesc := SubStr(cdesc, 1, Len(cdesc) - 1)
       cFields := SubStr(cFields, 1, Len(cFields) - 1)
       cSql :=GetLastInsertCommand(cTable)
@@ -1415,7 +1415,7 @@ FUNCTION insertupdated(calias, ctable)
          aField := hb_atokens(csql, ",")
          aVal := hb_atokens(cvalues, ",")
          //(calias)->(DBAppend())
-         //FOR i := 1 TO Len(afield)
+         //FOR i := 1 To Len(afield)
          //   BEGIN SEQUENCE WITH __BreakBlock()
          //      (calias)->(FieldPut((calias)->(FieldPos(aField[i])), aval[i]))
          //   RECOVER
@@ -1423,7 +1423,7 @@ FUNCTION insertupdated(calias, ctable)
          //NEXT i
 
          cSql := "select " + cfields + " from " + cTable  + " where "
-         FOR EACH aTemp IN aFields
+         For Each aTemp In aFields
             nPos := AScan(afield,{|x|Upper(x) == Upper(aTemp)})
             IF nPos > 0
                IF "TO_DATE(" $ Upper(aval[npos])
@@ -1438,7 +1438,7 @@ FUNCTION insertupdated(calias, ctable)
                ENDIF
                cSql += " AND "
             ENDIF
-         NEXT
+         Next
          cSql := SubStr(cSql, 1, Len(csql) - 4)
       ELSE
          csql := "select " + cfields + " from " + ctable + " where rownum <4  order by " + cDesc
@@ -1447,10 +1447,10 @@ FUNCTION insertupdated(calias, ctable)
       if INSSQLTMP->(RecCount()) > 0
 
          inssqltmp->(DBGoTop())
-         DO WHILE !inssqltmp->(Eof())
+         Do While !inssqltmp->(Eof())
             cSqlTmp := ""
             i := 1
-            FOR EACH aTemp IN aFields
+            For Each aTemp In aFields
                nPos := AScan(adb,{|x|Upper(x[1]) == aTemp})
                IF nPos > 0
                   IF inssqltmp->(fieldtype(i)) == "C"
@@ -1466,7 +1466,7 @@ FUNCTION insertupdated(calias, ctable)
                   ENDIF
                ENDIF
                i++
-            NEXT
+            Next
 
             //USE (cSqlTmp) NEW Alias "INSSQLTMP2" VIA "ADSADT"
 
@@ -1476,7 +1476,7 @@ FUNCTION insertupdated(calias, ctable)
 
             //endif
             INSSQLTMP->(DBSkip())
-         ENDDO
+         EndDo
       ENDIF
       INSSQLTMP->(DBCloseArea())
    ENDIF
@@ -1484,10 +1484,10 @@ FUNCTION insertupdated(calias, ctable)
    //(calias)->(DBGoTo((calias)->(LastRec())))
    Select(calias)
 
-RETURN NIL
+Return NIL
 
 //(calias)->(DBAppend())
-//FOR i := 1 TO Len(afield)
+//FOR i := 1 To Len(afield)
 //   BEGIN SEQUENCE WITH __BreakBlock()
 //      (calias)->(FieldPut((calias)->(FieldPos(aField[i])), aval[i]))
 //   RECOVER
@@ -1496,15 +1496,15 @@ RETURN NIL
 
 FUNCTION createkeyfrompk(calias, ctable, lDescIndex)
 
-   LOCAL aFields := GETPRIMARYKEY(cTable)
-   LOCAL aTemp
-   LOCAL ckey := ""
-   LOCAL i := 1
-   LOCAL aDb := (calias)->(DBStruct())
-   LOCAL lnumtostr := .F.
-   LOCAL lDatetoStr := .F.
-   LOCAL nPos
-   LOCAL aTemp2 := {}
+   Local aFields := GETPRIMARYKEY(cTable)
+   Local aTemp
+   Local ckey := ""
+   Local i := 1
+   Local aDb := (calias)->(DBStruct())
+   Local lnumtostr := .F.
+   Local lDatetoStr := .F.
+   Local nPos
+   Local aTemp2 := {}
 
    DEFAULT lDescIndex TO .F.
 
@@ -1512,14 +1512,14 @@ FUNCTION createkeyfrompk(calias, ctable, lDescIndex)
       IF Len(afields) == 1
          cKey := afields[1]
       ELSE
-         FOR EACH aTemp IN afields
+         For Each aTemp In afields
             nPos := AScan(adb,{|x|Upper(x[1]) == aTemp})
             IF nPos > 0
                AAdd(aTemp2, adb[npos, 2])
             ENDIF
-         NEXT
+         Next
 
-         FOR EACH aTemp IN afields
+         For Each aTemp In afields
             nPos := AScan(adb,{|x|Upper(x[1]) == aTemp})
             IF nPos >0
                IF adb[npos, 2] == "C"
@@ -1534,7 +1534,7 @@ FUNCTION createkeyfrompk(calias, ctable, lDescIndex)
                   ckey += "dtos(" + atemp + ")+"
                ENDIF
             ENDIF
-         NEXT
+         Next
          ckey := AllTrim(ckey)
          IF SubStr(ckey, -1, 1) == "+"
             cKey := SubStr(cKey, 1, Len(ckey) - 1)
@@ -1549,11 +1549,11 @@ FUNCTION createkeyfrompk(calias, ctable, lDescIndex)
       GO TOP
    ENDIF
 
-RETURN NIL
+Return NIL
 
-STATIC FUNCTION Skipped(nRecs, lAppend)
+Static Function Skipped(nRecs, lAppend)
 
-   LOCAL nSkipped := 0
+   Local nSkipped := 0
 
    IF LastRec() != 0
       IF nRecs == 0
@@ -1564,7 +1564,7 @@ STATIC FUNCTION Skipped(nRecs, lAppend)
             DBSkip(0)
          ENDIF
       ELSEIF nRecs > 0 .AND. RecNo() != LastRec() + 1
-         DO WHILE nSkipped < nRecs
+         Do While nSkipped < nRecs
             DBSkip()
             IF Eof()
                IF lAppend
@@ -1572,27 +1572,27 @@ STATIC FUNCTION Skipped(nRecs, lAppend)
                ELSE
                   DBSkip(-1)
                ENDIF
-               EXIT
+               Exit
             ENDIF
             nSkipped++
-         ENDDO
+         EndDo
       ELSEIF nRecs < 0
-         DO WHILE nSkipped > nRecs
+         Do While nSkipped > nRecs
             DBSkip(-1)
             IF Bof()
-               EXIT
+               Exit
             ENDIF
             nSkipped--
-         ENDDO
+         EndDo
       ENDIF
    ENDIF
 
-   RETURN nSkipped
+   Return nSkipped
 
 FUNCTION SR_WriteDbLog(cComm, oCnn)
 
-   LOCAL nAlAtual := Select()
-   LOCAL cPre := s_hHashData[s_nAliasTmp]["cFile"]
+   Local nAlAtual := Select()
+   Local cPre := s_hHashData[s_nAliasTmp]["cFile"]
 
    HB_SYMBOL_UNUSED(oCnn)
 
@@ -1604,13 +1604,13 @@ FUNCTION SR_WriteDbLog(cComm, oCnn)
          DBCreate(cpre + "sqllog.dbf", s_TRACE_STRUCT, "DBFNTX")
       ENDIF
 
-      DO WHILE .T.
+      Do While .T.
          DBUseArea(.T., "DBFNTX", cpre + "sqllog.dbf", "SQLLOG", .T., .F.)
          IF !NetErr()
-            EXIT
+            Exit
          ENDIF
          hb_idleSleep(500 / 1000)
-      ENDDO
+      EndDo
       IF "INSERT" $ Upper(cComm)
          SQLLOG->(DBAppend())
          REPLACE SQLLOG->DATA      WITH Date()
@@ -1626,37 +1626,37 @@ FUNCTION SR_WriteDbLog(cComm, oCnn)
 
    DBSelectArea(nAlAtual)
 
-RETURN NIL
+Return NIL
 
 FUNCTION GetLastInsertCommand(cTable)
 
-   LOCAL CrET := ""
-   LOCAL nAlAtual := Select()
-   LOCAL cPre := s_hHashData[s_nAliasTmp]["cFile"]
+   Local CrET := ""
+   Local nAlAtual := Select()
+   Local cPre := s_hHashData[s_nAliasTmp]["cFile"]
 
    IF !sr_phFile(cpre + "sqllog.dbf")
       DBCreate(cpre + "sqllog.dbf", s_TRACE_STRUCT, "DBFNTX")
    ENDIF
-   DO WHILE .T.
+   Do While .T.
       DBUseArea(.T., "DBFNTX", cpre + "sqllog.dbf", "SQLLOG", .T., .F.)
       IF !NetErr()
-         EXIT
+         Exit
       ENDIF
       hb_idleSleep(500 / 1000)
-   ENDDO
+   EndDo
 
    SQLLOG->(DBGoBottom())
-   DO WHILE !SQLLOG->(Bof())
+   Do While !SQLLOG->(Bof())
       IF !SQLLOG->PROCESSED .AND. Upper(CTABLE) $ Upper(SQLLOG->COMANDO)
          CRET := SQLLOG->COMANDO
          SQLLOG->(RLock())
          REPLACE SQLLOg->PROCESSED WITH .T.
          SQLLOG->(DBUnlock())
-         EXIT
+         Exit
       ENDIF
       SQLLOG->(DBSkip(-1))
-   ENDDO
+   EndDo
    SQLLOG->(DBCloseArea())
    DBSelectArea(nAlAtual)
 
-RETURN CRET
+Return CRET

@@ -99,14 +99,14 @@ METHOD SR_ODBC:FetchMultiple(lTranslate, aFields, aCache, nCurrentFetch, aInfo, 
 
    DEFAULT lTranslate TO .T.
 
-RETURN SR_ODBCGETLINES(::hStmt, 4096, aFields, aCache, ::nSystemID, lTranslate, nCurrentFetch, aInfo, nDirection, ;
+Return SR_ODBCGETLINES(::hStmt, 4096, aFields, aCache, ::nSystemID, lTranslate, nCurrentFetch, aInfo, nDirection, ;
    hnRecno, lFetchAll, aFetch, uRecord, nPos)
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_ODBC:Getline(aFields, lTranslate, aArray)
 
-   LOCAL i
+   Local i
 
    DEFAULT lTranslate TO .T.
 
@@ -119,25 +119,25 @@ METHOD SR_ODBC:Getline(aFields, lTranslate, aArray)
    IF ::aCurrLine == NIL
       SR_ODBCLINEPROCESSED(::hStmt, 4096, aFields, ::lQueryOnly, ::nSystemID, lTranslate, aArray)
       ::aCurrLine := aArray
-      RETURN aArray
+      Return aArray
    ENDIF
 
-   FOR i := 1 TO Len(aArray)
+   For i := 1 To Len(aArray)
       aArray[i] := ::aCurrLine[i]
-   NEXT i
+   Next i
 
-RETURN aArray
+Return aArray
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_ODBC:DriverCatTables()
 
-   LOCAL nRet
-   LOCAL aArray := Array(SR_ARRAY_BLOCK1)
-   LOCAL nAllocated
-   LOCAL nBlocks
-   LOCAL aFields
-   LOCAL n := 0
+   Local nRet
+   Local aArray := Array(SR_ARRAY_BLOCK1)
+   Local nAllocated
+   Local nBlocks
+   Local aFields
+   Local n := 0
 
    ::AllocStatement()
    nRet := SR_Tables(::hStmt)
@@ -149,33 +149,33 @@ METHOD SR_ODBC:DriverCatTables()
       n := 0
       aFields := ::IniFields(.F.,,,,,,)
 
-      DO WHILE (::nRetCode := ::Fetch()) = SQL_SUCCESS
+      Do While (::nRetCode := ::Fetch()) = SQL_SUCCESS
 
          n++
          IF n > nAllocated
-            SWITCH nAllocated
-            CASE SR_ARRAY_BLOCK1
+            Switch nAllocated
+            Case SR_ARRAY_BLOCK1
                nAllocated := SR_ARRAY_BLOCK2
-               EXIT
-            CASE SR_ARRAY_BLOCK2
+               Exit
+            Case SR_ARRAY_BLOCK2
                nAllocated := SR_ARRAY_BLOCK3
-               EXIT
-            CASE SR_ARRAY_BLOCK3
+               Exit
+            Case SR_ARRAY_BLOCK3
                nAllocated := SR_ARRAY_BLOCK4
-               EXIT
-            CASE SR_ARRAY_BLOCK4
+               Exit
+            Case SR_ARRAY_BLOCK4
                nAllocated := SR_ARRAY_BLOCK5
-               EXIT
+               Exit
             SR_OTHERWISE
                nAllocated += SR_ARRAY_BLOCK5
-            ENDSWITCH
+            EndSwitch
 
             ASize(aArray, nAllocated)
          ENDIF
 
          aArray[n] := {::FieldGet(3, aFields, .F.)}
 
-      ENDDO
+      EndDo
 
    ENDIF
 
@@ -184,17 +184,17 @@ METHOD SR_ODBC:DriverCatTables()
 
    HB_SYMBOL_UNUSED(nBlocks)
 
-RETURN aArray
+Return aArray
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_ODBC:MoreResults(aArray, lTranslate)
 
-   LOCAL nRet
-   LOCAL i
-   LOCAL n
+   Local nRet
+   Local i
+   Local n
 
-   STATIC aFieldsMore
+   Static aFieldsMore
 
    DEFAULT lTranslate TO .T.
 
@@ -208,17 +208,17 @@ METHOD SR_ODBC:MoreResults(aArray, lTranslate)
          aFieldsMore := ::IniFields(.F., , , , , SR_RecnoName(), SR_DeletedName())
       ENDIF
 
-      DO WHILE (::nRetCode := ::FetchRaw(lTranslate, aFieldsMore)) = SQL_SUCCESS
+      Do While (::nRetCode := ::FetchRaw(lTranslate, aFieldsMore)) = SQL_SUCCESS
          AAdd(aArray, Array(Len(aFieldsMore)))
-         FOR i := 1 TO Len(aFieldsMore)
+         For i := 1 To Len(aFieldsMore)
             aArray[n, i] := ::FieldGet(i, aFieldsMore, lTranslate)
-         NEXT i
+         Next i
          n++
-      ENDDO
+      EndDo
 
    ENDIF
 
-RETURN nRet
+Return nRet
 
 //----------------------------------------------------------------------------//
 
@@ -230,7 +230,7 @@ METHOD SR_ODBC:FieldGet(nField, aFields, lTranslate)
       SR_ODBCLINEPROCESSED(::hStmt, 4096, aFields, ::lQueryOnly, ::nSystemID, lTranslate, ::aCurrLine)
    ENDIF
 
-RETURN ::aCurrLine[nField]
+Return ::aCurrLine[nField]
 
 //----------------------------------------------------------------------------//
 
@@ -248,7 +248,7 @@ METHOD SR_ODBC:FetchRaw(lTranslate, aFields)
          "Last command sent to database : " + SR_CRLF + ::cLastComm)
    ENDIF
 
-RETURN ::nRetCode
+Return ::nRetCode
 
 //----------------------------------------------------------------------------//
 
@@ -262,14 +262,14 @@ METHOD SR_ODBC:FreeStatement()
       ::hStmt := NIL
    ENDIF
 
-RETURN NIL
+Return NIL
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_ODBC:AllocStatement()
 
-   LOCAL hStmtLocal := NIL
-   LOCAL nRet
+   Local hStmtLocal := NIL
+   Local nRet
 
    ::FreeStatement()
 
@@ -279,7 +279,7 @@ METHOD SR_ODBC:AllocStatement()
       ::nRetCode := nRet
       ::RunTimeErr("", "SQLAllocStmt [NEW] Error" + SR_CRLF + SR_CRLF + ::LastError() + SR_CRLF + SR_CRLF + ;
          "Last command sent to database : " + SR_CRLF + ::cLastComm)
-      RETURN NIL
+      Return NIL
    ENDIF
 
    IF ::lSetNext .AND. nRet == SQL_SUCCESS
@@ -290,30 +290,30 @@ METHOD SR_ODBC:AllocStatement()
       ENDIF
    ENDIF
 
-RETURN nRet
+Return nRet
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_ODBC:IniFields(lReSelect, cTable, cCommand, lLoadCache, cWhere, cRecnoName, cDeletedName)
 
-   LOCAL n
-   LOCAL nFields := 0
-   LOCAL nType := 0
-   LOCAL nLen := 0
-   LOCAL nNull := 0
-   LOCAL cName
-   //LOCAL _nLen
-   LOCAL _nDec
-   LOCAL cType
-   LOCAL nLenField
-   LOCAL nNameLen
-   LOCAL aFields
-   LOCAL nDec := 0
-   LOCAL nSoma
-   LOCAL nRet
-   //LOCAL cVlr := "" (variable used in code disabled)
-   //LOCAL nBfLn      (variable used in code disabled)
-   //LOCAL nOut       (variable used in code disabled)
+   Local n
+   Local nFields := 0
+   Local nType := 0
+   Local nLen := 0
+   Local nNull := 0
+   Local cName
+   //Local _nLen
+   Local _nDec
+   Local cType
+   Local nLenField
+   Local nNameLen
+   Local aFields
+   Local nDec := 0
+   Local nSoma
+   Local nRet
+   //Local cVlr := "" (variable used in code disabled)
+   //Local nBfLn      (variable used in code disabled)
+   //Local nOut       (variable used in code disabled)
 
    DEFAULT lReSelect TO .T.
    DEFAULT lLoadCache TO .F.
@@ -331,20 +331,20 @@ METHOD SR_ODBC:IniFields(lReSelect, cTable, cCommand, lLoadCache, cWhere, cRecno
       ENDIF
 
       IF nRet != SQL_SUCCESS .AND. nRet != SQL_SUCCESS_WITH_INFO
-         RETURN NIL
+         Return NIL
       ENDIF
    ENDIF
 
    IF (::nRetCode := SR_NumRes(::hStmt, @nFields)) != SQL_SUCCESS
       ::RunTimeErr("", "SqlNumResultCols Error" + SR_CRLF + SR_CRLF + ;
          "Last command sent to database : " + SR_CRLF + ::cLastComm)
-      RETURN NIL
+      Return NIL
    ENDIF
 
    aFields := Array(nFields)
    ::nFields := nFields
 
-   FOR n := 1 TO nFields
+   For n := 1 To nFields
 
       nDec := 0
       nSoma := 0
@@ -353,7 +353,7 @@ METHOD SR_ODBC:IniFields(lReSelect, cTable, cCommand, lLoadCache, cWhere, cRecno
          ::nSystemID)) != SQL_SUCCESS
          ::RunTimeErr("", "SQLDescribeCol Error" + SR_CRLF + ::LastError() + SR_CRLF + ;
             "Last command sent to database : " + ::cLastComm)
-         RETURN NIL
+         Return NIL
       ELSE
          _nDec := nDec
          IF (nType == SQL_DOUBLE .OR. nType == SQL_FLOAT) .AND. nDec == 0
@@ -401,7 +401,7 @@ METHOD SR_ODBC:IniFields(lReSelect, cTable, cCommand, lLoadCache, cWhere, cRecno
          ENDIF
       ENDIF
 
-   NEXT n
+   Next n
 
    ::aFields := aFields
 
@@ -409,31 +409,31 @@ METHOD SR_ODBC:IniFields(lReSelect, cTable, cCommand, lLoadCache, cWhere, cRecno
       ::FreeStatement()
    ENDIF
 
-RETURN aFields
+Return aFields
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_ODBC:LastError()
 
-   LOCAL cClassError := space(200)
-   LOCAL nType := 0
-   LOCAL cMsgError := space(200)
-   LOCAL nRealLen := 0
+   Local cClassError := space(200)
+   Local nType := 0
+   Local cMsgError := space(200)
+   Local nRealLen := 0
 
    SR_Error(::hEnv, ::hDbc, ::hStmt, @cClassError, @nType, @cMsgError, 256, nRealLen)
 
-RETURN SR_Val2Char(cClassError) + " - " + AllTrim(SR_Val2Char(nType)) + " - " + SR_Val2Char(cMsgError)
+Return SR_Val2Char(cClassError) + " - " + AllTrim(SR_Val2Char(nType)) + " - " + SR_Val2Char(cMsgError)
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_ODBC:ConnectRaw(cDSN, cUser, cPassword, nVersion, cOwner, nSizeMaxBuff, lTrace, cConnect, nPrefetch, cTargetDB, ;
    nSelMeth, nEmptyMode, nDateMode, lCounter, lAutoCommit)
 
-   LOCAL hEnv := NIL
-   LOCAL hDbc := NIL
-   LOCAL nret
-   LOCAL cSystemVers := ""
-   LOCAL aRet := {}
+   Local hEnv := NIL
+   Local hDbc := NIL
+   Local nret
+   Local cSystemVers := ""
+   Local aRet := {}
 
    // parameters not used
    HB_SYMBOL_UNUSED(cDSN)
@@ -457,7 +457,7 @@ METHOD SR_ODBC:ConnectRaw(cDSN, cUser, cPassword, nVersion, cOwner, nSizeMaxBuff
    ELSE
       ::nRetCode := nRet
       SR_MsgLogFile("SQLALLOCENV Error" + Str(nRet))
-      RETURN SELF
+      Return SELF
    ENDIF
 
    IF (nret := SR_ALLOCCO(hEnv, @hDbc)) == SQL_SUCCESS
@@ -465,7 +465,7 @@ METHOD SR_ODBC:ConnectRaw(cDSN, cUser, cPassword, nVersion, cOwner, nSizeMaxBuff
    ELSE
       ::nRetCode := nRet
       SR_MsgLogFile("SQLALLOCCONNECT Error" + Str(nRet))
-      RETURN SELF
+      Return SELF
    ENDIF
 
    IF !Empty(::cDTB)
@@ -478,7 +478,7 @@ METHOD SR_ODBC:ConnectRaw(cDSN, cUser, cPassword, nVersion, cOwner, nSizeMaxBuff
    IF nRet != SQL_SUCCESS .AND. nRet != SQL_SUCCESS_WITH_INFO
       ::nRetCode := nRet
       SR_MsgLogFile("SQLDriverConnect Error: No ODBC connection established " + ::LastError())
-      RETURN SELF
+      Return SELF
    ELSE
       ::cConnect := cConnect
       SR_GetInfo(hDbc, SQL_DBMS_NAME, @cTargetDB)
@@ -490,25 +490,25 @@ METHOD SR_ODBC:ConnectRaw(cDSN, cUser, cPassword, nVersion, cOwner, nSizeMaxBuff
 
    ::DetectTargetDb()
 
-   SWITCH ::nSystemID
-   CASE SQLRDD_RDBMS_IBMDB2
+   Switch ::nSystemID
+   Case SQLRDD_RDBMS_IBMDB2
       SR_SetConnectAttr(hDbc, SQL_ATTR_LONGDATA_COMPAT, SQL_LD_COMPAT_YES)
-      EXIT
-   CASE SQLRDD_RDBMS_MSSQL7
-   CASE SQLRDD_RDBMS_AZURE
+      Exit
+   Case SQLRDD_RDBMS_MSSQL7
+   Case SQLRDD_RDBMS_AZURE
       ::Exec("select cast( @@spid as numeric )", .T., .T., @aRet)
       IF Len(aRet) > 0
          ::uSid := Val(Str(aRet[1, 1], 8, 0))
       ENDIF
-   ENDSWITCH
+   EndSwitch
 
-RETURN SELF
+Return SELF
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_ODBC:End()
 
-   LOCAL nRet
+   Local nRet
 
    ::Commit(.T.)
 
@@ -524,39 +524,39 @@ METHOD SR_ODBC:End()
       ENDIF
    ENDIF
 
-RETURN ::Super:End()
+Return ::Super:End()
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_ODBC:GetInfo(nType)
 
-   LOCAL cBuffer := Space(256)
+   Local cBuffer := Space(256)
 
    ::nRetCode := SR_GetInfo(::hDbc, nType, @cBuffer)
 
-RETURN cBuffer
+Return cBuffer
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_ODBC:GetOptions(nType)
 
-  LOCAL cBuffer := space(256)
+  Local cBuffer := space(256)
 
    ::nRetCode := SR_GETCONNECTOPTION(::hDbc, nType, @cBuffer)
 
-RETURN cBuffer
+Return cBuffer
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_ODBC:SetOptions(nType, uBuffer)
 
-RETURN (::nRetCode := SR_SetConnectOption(::hDbc, nType, uBuffer))
+Return (::nRetCode := SR_SetConnectOption(::hDbc, nType, uBuffer))
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_ODBC:SetStmtOptions(nType, uBuffer)
 
-RETURN (::nRetCode := SR_SetStmtOption(::hStmt, nType, uBuffer))
+Return (::nRetCode := SR_SetStmtOption(::hStmt, nType, uBuffer))
 
 //----------------------------------------------------------------------------//
 
@@ -564,7 +564,7 @@ METHOD SR_ODBC:Commit(lNoLog)
 
    ::Super:Commit(lNoLog)
 
-RETURN (::nRetCode := SR_Commit(::hEnv, ::hDbc))
+Return (::nRetCode := SR_Commit(::hEnv, ::hDbc))
 
 //----------------------------------------------------------------------------//
 
@@ -572,13 +572,13 @@ METHOD SR_ODBC:RollBack()
 
    ::Super:RollBack()
 
-RETURN (::nRetCode := SR_RollBack(::hEnv, ::hDbc))
+Return (::nRetCode := SR_RollBack(::hEnv, ::hDbc))
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_ODBC:ExecuteRaw(cCommand)
 
-RETURN SR_ExecDir(::hStmt, cCommand)
+Return SR_ExecDir(::hStmt, cCommand)
 
 //----------------------------------------------------------------------------//
 
@@ -586,7 +586,7 @@ METHOD SR_ODBC:WriteMemo(cFileName, nRecno, cRecnoName, aColumnsAndData)
 
    ::FreeStatement()
 
-RETURN SR_ODBCWriteMemo(::hDbc, cFileName, nRecno, cRecnoName, aColumnsAndData)
+Return SR_ODBCWriteMemo(::hDbc, cFileName, nRecno, cRecnoName, aColumnsAndData)
 
 //----------------------------------------------------------------------------//
 

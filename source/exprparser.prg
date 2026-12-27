@@ -105,7 +105,7 @@ METHOD SR_ParserBase:new(pWorkarea)
 
    ::_cDefaultContext := pWorkarea
 
-RETURN SELF
+Return SELF
 
 //----------------------------------------------------------------------------//
 
@@ -115,50 +115,50 @@ METHOD SR_ParserBase:SortedOperators
       ::_SortedOperators := ASort(::GetOperators(), , , {|x, y|x:nPriority < y:nPriority})
    ENDIF
 
-RETURN ::_SortedOperators
+Return ::_SortedOperators
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_ParserBase:Parse(cExpression)
-RETURN ::InternParse("?" + AtRepl(Chr(34), cExpression, "'") + "?", ::_cDefaultContext)
+Return ::InternParse("?" + AtRepl(Chr(34), cExpression, "'") + "?", ::_cDefaultContext)
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_ParserBase:InternParse(cExpression, cAlias)
 
-   LOCAL oOperand1
-   LOCAL oOperand2
-   LOCAL oConnector
+   Local oOperand1
+   Local oOperand2
+   Local oConnector
 
    ::GetOperands(@cExpression, @cAlias, @oOperand1, @oConnector, @oOperand2)
 
    IF oOperand2 != NIL
-       RETURN ::GetComposedExpression(cAlias, cExpression, oOperand1, oConnector, oOperand2)
+       Return ::GetComposedExpression(cAlias, cExpression, oOperand1, oConnector, oOperand2)
    ENDIF
 
-RETURN oOperand1
+Return oOperand1
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_ParserBase:GetOperands(cExpression, cAlias, oOperand1, oConnector, oOperand2)
 
-   LOCAL o
-   LOCAL aGroups
-   LOCAL i
-   LOCAL cNewAlias
-   LOCAL cRegO
+   Local o
+   Local aGroups
+   Local i
+   Local cNewAlias
+   Local cRegO
 
    cExpression := AllTrim(cExpression)
 
    cAlias := IIf((cNewAlias := ::ExtractAlias1(@cExpression)) != NIL, cNewAlias, cAlias)
 
-   DO WHILE hb_regexLike("^\?(?:[^\'\?]*?(?:\'[^\']*\'))*[^\'\?]*\?$", cExpression)
+   Do While hb_regexLike("^\?(?:[^\'\?]*?(?:\'[^\']*\'))*[^\'\?]*\?$", cExpression)
       cExpression := AllTrim(SubStr(cExpression, 2, Len(cExpression) - 2))
       cAlias := IIf((cNewAlias := ::ExtractAlias2(@cExpression)) != NIL, cNewAlias, cAlias)
       ::ResolveParenthesis(@cExpression)
-   ENDDO
+   EndDo
 
-   FOR i := 1 TO Len(::SortedOperators)
+   For i := 1 To Len(::SortedOperators)
       o := ::SortedOperators[i]
       cRegO := "^((?:[^\'\?]*(?:\'[^\']*\'|\?(?:[^\'\?]*(?:\'[^\']*\'))*[^\'\?]*\?))*?[^\'\?]*?)(" + o:cPattern + ")(\s*[^>].*)$"
       IF HB_RegExMatch(cRegO, cExpression, .F.)
@@ -166,99 +166,99 @@ METHOD SR_ParserBase:GetOperands(cExpression, cAlias, oOperand1, oConnector, oOp
          oOperand1 := ::InternParse(aGroups[2, 1], cAlias)
          oConnector := o
          oOperand2 := ::InternParse(aGroups[4, 1], cAlias)
-         EXIT
+         Exit
       ENDIF
-   NEXT i
+   Next i
 
    cAlias := IIf((cNewAlias := ::ExtractAlias3(@cExpression)) != NIL, cNewAlias, cAlias)
 
-RETURN NIL
+Return NIL
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_ParserBase:ResolveParenthesis(cExpression)
 
-   LOCAL i
-   LOCAL nParenthesisDeep := 0
+   Local i
+   Local nParenthesisDeep := 0
 
-   FOR i := 1 TO Len(cExpression)
-      SWITCH cExpression[i]
-      CASE "'"
-         DO WHILE cExpression[++i] != "'"
-         ENDDO
-         EXIT
-      CASE "("
+   For i := 1 To Len(cExpression)
+      Switch cExpression[i]
+      Case "'"
+         Do While cExpression[++i] != "'"
+         EndDo
+         Exit
+      Case "("
          IF nParenthesisDeep == 0
             cExpression[i] := "?"
          ENDIF
          nParenthesisDeep++
-         EXIT
-      CASE ")"
+         Exit
+      Case ")"
          nParenthesisDeep--
          IF nParenthesisDeep == 0
             cExpression[i] := "?"
          ENDIF
-      ENDSWITCH
-   NEXT i
+      EndSwitch
+   Next i
 
-RETURN NIL
+Return NIL
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_ParserBase:RestoreParenthesis(cExpression)
 
-   LOCAL cParenthesis := "("
-   LOCAL i
+   Local cParenthesis := "("
+   Local i
 
-   FOR i := 1 TO Len(cExpression)
+   For i := 1 To Len(cExpression)
       IF substr(cExpression, i, 1) == "'"
-         DO WHILE substr(cExpression, ++i, 1) != "'"
-         ENDDO
+         Do While substr(cExpression, ++i, 1) != "'"
+         EndDo
       ELSEIF substr(cExpression, i, 1) == "?"
          cExpression := Stuff(cExpression, i, 1, cParenthesis)
          cParenthesis := IIf(cParenthesis == "(", ")", "(")
       ENDIF
-   NEXT i
+   Next i
 
-RETURN cExpression
+Return cExpression
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_ParserBase:ExtractAlias1(cExpression)
 
-   STATIC regex := "^(\w+)\s*->\s*(\?.+\?)$"
+   Static regex := "^(\w+)\s*->\s*(\?.+\?)$"
 
-RETURN ::ExtractAlias(@cExpression, regex)
+Return ::ExtractAlias(@cExpression, regex)
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_ParserBase:ExtractAlias2(cExpression)
 
-   STATIC regex := "^(\w+)\s*->\s*(\(.+\))$"
+   Static regex := "^(\w+)\s*->\s*(\(.+\))$"
 
-RETURN ::ExtractAlias(@cExpression, regex)
+Return ::ExtractAlias(@cExpression, regex)
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_ParserBase:ExtractAlias3(cExpression)
 
-   STATIC regex := "^(\w+)\s*->\s*(\w+)$"
+   Static regex := "^(\w+)\s*->\s*(\w+)$"
 
-RETURN ::ExtractAlias(@cExpression, regex)
+Return ::ExtractAlias(@cExpression, regex)
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_ParserBase:ExtractAlias(cExpression, cRegex)
 
-   LOCAL aGroups
+   Local aGroups
 
    IF HB_RegExMatch(cRegex, cExpression, .F.)
       aGroups := HB_RegExAtX(cRegex, cExpression)
       cExpression := aGroups[3, 1]
-      RETURN aGroups[2, 1]
+      Return aGroups[2, 1]
    ENDIF
 
-RETURN NIL
+Return NIL
 
 //----------------------------------------------------------------------------//
 // CLASS SR_ExpressionParser FROM SR_ParserBase
@@ -297,26 +297,26 @@ METHOD SR_ExpressionParser:GetOperators()
                       }
    ENDIF
 
-RETURN ::_Operators
+Return ::_Operators
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_ExpressionParser:GetComposedExpression(cAlias, cExpression, oOperand1, oConnector, oOperand2)
-RETURN SR_ComposedExpression():new(cAlias, ::RestoreParenthesis(cExpression), oOperand1, oConnector, oOperand2)
+Return SR_ComposedExpression():new(cAlias, ::RestoreParenthesis(cExpression), oOperand1, oConnector, oOperand2)
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_ExpressionParser:GetOperands(cExpression, cAlias, oOperand1, oConnector, oOperand2)
 
-   LOCAL aGroups
-   LOCAL aParamGroups
-   LOCAL cFunctionName
-   LOCAL cParameters
-   LOCAL aParameters := {}
+   Local aGroups
+   Local aParamGroups
+   Local cFunctionName
+   Local cParameters
+   Local aParameters := {}
 
-   STATIC cRegFunction := "^(\w+)\s*\?\s*(.*?)\s*\?$"
-   STATIC cRegParams := "^((?:[^\'\?,]*?(?:\'[^\']*\'|\?(?:[^\'\?]*?(?:\'[^\']*\'))*[^\'\?]*?\?))*[^\'\?,]*?),(.*)$"
-   STATIC cRegMacro := "^&\s*(\w+)$"
+   Static cRegFunction := "^(\w+)\s*\?\s*(.*?)\s*\?$"
+   Static cRegParams := "^((?:[^\'\?,]*?(?:\'[^\']*\'|\?(?:[^\'\?]*?(?:\'[^\']*\'))*[^\'\?]*?\?))*[^\'\?,]*?),(.*)$"
+   Static cRegMacro := "^&\s*(\w+)$"
 
    ::super:GetOperands(@cExpression, @cAlias, @oOperand1, @oConnector, @oOperand2)
 
@@ -326,11 +326,11 @@ METHOD SR_ExpressionParser:GetOperands(cExpression, cAlias, oOperand1, oConnecto
          cFunctionName := aGroups[2, 1]
          cParameters := aGroups[3, 1]
          ::ResolveParenthesis(@cParameters)
-         DO WHILE HB_RegExMatch(cRegParams, cParameters, .F.)
+         Do While HB_RegExMatch(cRegParams, cParameters, .F.)
             aParamGroups := HB_RegExAtX(cRegParams, cParameters)
             AAdd(aParameters, ::GetParameter(aParamGroups[2, 1], cAlias))
             cParameters := aParamGroups[3, 1]
-         ENDDO
+         EndDo
          IF !cParameters == ""
             AAdd(aParameters, ::GetParameter(cParameters, cAlias))
          ENDIF
@@ -342,17 +342,17 @@ METHOD SR_ExpressionParser:GetOperands(cExpression, cAlias, oOperand1, oConnecto
       ENDIF
    ENDIF
 
-RETURN NIL
+Return NIL
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_ExpressionParser:GetParameter(cExpression, cAlias)
 
-   STATIC cRegParam := "^(@?)(.*)$"
+   Static cRegParam := "^(@?)(.*)$"
 
-   LOCAL aGroups
-   LOCAL lByRef
-   LOCAL oExpression
+   Local aGroups
+   Local lByRef
+   Local oExpression
 
    IF hb_regexLike("^\s*$", cExpression)
       lByRef := .F.
@@ -363,7 +363,7 @@ METHOD SR_ExpressionParser:GetParameter(cExpression, cAlias)
       oExpression := GetConditionOrExpression(::RestoreParenthesis(aGroups[3, 1]), cAlias)
    ENDIF
 
-RETURN SR_Parameter():new(oExpression, lByRef)
+Return SR_Parameter():new(oExpression, lByRef)
 
 //----------------------------------------------------------------------------//
 // CLASS SR_ConditionParser FROM SR_ParserBase
@@ -398,8 +398,8 @@ ENDCLASS
 
 METHOD SR_ConditionParser:new(pWorkarea)
 
-   LOCAL cOperatorsChoice
-   LOCAL cOperatorsChars
+   Local cOperatorsChoice
+   Local cOperatorsChars
 
    ::super:new(pWorkarea)
    ::aClipperComparisonOperators :=                              ;
@@ -423,7 +423,7 @@ METHOD SR_ConditionParser:new(pWorkarea)
    ::_cRegNegative1 := HB_RegExComp("^(" + ::_cNegativesPattern + ")\s*(\?.*\?)$", .F.)
    ::_cRegNegative2 := HB_RegExComp("^(" + ::_cNegativesPattern + ")\s*(.+)$", .F.)
 
-RETURN SELF
+Return SELF
 
 //----------------------------------------------------------------------------//
 
@@ -436,23 +436,23 @@ METHOD SR_ConditionParser:GetOperators()
                       }
    ENDIF
 
-RETURN ::_Operators
+Return ::_Operators
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_ConditionParser:GetComposedExpression(cAlias, cExpression, oOperand1, oConnector, oOperand2)
-RETURN SR_ComposedCondition():new(cAlias, ::RestoreParenthesis(cExpression), oOperand1, oConnector, oOperand2)
+Return SR_ComposedCondition():new(cAlias, ::RestoreParenthesis(cExpression), oOperand1, oConnector, oOperand2)
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_ConditionParser:GetOperands(cExpression, cAlias, oOperand1, oConnector, oOperand2)
 
-   LOCAL aGroups
-   LOCAL oComparisonOperator
-   LOCAL oExpressionParser
-   LOCAL lDenied
-   LOCAL cNewAlias
-   LOCAL cExpression2
+   Local aGroups
+   Local oComparisonOperator
+   Local oExpressionParser
+   Local lDenied
+   Local cNewAlias
+   Local cExpression2
 
    ::super:GetOperands(@cExpression, @cAlias, @oOperand1, @oConnector, @oOperand2)
 
@@ -488,17 +488,17 @@ METHOD SR_ConditionParser:GetOperands(cExpression, cAlias, oOperand1, oConnector
       ENDIF
    ENDIF
 
-RETURN NIL
+Return NIL
 
 //----------------------------------------------------------------------------//
 // FUNCTIONS
 //----------------------------------------------------------------------------//
 
-STATIC FUNCTION GetConditionOrExpression(cExpression, cAlias)
+Static Function GetConditionOrExpression(cExpression, cAlias)
 
-   LOCAL cContext
-   LOCAL oParser := SR_ConditionParser():new(cAlias)
-   LOCAL oResult := oParser:Parse(cExpression)
+   Local cContext
+   Local oParser := SR_ConditionParser():new(cAlias)
+   Local oResult := oParser:Parse(cExpression)
 
    IF oResult:isKindOf("SR_BooleanExpression") .AND. oResult:oExpression:GetType() != "L"
       cContext := oResult:cContext
@@ -506,19 +506,19 @@ STATIC FUNCTION GetConditionOrExpression(cExpression, cAlias)
       oResult:cContext := cContext
    ENDIF
 
-RETURN oResult
+Return oResult
 
 //----------------------------------------------------------------------------//
 
 FUNCTION SR_cPattern(cString)
 
-   LOCAL item
-   LOCAL aSpecialChars := ".+-*/^$()#"
+   Local item
+   Local aSpecialChars := ".+-*/^$()#"
 
-   FOR EACH item IN aSpecialChars
+   For Each item In aSpecialChars
        cString := StrTran(cString, item, "\" + item)
-   NEXT
+   Next
 
-RETURN cString
+Return cString
 
 //----------------------------------------------------------------------------//

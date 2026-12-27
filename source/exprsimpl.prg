@@ -93,44 +93,44 @@ METHOD SR_ExpressionSimplifierBase:new(pFixVariables, pIgnoreRelations, pContext
    ENDIF
    ::cContext := Upper(pContext)
 
-RETURN SELF
+Return SELF
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_ExpressionSimplifierBase:SimplifyComposition(oExpression)
 
-   LOCAL oAlgebraSet
-   LOCAL newClipperString
-   LOCAL newOperands := {oExpression:oOperand1, oExpression:oOperand2}
-   LOCAL oSimpleExpression
-   LOCAL i
+   Local oAlgebraSet
+   Local newClipperString
+   Local newOperands := {oExpression:oOperand1, oExpression:oOperand2}
+   Local oSimpleExpression
+   Local i
 
-   FOR i := 1 TO 2
+   For i := 1 To 2
       newOperands[i] := ::Simplify(newOperands[i])
       IF newOperands[i]:lIsSimple
          oSimpleExpression := newOperands[i]:oExpression
          oAlgebraSet := SR_AlgebraSet():new(oExpression:oOperator, oExpression:GetType())
          IF oAlgebraSet:cIdentityElement == Upper(newOperands[i]:Value)
-            RETURN IIf(i == 1, ::Simplify(newOperands[2]), newOperands[1])
+            Return IIf(i == 1, ::Simplify(newOperands[2]), newOperands[1])
          ELSEIF oAlgebraSet:cAbsorbentElement != NIL .AND. oAlgebraSet:cAbsorbentElement == Upper(newOperands[i]:Value)
-            RETURN ::NewSimpleExpression(oExpression:cContext, oAlgebraSet:cAbsorbentElement)
+            Return ::NewSimpleExpression(oExpression:cContext, oAlgebraSet:cAbsorbentElement)
          ENDIF
       ENDIF
-   NEXT i
+   Next i
 
    IF !newOperands[1] == oExpression:oOperand1 .OR. !newOperands[2] == oExpression:oOperand2
       newClipperString := newOperands[1]:oClipperExpression:cValue + " " + oExpression:oOperator:aSymbols[1] + " " + newOperands[2]:oClipperExpression:cValue
-      RETURN ::NewComposedExpression(oExpression:cContext, newClipperString, newOperands[1], oExpression:oOperator, newOperands[2])
+      Return ::NewComposedExpression(oExpression:cContext, newClipperString, newOperands[1], oExpression:oOperator, newOperands[2])
    ENDIF
 
    HB_SYMBOL_UNUSED(oSimpleExpression)
 
-RETURN oExpression
+Return oExpression
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_ExpressionSimplifierBase:CompositionAssessable(oExpression)
-RETURN       (oExpression:oOperand1:lSimplified .OR. ::Assessable(oExpression:oOperand1)) ;
+Return       (oExpression:oOperand1:lSimplified .OR. ::Assessable(oExpression:oOperand1)) ;
        .AND. (oExpression:oOperand2:lSimplified .OR. ::Assessable(oExpression:oOperand2))
 
 
@@ -175,25 +175,25 @@ METHOD SR_ExpressionSimplifier:new(pFixVariables, pIgnoreRelations, pContext, pC
 
    ::_oConditionSimplifier := pConditionSimplifier
 
-RETURN ::super:new(pFixVariables, pIgnoreRelations, pContext)
+Return ::super:new(pFixVariables, pIgnoreRelations, pContext)
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_ExpressionSimplifier:Simplify(oExpression)
 
-   LOCAL newValue
-   LOCAL i
-   LOCAL newParams
-   LOCAL lAtLeastOneParamSimplified
-   LOCAL oParameter
-   LOCAL oSimplifiedExpression
-   LOCAL result
-   LOCAL simplifier
-   LOCAL newClipperString
-   LOCAL lEvaluated := .F.
+   Local newValue
+   Local i
+   Local newParams
+   Local lAtLeastOneParamSimplified
+   Local oParameter
+   Local oSimplifiedExpression
+   Local result
+   Local simplifier
+   Local newClipperString
+   Local lEvaluated := .F.
 
    IF oExpression:lSimplified
-      RETURN oExpression
+      Return oExpression
    ELSEIF ::Assessable(oExpression)
 #ifdef __XHARBOUR__
       TRY
@@ -209,21 +209,21 @@ METHOD SR_ExpressionSimplifier:Simplify(oExpression)
       END SEQUENCE
 #endif
       IF lEvaluated
-         SWITCH ValType(newValue)
-         CASE "C"
+         Switch ValType(newValue)
+         Case "C"
             newValue := "'" + newValue + "'"
             result := SR_ValueExpression():new(oExpression:cContext, newValue)
-            EXIT
-         CASE "N"
-         CASE "L"
-         CASE "U"
+            Exit
+         Case "N"
+         Case "L"
+         Case "U"
             newValue := cstr(newValue)
             result := SR_ValueExpression():new(oExpression:cContext, newValue)
-            EXIT
-         CASE "D"
+            Exit
+         Case "D"
             newValue := "'" + DToC(newValue) + "'"
             result := SR_FunctionExpression():new(oExpression:cContext, "ctod(" + newValue + ")", "ctod", {SR_Parameter():new(SR_ValueExpression():new(oExpression:cContext, newValue), .F.)})
-         ENDSWITCH
+         EndSwitch
       ENDIF
    ENDIF
    IF !lEvaluated
@@ -232,7 +232,7 @@ METHOD SR_ExpressionSimplifier:Simplify(oExpression)
       ELSEIF oExpression:isKindOf("SR_FunctionExpression")
          newParams := {}
          lAtLeastOneParamSimplified := .F.
-         FOR i := 1 TO Len(oExpression:aParameters)
+         For i := 1 To Len(oExpression:aParameters)
             oParameter := oExpression:aParameters[i]
             IF oParameter:oExpression:isKindOf("SR_ConditionBase")
                simplifier := ::oConditionSimplifier
@@ -245,12 +245,12 @@ METHOD SR_ExpressionSimplifier:Simplify(oExpression)
                AAdd(newParams, SR_Parameter():new(oSimplifiedExpression, .F.))
                lAtLeastOneParamSimplified := .T.
             ENDIF
-         NEXT i
+         Next i
          IF lAtLeastOneParamSimplified
             newClipperString := oExpression:cFunctionName + "("
-            FOR i := 1 TO Len(newParams)
+            For i := 1 To Len(newParams)
                newClipperString += newParams[i]:oExpression:oClipperExpression:cValue + IIf(i == Len(newParams), ")", ",")
-            NEXT i
+            Next i
             result := SR_FunctionExpression():new(oExpression:cContext, newClipperString, oExpression:cFunctionName, newParams)
          ENDIF
       ENDIF
@@ -260,79 +260,79 @@ METHOD SR_ExpressionSimplifier:Simplify(oExpression)
    ENDIF
    result:lSimplified := .T.
 
-RETURN result
+Return result
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_ExpressionSimplifier:Assessable(oExpression)
 
-   LOCAL result
+   Local result
 
    IF oExpression:lAssessable != NIL
-      RETURN oExpression:lAssessable
+      Return oExpression:lAssessable
    ENDIF
 
-   DO CASE
-   CASE oExpression:isKindOf("SR_ValueExpression")
+   Do Case
+   Case oExpression:isKindOf("SR_ValueExpression")
       result := ::ValueAssessable(oExpression)
-   CASE oExpression:isKindOf("SR_FunctionExpression")
+   Case oExpression:isKindOf("SR_FunctionExpression")
       result := ::FunctionAssessable(oExpression)
-   CASE oExpression:isKindOf("SR_ComposedExpression")
+   Case oExpression:isKindOf("SR_ComposedExpression")
       result := ::CompositionAssessable(oExpression)
-   ENDCASE
+   EndCase
    oExpression:lAssessable := result
 
-RETURN result
+Return result
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_ExpressionSimplifier:ValueAssessable(oExpression)
 
-   LOCAL lRet
+   Local lRet
 
 #ifdef __XHARBOUR__
-   DO CASE
-   CASE oExpression:ValueType == "value"
+   Do Case
+   Case oExpression:ValueType == "value"
       lRet := .T.
-   CASE oExpression:ValueType == "variable"
+   Case oExpression:ValueType == "variable"
       lRet := ::lFixVariables
-   CASE oExpression:ValueType == "field"
+   Case oExpression:ValueType == "field"
       lRet := (::lIgnoreRelations .OR. !::cContext == oExpression:cContext .AND. Len(SR_RelationManager():new():GetRelations(::cContext, oExpression:cContext)) == 0) .AND. ::lFixVariables
-   ENDCASE
+   EndCase
 #else
-   SWITCH oExpression:ValueType
-   CASE "value"
+   Switch oExpression:ValueType
+   Case "value"
       lRet := .T.
-      EXIT
-   CASE "variable"
+      Exit
+   Case "variable"
       lRet := ::lFixVariables
-      EXIT
-   CASE "field"
+      Exit
+   Case "field"
       lRet := (::lIgnoreRelations .OR. !::cContext == oExpression:cContext .AND. Len(SR_RelationManager():new():GetRelations(::cContext, oExpression:cContext)) == 0) .AND. ::lFixVariables
-   ENDSWITCH
+   EndSwitch
 #endif
 
-RETURN lRet
+Return lRet
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_ExpressionSimplifier:FunctionAssessable(oExpression)
 
-   LOCAL item
-   LOCAL simplifier
+   Local item
+   Local simplifier
 
-   FOR EACH item IN oExpression:aParameters
+   For Each item In oExpression:aParameters
       IF item:oExpression:isKindOf("SR_ConditionBase")
          simplifier := ::oConditionSimplifier
       ELSE
          simplifier := SELF
       ENDIF
       IF !simplifier:Assessable(item:oExpression)
-         RETURN .F.
+         Return .F.
       ENDIF
-   NEXT
+   Next
 
-RETURN __DynsIsFun(__DynsGetIndex(oExpression:cFunctionName)) ;
+Return __DynsIsFun(__DynsGetIndex(oExpression:cFunctionName)) ;
    .AND. !oExpression:cFunctionName == "deleted" ;
    .AND. !oExpression:cFunctionName == "recno"
 
@@ -374,21 +374,21 @@ METHOD SR_ConditionSimplifier:new(pFixVariables, pIgnoreRelations, pContext)
 
    ::_oExpressionSimplifier := SR_ExpressionSimplifier():new(pFixVariables, pIgnoreRelations, pContext, SELF)
 
-RETURN ::super:new(pFixVariables, pIgnoreRelations, pContext)
+Return ::super:new(pFixVariables, pIgnoreRelations, pContext)
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_ConditionSimplifier:Simplify(oCondition)
 
-   LOCAL newValue
-   LOCAL newOperand1
-   LOCAL newOperand2
-   LOCAL newExpression
-   LOCAL result
-   LOCAL newClipperString
+   Local newValue
+   Local newOperand1
+   Local newOperand2
+   Local newExpression
+   Local result
+   Local newClipperString
 
    IF oCondition:lSimplified
-      RETURN oCondition
+      Return oCondition
    ELSEIF oCondition:isKindOf("SR_BooleanExpression")
       newExpression := ::_oExpressionSimplifier:Simplify(oCondition:oExpression)
       IF !newExpression == oCondition:oExpression
@@ -413,38 +413,38 @@ METHOD SR_ConditionSimplifier:Simplify(oCondition)
    result:lDenied := oCondition:lDenied
    oCondition:lSimplified := .T.
 
-RETURN result
+Return result
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_ConditionSimplifier:Assessable(oCondition)
 
-   LOCAL result
+   Local result
 
    IF oCondition:lAssessable != NIL
-      RETURN oCondition:lAssessable
+      Return oCondition:lAssessable
    ENDIF
-   DO CASE
-   CASE oCondition:isKindOf("SR_BooleanExpression")
+   Do Case
+   Case oCondition:isKindOf("SR_BooleanExpression")
       result := ::BooleanExprAssessable(oCondition)
-   CASE oCondition:isKindOf("SR_Comparison")
+   Case oCondition:isKindOf("SR_Comparison")
       result := ::ComparisonAssessable(oCondition)
-   CASE oCondition:isKindOf("SR_ComposedCondition")
+   Case oCondition:isKindOf("SR_ComposedCondition")
       result := ::CompositionAssessable(oCondition)
-   ENDCASE
+   EndCase
    oCondition:lAssessable := result
 
-RETURN result
+Return result
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_ConditionSimplifier:BooleanExprAssessable(oCondition)
-RETURN ::_oExpressionSimplifier:Assessable(oCondition:oExpression)
+Return ::_oExpressionSimplifier:Assessable(oCondition:oExpression)
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_ConditionSimplifier:ComparisonAssessable(oCondition)
-RETURN       ::_oExpressionSimplifier:Assessable(oCondition:oOperand1) ;
+Return       ::_oExpressionSimplifier:Assessable(oCondition:oOperand1) ;
        .AND. ::_oExpressionSimplifier:Assessable(oCondition:oOperand2)
 
 //----------------------------------------------------------------------------//

@@ -61,35 +61,35 @@ REQUEST ADS
 #include "sqlodbc.ch"
 #include "ads.ch"
 
-STATIC s_aOraclipHash := hb_hash()
-STATIC s_aOraClipCursors := hb_hash()
-STATIC s_nIdCursor := 1
-STATIC s_hplVars := {}
-STATIC s_nlasterror := 0
-STATIC s_lReleaseBind := .F.
-STATIC s_aDestroyFiles := {} // not used
+Static s_aOraclipHash := hb_hash()
+Static s_aOraClipCursors := hb_hash()
+Static s_nIdCursor := 1
+Static s_hplVars := {}
+Static s_nlasterror := 0
+Static s_lReleaseBind := .F.
+Static s_aDestroyFiles := {} // not used
 
 FUNCTION OraExecSql(n, c, adata)
 
-   LOCAL cbind
-   LOCAL i
+   Local cbind
+   Local i
 
    IF aData != NIL .AND. HB_IsArray(adata)
-      FOR i := Len(aData) TO 1 STEP -1
+      For i := Len(aData) To 1 Step -1
          cBind := ":" + AllTrim(Str(i))
          c := StrTran(c, cBind, sr_cdbvalue(adata[i]))
-      NEXT i
+      Next i
    ENDIF
 
-RETURN SR_GetConnection():Exec(c, , .F.)
+Return SR_GetConnection():Exec(c, , .F.)
 
 FUNCTION cssel1(n, aret, csql, adata)
-RETURN OraSel1(n, @aret, csql, adata)
+Return OraSel1(n, @aret, csql, adata)
 
 FUNCTION OraSeek(nCursor, aData, cTable, cWhere, aVarSust)
 
-   LOCAL cSql := "select * from " + cTable
-   LOCAL nRet
+   Local cSql := "select * from " + cTable
+   Local nRet
 
    IF !Empty(cWhere)
       cSql += " where " + cWhere
@@ -97,23 +97,23 @@ FUNCTION OraSeek(nCursor, aData, cTable, cWhere, aVarSust)
    s_aOraClipCursors[nCursor]["oraseek"] := .T.
    nRet := OraSel1(nCursor, @aData, csql, aVarSust)
 
-RETURN nret
+Return nret
 
 FUNCTION OraSel1(n, aret, csql, adata)
 
-   LOCAL oSql := SR_GetConnection()
-   LOCAL nError
-   LOCAL i
-   LOCAL cBind := ""
-   LOCAL aTemp := {}
-   LOCAL aDataRet
-   LOCAL cursor
-   LOCAL lRowId := .F.
-   LOCAL cTmpFile
-   LOCAL nArea := SelecT()
-   LOCAL aDb
-   LOCAL aTmp
-   LOCAL ncount := 0
+   Local oSql := SR_GetConnection()
+   Local nError
+   Local i
+   Local cBind := ""
+   Local aTemp := {}
+   Local aDataRet
+   Local cursor
+   Local lRowId := .F.
+   Local cTmpFile
+   Local nArea := SelecT()
+   Local aDb
+   Local aTmp
+   Local ncount := 0
 
    SET SERVER LOCAL
    SR_SetRDDTemp("ADT")
@@ -146,7 +146,7 @@ FUNCTION OraSel1(n, aret, csql, adata)
             s_aOraClipCursors[n]["completed"] := .F.
             s_aOraClipCursors[n]["eof"] := .F.
 
-            FOR EACH atmp IN s_aOraClipCursors[n]["aFields"]
+            For Each atmp In s_aOraClipCursors[n]["aFields"]
 #if 0
                IF "TO_CHAR(" $ Upper(atmp[1])
                   atmp[1] := SubStr(atmp[1], At("TO_DATE(", Upper(atmp[1])) + 9)
@@ -158,7 +158,7 @@ FUNCTION OraSel1(n, aret, csql, adata)
                ENDIF
 #endif
                atmp[1] := "fld" + StrZero(ncount++, 5)
-            NEXT
+            Next
 
             FClose(HB_FTEMPCREATE(".", "tmp", , @cTmpFile))
             s_aOraClipCursors[n]["aliastmp"] := StrTran(StrTran(cTmpFile, ".", ""), "\", "")
@@ -202,14 +202,14 @@ FUNCTION OraSel1(n, aret, csql, adata)
       IF nArea > 0
          Select(nArea)
       ENDIF
-      RETURN nError
+      Return nError
 
    ENDIF
 
-   FOR i := 1 TO Len(aData)
+   For i := 1 To Len(aData)
       cBind := ":" + AllTrim(Str(i))
       cSql := StrTran(cSql, cBind, sr_cdbvalue(adata[i]))
-   NEXT i
+   Next i
    //nError := SR_GetConnection():Exec(csql, , .T., @aret)
    IF "ROWID" $ csql
       s_aOraClipCursors[n]["data"] := {}
@@ -243,7 +243,7 @@ FUNCTION OraSel1(n, aret, csql, adata)
          IF File(cTmpfile)
             FErase(cTmpfile)
          ENDIF
-         FOR EACH atmp IN s_aOraClipCursors[n]["aFields"]
+         For Each atmp In s_aOraClipCursors[n]["aFields"]
 #if 0
             IF "TO_CHAR(" $ atmp[1]
                atmp[1] := SubStr(atmp[1], At("TO_DATE(", Upper(atmp[1])) + 9)
@@ -255,7 +255,7 @@ FUNCTION OraSel1(n, aret, csql, adata)
             ENDIF
 #endif
             atmp[1] := "fld" + StrZero(ncount++, 5)
-         NEXT
+         Next
 
          s_aOraClipCursors[n]["tmpfile"] := cTmpFile
          DBCreate(cTmpFile, SR_AdjustNum(s_aOraClipCursors[n]["aFields"]), SR_SetRDDTemp())
@@ -284,40 +284,40 @@ FUNCTION OraSel1(n, aret, csql, adata)
       Select(nArea)
    ENDIF
 
-RETURN nError
+Return nError
 
 FUNCTION orafound(n)
 
-   LOCAL lret := .F.
+   Local lret := .F.
 
    IF s_aOraClipCursors[n]["oraseek"]
       lret := !s_aOraClipCursors[n]["eof"]
       s_aOraClipCursors[n]["eof"] := .F.
       s_aOraClipCursors[n]["oraseek"] := .F.
-      RETURN lret
+      Return lret
    ENDIF
    IF s_aOraClipCursors[n]["eof"] .AND. s_aOraClipCursors[n]["completed"]
-      RETURN .F.
+      Return .F.
    ENDIF
 
-RETURN Len(s_aOraClipCursors[n]["data"]) > 0
+Return Len(s_aOraClipCursors[n]["data"]) > 0
 
 FUNCTION OraDelete(nCursor2, cTabOrgMat, cwhere, adata)
 
-   LOCAL csql := "delete from " + cTabOrgMat
-   LOCAL i
-   LOCAL oSql := SR_GetConnection()
-   LOCAL nError
-   LOCAL e
-   LOCAL cBind
+   Local csql := "delete from " + cTabOrgMat
+   Local i
+   Local oSql := SR_GetConnection()
+   Local nError
+   Local e
+   Local cBind
 
    IF PCount() == 3
       cSql +=  " where " +  cwhere
    ELSEIF PCount() == 4
-      FOR i := 1 TO Len(aData)
+      For i := 1 To Len(aData)
          cBind := ":" + AllTrim(Str(i))
          cwhere := StrTran(cwhere, cBind, sr_cdbvalue(adata[i]))
-      NEXT i
+      Next i
       cSql += " where " +  cwhere
    ENDIF
    nError := SR_GetConnection():Exec(csql, , .F.)
@@ -333,24 +333,24 @@ FUNCTION OraDelete(nCursor2, cTabOrgMat, cwhere, adata)
       s_nlasterror := SQLO_GETERRORCODE(SR_GetConnection():hDBC)
    ENDIF
 
-RETURN nError
+Return nError
 
 FUNCTION OraCommit()
    sr_committransaction()
-RETURN  0
+Return  0
 
 FUNCTION OraBegin()
    sr_begintransaction()
-RETURN  0
+Return  0
 
 FUNCTION OraRollBack()
    sr_rollbacktransaction()
-RETURN  0
+Return  0
 
 FUNCTION OraErrMsg()
 
-   LOCAL c
-   LOCAL e
+   Local c
+   Local e
 
    BEGIN SEQUENCE WITH __BreakBlock()
       c := SQLO_GETERRORDESCR(SR_GetConnection():hDBC)
@@ -358,21 +358,21 @@ FUNCTION OraErrMsg()
       c := "usuario nao conectado"
    END SEQUENCE
 
-RETURN c
+Return c
 
 FUNCTION OraUpdate(nCursor, cTabAutos, aCols, aDadosAlt, cWhere, aChave)
 
-   LOCAL csql := "update " +  cTabAutos + " set "
-   LOCAL n
-   LOCAL i
-   LOCAL e
-   LOCAL oSql := SR_GetConnection()
-   LOCAL nError
-   LOCAL cbind
-   LOCAL nPos
+   Local csql := "update " +  cTabAutos + " set "
+   Local n
+   Local i
+   Local e
+   Local oSql := SR_GetConnection()
+   Local nError
+   Local cbind
+   Local nPos
 
    nPos := AScan(acols,{|x|Upper(x) == "ROWID"})
-   FOR n := 1 TO Len(aDadosAlt)
+   For n := 1 To Len(aDadosAlt)
       IF nPos >0
          IF nPos != n
             cSql += acols[n ] + "=" + sr_cdbvalue(aDadosAlt[n]) + ","
@@ -380,16 +380,16 @@ FUNCTION OraUpdate(nCursor, cTabAutos, aCols, aDadosAlt, cWhere, aChave)
       ELSE
          cSql += acols[n ] + "=" + sr_cdbvalue(aDadosAlt[n]) + ","
       ENDIF
-   NEXT n
+   Next n
    cSql := SubStr(csql, 1, Len(csql) - 1)
 
    IF PCount() == 5
       csql +=  " where " +  cwhere
    ELSEIF PCount() == 6
-      FOR i := Len(aChave) TO 1 STEP -1
+      For i := Len(aChave) To 1 Step -1
          cBind := ":" + AllTrim(Str(i))
          cwhere := StrTran(cwhere, cBind, sr_cdbvalue(aChave[i]))
-      NEXT i
+      Next i
       cSql += " where " +  cwhere
    ENDIF
    BEGIN SEQUENCE WITH __BreakBlock()
@@ -407,7 +407,7 @@ FUNCTION OraUpdate(nCursor, cTabAutos, aCols, aDadosAlt, cWhere, aChave)
       s_nlasterror := SQLO_GETERRORCODE(SR_GetConnection():hDBC)
    END SEQUENCE
 
-RETURN nError
+Return nError
 
 FUNCTION OraOpen(n, ncursor)
 
@@ -419,18 +419,18 @@ FUNCTION OraOpen(n, ncursor)
    s_aOraClipCursors[s_nIdCursor]["cursoropen"] := .F.
    ++s_nIdCursor
 
-RETURN 0
+Return 0
 
 FUNCTION cslogon(cCnxName, cUser, cPwd, cAlias, nCnxType)
-RETURN OraLogon(cCnxName, cUser, cPwd, cAlias, nCnxType)
+Return OraLogon(cCnxName, cUser, cPwd, cAlias, nCnxType)
 
 FUNCTION ocInitialize(cConexion, cUsuario, cPassword, cAlias)
-RETURN OraLogon(cConexion, cUsuario, cPassword , cAlias )
+Return OraLogon(cConexion, cUsuario, cPassword , cAlias )
 
 FUNCTION OraLogon(cCnxName, cUser, cPwd, cAlias, nCnxType)
 
-   LOCAL cString
-   LOCAL nRet
+   Local cString
+   Local nRet
 
    cString := "UID=" + cUSer + ";PWD=" + cPwd
    IF !Empty(cAlias)
@@ -447,15 +447,15 @@ FUNCTION OraLogon(cCnxName, cUser, cPwd, cAlias, nCnxType)
       s_aOraclipHash[cCnxName]["pwd"] := cPwd
    ENDIF
 
-RETURN IIf(nRet > 0, 0, nret)
+Return IIf(nRet > 0, 0, nret)
 
 FUNCTION cslogoff(cCnxName)
-RETURN OraLogoff(cCnxName)
+Return OraLogoff(cCnxName)
 
 FUNCTION OraLogoff(cCnxName)
 
-   LOCAL e
-   LOCAL hData
+   Local e
+   Local hData
 
    BEGIN SEQUENCE WITH __BreakBlock()
       hData := s_aOraclipHash[cCnxName]
@@ -467,31 +467,31 @@ FUNCTION OraLogoff(cCnxName)
       sr_endconnection()
    END SEQUENCE
 
-RETURN NIL
+Return NIL
 
 FUNCTION oraalias(cCnxName)
-RETURN s_aOraclipHash[cCnxName]["alias"]
+Return s_aOraclipHash[cCnxName]["alias"]
 
 FUNCTION oralogtime(cCnxName)
-RETURN s_aOraclipHash[cCnxName]["time"]
+Return s_aOraclipHash[cCnxName]["time"]
 
 FUNCTION orauser(ccnxname)
-RETURN s_aOraclipHash[cCnxName]["user"]
+Return s_aOraclipHash[cCnxName]["user"]
 
 FUNCTION orapwd(ccnxname)
-RETURN s_aOraclipHash[cCnxName]["pwd"]
+Return s_aOraclipHash[cCnxName]["pwd"]
 
 FUNCTION oraintrans(ccnxname)
-RETURN SR_TransactionCount(s_aOraclipHash[cCnxName]["nRet"])
+Return SR_TransactionCount(s_aOraclipHash[cCnxName]["nRet"])
 
 FUNCTION csskip(n, aData, nPos)
-RETURN oraskip(n, @aData, nPos)
+Return oraskip(n, @aData, nPos)
 
 //Alteracao
 FUNCTION oraskip(n, aData, nPos)
 
-   LOCAL i
-   LOCAL lPrimeiro := .T.
+   Local i
+   Local lPrimeiro := .T.
 
    DEFAULT nPos TO 1
 
@@ -499,10 +499,10 @@ FUNCTION oraskip(n, aData, nPos)
       IF s_aOraClipCursors[n]["curpos"] == 0
          s_aOraClipCursors[n]["curpos"] := 1
       ENDIF
-      FOR i := 1 TO nPos
+      For i := 1 To nPos
          s_aOraClipCursors[n]["curpos"]++
          OraFetch(n)
-      NEXT i
+      Next i
 
       //IF s_aOraClipCursors[n]["curpos"]+1 <= s_aOraClipCursors[n]["len"]
       s_aOraClipCursors[n]["curpos"]++
@@ -510,9 +510,9 @@ FUNCTION oraskip(n, aData, nPos)
       aData := s_aOraClipCursors[n]["data"]
       //ENDIF
    ELSE
-      FOR i := nPos TO 1 STEP -1
+      For i := nPos To 1 Step -1
          s_aOraClipCursors[n]["curpos"]--
-      NEXT i
+      Next i
 
       IF s_aOraClipCursors[n]["curpos"]-1 >= s_aOraClipCursors[n]["start"]
          OraFetch(n)
@@ -522,15 +522,15 @@ FUNCTION oraskip(n, aData, nPos)
 
    ENDIF
 
-RETURN 0
+Return 0
 
 FUNCTION cseof(n)
-RETURN oraeof(n)
+Return oraeof(n)
 
 FUNCTION oraeof(n)
 
-   LOCAL lreturn := .F.
-   LOCAL i
+   Local lreturn := .F.
+   Local i
 
    IF s_aOraClipCursors[n]["completed"]
       lreturn := .T. // (s_aOraClipCursors[n]["aliastmp"])->(Eof())
@@ -543,53 +543,53 @@ FUNCTION oraeof(n)
    ENDIF
 
    IF lReturn
-      FOR i := 1 TO Len(s_aOraClipCursors[n]["data"])
+      For i := 1 To Len(s_aOraClipCursors[n]["data"])
          s_aOraClipCursors[n]["data"][i] := GerGhost(s_aOraClipCursors[n]["data"][i])
-      NEXT i
+      Next i
    ENDIF
 
-RETURN lreturn
+Return lreturn
 
-//RETURN s_aOraClipCursors[n]["curpos"] >= s_aOraClipCursors[n]["len"]
+//Return s_aOraClipCursors[n]["curpos"] >= s_aOraClipCursors[n]["len"]
 
 FUNCTION csbof(n)
-RETURN orabof(n)
+Return orabof(n)
 
 FUNCTION orabof(n)
-RETURN s_aOraClipCursors[n]["curpos"] == s_aOraClipCursors[n]["start"]
+Return s_aOraClipCursors[n]["curpos"] == s_aOraClipCursors[n]["start"]
 
 FUNCTION orazap(n)
-RETURN NIL
+Return NIL
 
 FUNCTION orastruct(n, ctable)
 
-   LOCAL aStru
-   LOCAL csql := "select * from " + ctable + " where 1 == 1"
+   Local aStru
+   Local csql := "select * from " + ctable + " where 1 == 1"
 
    USE (csql) NEW VIA "SQLRDD" ALIAS "ZZZZZZZZZZ"
    aStru := zzzzzzzzzz->(DBStruct())
    zzzzzzzzzz->(DBCloseArea())
 
-RETURN astru
+Return astru
 
 FUNCTION OraSetPwd(nCursor, cUser, cPassword)
 
-   LOCAL cSql := "alter user " + cUser + " identified by " + cPassword
-   LOCAL nRet
-   LOCAL e
+   Local cSql := "alter user " + cUser + " identified by " + cPassword
+   Local nRet
+   Local e
 
    nRet := SR_GetConnection():Exec(cSql, , .F.)
 
-RETURN nRet
+Return nRet
 
 FUNCTION OraSingle(n, csql, adata)
 
-   LOCAL oSql := SR_GetConnection()
-   LOCAL nError
-   LOCAL aRet := {}
-   LOCAL i
-   LOCAL e
-   LOCAL cBind
+   Local oSql := SR_GetConnection()
+   Local nError
+   Local aRet := {}
+   Local i
+   Local e
+   Local cBind
 
    IF adata == NIL
       nError := SR_GetConnection():Exec(csql, , .T., @aret)
@@ -601,9 +601,9 @@ FUNCTION OraSingle(n, csql, adata)
          s_aOraClipCursors[n]["aFields"] := SR_GetConnection():aFields
          IF Len(aret) == 1
             IF Len(aRet[1]) == 1
-               RETURN aret[1, 1]
+               Return aret[1, 1]
             ELSE
-               RETURN aret[1]
+               Return aret[1]
             ENDIF
          ENDIF
 
@@ -614,14 +614,14 @@ FUNCTION OraSingle(n, csql, adata)
          s_aOraClipCursors[n]["rowaffected"] := 0
          s_aOraClipCursors[n]["aFields"] := {}
       ENDIF
-      RETURN aret
+      Return aret
 
    ENDIF
 
-   FOR i := 1 TO Len(aData)
+   For i := 1 To Len(aData)
       cBind := ":" + AllTrim(Str(i))
       cSql := StrTran(cSql, cBind, sr_cdbvalue(adata[i]))
-   NEXT i
+   Next i
 
    BEGIN SEQUENCE WITH __BreakBlock()
       nError := SR_GetConnection():Exec(csql, , .T., @aret)
@@ -648,21 +648,21 @@ FUNCTION OraSingle(n, csql, adata)
       s_aOraClipCursors[n]["aFields"] := {}
    ENDIF
 
-RETURN nError
+Return nError
 
 FUNCTION OraInsert(nCursor, cTable, aCols, aData)
 
-   LOCAL cSql := "insert into " + ctable
-   LOCAL cValues := ""
-   LOCAL i
-   LOCAL nError
-   LOCAL e
-   LOCAL osql := SR_GetConnection()
+   Local cSql := "insert into " + ctable
+   Local cValues := ""
+   Local i
+   Local nError
+   Local e
+   Local osql := SR_GetConnection()
 
    IF Len(acols) > 0
       cSql += "( "
 
-      FOR i := 1 TO Len(acols)
+      For i := 1 To Len(acols)
          IF Upper(aCols[i]) == "SR_DELETED"
             cSql += aCols[i] + ","
             cValues += "' ',"
@@ -671,13 +671,13 @@ FUNCTION OraInsert(nCursor, cTable, aCols, aData)
             cSql += aCols[i] + ","
             cValues += sr_cdbvalue(aData[i]) + ","
          ENDIF
-      NEXT i
+      Next i
 
    ENDIF
    IF Len(acols ) == 0 .AND. Len(adata ) > 0
-      FOR i := 1 TO Len(aData)
+      For i := 1 To Len(aData)
          cValues += sr_cdbvalue(aData[i]) + ","
-      NEXT i
+      Next i
    ENDIF
 
    IF Len(acols ) > 0
@@ -704,19 +704,19 @@ FUNCTION OraInsert(nCursor, cTable, aCols, aData)
       s_aOraClipCursors[ncursor]["rowaffected"] := 0
    END SEQUENCE
 
-RETURN nError
+Return nError
 
 FUNCTION OraCount(nCursor, cTabela, cWhere, aVarSust)
 
-   LOCAL nlen := 0
-   LOCAL aRet := {}
-   LOCAL nErro
-   LOCAL cSql
-   LOCAL i
-   LOCAL cbind
+   Local nlen := 0
+   Local aRet := {}
+   Local nErro
+   Local cSql
+   Local i
+   Local cbind
 
    IF PCount() < 2
-      RETURN NIL
+      Return NIL
    ENDIF
    IF PCount() == 2
       cSql := "select count(*) from " +cTabela
@@ -724,10 +724,10 @@ FUNCTION OraCount(nCursor, cTabela, cWhere, aVarSust)
       cSql := "select count(*) from " +cTabela + " where " + cwhere
    ELSEIF PCount() == 4
       cSql := "select count(*) from " +cTabela
-      FOR i := 1 TO Len(aVarSust)
+      For i := 1 To Len(aVarSust)
          cBind := ":" + AllTrim(Str(i))
          cwhere := StrTran(cwhere, cBind, sr_cdbvalue(aVarSust[i]))
-      NEXT i
+      Next i
       cSql += " where " +  cwhere
    ENDIF
    nErro := SR_GetConnection():Exec(cSql, , .T., @aret)
@@ -736,7 +736,7 @@ FUNCTION OraCount(nCursor, cTabela, cWhere, aVarSust)
       s_aOraClipCursors[nCursor]["lastsql"] := cSql
       //s_aOraClipCursors[ncursor]["rowaffected"] := GETAFFECTROWS(SR_GetConnection():hdbc)
       s_nlasterror := 0
-      RETURN aRet[1, 1]
+      Return aRet[1, 1]
    ELSE
       s_aOraClipCursors[nCursor]["error"] := SQLO_GETERRORCODE(SR_GetConnection():hDBC)
       s_aOraClipCursors[nCursor]["lastsql"] := cSql
@@ -744,21 +744,21 @@ FUNCTION OraCount(nCursor, cTabela, cWhere, aVarSust)
       s_nlasterror := SQLO_GETERRORCODE(SR_GetConnection():hDBC)
    ENDIF
 
-RETURN 0
+Return 0
 
 FUNCTION oraset()
-RETURN NIL
+Return NIL
 
 FUNCTION oraerror(n)
 
    IF PCount() == 0
-      RETURN s_nlasterror
+      Return s_nlasterror
    ENDIF
 
-RETURN s_aOraClipCursors[n]["error"]
+Return s_aOraClipCursors[n]["error"]
 
 FUNCTION csSetVar(cVarName, cOraType, nLen, nDec, xInitValue)
-RETURN OraSetVar(cVarName, cOraType, nLen, nDec, xInitValue)
+Return OraSetVar(cVarName, cOraType, nLen, nDec, xInitValue)
 
 FUNCTION OraSetVar(cVarName, cOraType, nLen, nDec, xInitValue)
 
@@ -771,32 +771,32 @@ FUNCTION OraSetVar(cVarName, cOraType, nLen, nDec, xInitValue)
    ENDIF
    AAdd(s_hplVars, {Upper(cVarName), Upper(cOraType), nLen + 5, nDec, xInitValue,})
 
-RETURN NIL
+Return NIL
 
 FUNCTION csplsql(nCursor, cPLSQL, aVarSust)
-RETURN OraPLSQL(nCursor, cPLSQL, aVarSust)
+Return OraPLSQL(nCursor, cPLSQL, aVarSust)
 
 FUNCTION OraPLSQL(nCursor, cPLSQL, aVarSust)
 
-   LOCAL cBind
-   LOCAL i
-   LOCAL aItem
-   LOCAL nerror
-   LOCAL e
-   LOCAL oSql
+   Local cBind
+   Local i
+   Local aItem
+   Local nerror
+   Local e
+   Local oSql
 
    s_lReleaseBind := .T.
    IF HB_IsArray(aVarSust)
-      FOR i := Len(aVarSust) TO 1 STEP -1
+      For i := Len(aVarSust) To 1 Step -1
          cBind := ":" + AllTrim(Str(i))
          cPLSQL := StrTran(cPLSQL, cBind, sr_cdbvalue(aVarSust[i]))
-      NEXT i
+      Next i
    ENDIF
    IF Len(s_hplVars) > 0
       oSql := SR_GetConnection()
       oracleprePARE(osql:hdbc, cPLSQL)
       oraclebindalloc(oSql:hdbc, Len(s_hplVars))
-      FOR i := 1 TO Len(s_hplVars)
+      For i := 1 To Len(s_hplVars)
          aItem := s_hplVars[i]
          IF aItem[2] == "VARCHAR" .OR. aItem[2] == "CHAR" .OR. aItem[2] == "VARCHAR2"
             OracleinBindParam(oSql:hdbc, i, -1, aItem[3], , aItem[5])
@@ -809,7 +809,7 @@ FUNCTION OraPLSQL(nCursor, cPLSQL, aVarSust)
          ELSEIF aItem[2] == "DATE" .OR. aItem[2] == "DATA"
             OracleinBindParam(oSql:hdbc, i, 8, 12, , aItem[5])
          ENDIF
-      NEXT i
+      Next i
       BEGIN SEQUENCE WITH __BreakBlock()
          nError := OracleExecDir(osql:hDbc)
          s_aOraClipCursors[nCursor]["error"] := nError
@@ -822,57 +822,57 @@ FUNCTION OraPLSQL(nCursor, cPLSQL, aVarSust)
          s_nlasterror := SQLO_GETERRORCODE(SR_GetConnection():hDBC)
       END SEQUENCE
       IF nerror >= 0
-         FOR i := 1 TO Len(s_hplVars)
+         For i := 1 To Len(s_hplVars)
             s_hplVars[i, 6] := ORACLEGETBINDDATA(osql:hdbc, i)
-         NEXT i
+         Next i
       ENDIF
       ORACLEFREEBIND(osql:hdbc)
    ENDIF
 
-RETURN nError
+Return nError
 
 FUNCTION csgetvar(c)
-RETURN oragetvar(c)
+Return oragetvar(c)
 
 FUNCTION oragetvar(c)
 
-   LOCAL nPos
+   Local nPos
 
    nPos := AScan(s_hplVars, {|x|AllTrim(Upper(x[1])) == AllTrim(Upper(c))})
    IF nPos > 0
-      RETURN s_hplVars[nPos, 6]
+      Return s_hplVars[nPos, 6]
    ENDIF
    s_lReleaseBind := .T.
 
-RETURN ""
+Return ""
 
 FUNCTION oraclose(n)
-RETURN NIL
+Return NIL
 
 FUNCTION OraResetBind()
 
    s_hplVars := {}
 
-RETURN NIL
+Return NIL
 
 FUNCTION OCTBROWSEDB(a, s, d, f)
-RETURN tbrowsedb(a, s, d, f)
+Return tbrowsedb(a, s, d, f)
 
 FUNCTION csxerror()
-RETURN SR_GetConnection():nretcode
+Return SR_GetConnection():nretcode
 
 FUNCTION csxerrmsg()
-RETURN SQLO_GETERRORCODE(SR_GetConnection():hDBC)
+Return SQLO_GETERRORCODE(SR_GetConnection():hDBC)
 
 FUNCTION CSXCLEARFILTER()
 
    (Alias())->(sr_setfilter())
 
-RETURN NIL
+Return NIL
 
 FUNCTION CSXsetFILTER(a)
 
-   LOCAL cFilter
+   Local cFilter
 
    IF Len(a) == 1
       (Alias())->(sr_setfilter(a[1]))
@@ -881,19 +881,19 @@ FUNCTION CSXsetFILTER(a)
       (Alias())->(sr_setfilter(a[1]))
    ENDIF
 
-RETURN NIL
+Return NIL
 
 FUNCTION orarowid()
-RETURN (Alias())->(RecNo())
+Return (Alias())->(RecNo())
 
 FUNCTION csxrowid()
-RETURN (Alias())->(RecNo())
+Return (Alias())->(RecNo())
 
 FUNCTION csx()
-RETURN NIL
+Return NIL
 
 FUNCTION CSOPENTMP(n, ncursor)
-RETURN OraOpentmp(n, @ncursor)
+Return OraOpentmp(n, @ncursor)
 
 FUNCTION OraOpentmp(n, ncursor)
 
@@ -904,10 +904,10 @@ FUNCTION OraOpentmp(n, ncursor)
    s_aOraClipCursors[s_nIdCursor]["cursoropen"] := .F.
    ++s_nIdCursor
 
-RETURN 0
+Return 0
 
 FUNCTION CSCLOSETMP(n)
-RETURN oraclosetmp(n)
+Return oraclosetmp(n)
 
 FUNCTION oraclosetmp(n)
 
@@ -915,32 +915,32 @@ FUNCTION oraclosetmp(n)
    hdel(s_aOraClipCursors, n)
    --s_nIdCursor
 
-RETURN NIL
+Return NIL
 
 // culik 8/12/2012 adicionado funcoes nao existente
 
 FUNCTION OraMax(nCursor, cTable, cColumn, cWhere, aVarSust)
 
-   LOCAL nlen := 0
-   LOCAL aRet := {}
-   LOCAL nErro
-   LOCAL cSql
-   LOCAL i
-   LOCAL cwhere1
-   LOCAL cBind
+   Local nlen := 0
+   Local aRet := {}
+   Local nErro
+   Local cSql
+   Local i
+   Local cwhere1
+   Local cBind
 
    IF PCount() < 3
-      RETURN NIL
+      Return NIL
    ENDIF
    cSql := "select max( " +cColumn + " ) from " +cTable
 
    IF PCount() == 4
       cSql +=  " where " + cwhere
    ELSEIF PCount() == 5
-      FOR i := 1 TO Len(aVarSust)
+      For i := 1 To Len(aVarSust)
          cBind := ":" + AllTrim(Str(i))
          cwhere := StrTran(cwhere, cBind, sr_cdbvalue(aVarSust[i]))
-      NEXT i
+      Next i
       cSql += " where " +  cwhere
    ENDIF
 
@@ -951,7 +951,7 @@ FUNCTION OraMax(nCursor, cTable, cColumn, cWhere, aVarSust)
       s_aOraClipCursors[nCurSor]["lastsql"] := cSql
       s_aOraClipCursors[ncursor]["rowaffected"] := GETAFFECTROWS(SR_GetConnection():hdbc)
       s_nlasterror := 0
-      RETURN aRet[1, 1]
+      Return aRet[1, 1]
    ELSE
       s_aOraClipCursors[nCursor]["error"] := SQLO_GETERRORCODE(SR_GetConnection():hDBC)
       s_nlasterror := SQLO_GETERRORCODE(SR_GetConnection():hDBC)
@@ -959,19 +959,19 @@ FUNCTION OraMax(nCursor, cTable, cColumn, cWhere, aVarSust)
       s_aOraClipCursors[ncursor]["rowaffected"] := 0
    ENDIF
 
-RETURN NIL
+Return NIL
 
 FUNCTION OraSelect(n, aret, csql, adata, nRows)
 
-   //LOCAL oSql := SR_GetConnection()
-   LOCAL nError
-   LOCAL i
-   LOCAL e
-   LOCAL cBind := ""
-   LOCAL aTemp := {}
-   LOCAL aDataRet := {}
-   LOCAL nPosm
-   LOCAL cursor
+   //Local oSql := SR_GetConnection()
+   Local nError
+   Local i
+   Local e
+   Local cBind := ""
+   Local aTemp := {}
+   Local aDataRet := {}
+   Local nPosm
+   Local cursor
 
    dEFAULT nRows TO -1
    closecursor(n)
@@ -1000,16 +1000,16 @@ FUNCTION OraSelect(n, aret, csql, adata, nRows)
          s_aOraClipCursors[n]["completed"] := .F.
          s_aOraClipCursors[n]["eof"] := .F.
          IF nRows > -1
-            FOR nPos := 1 TO nRows
+            For nPos := 1 To nRows
                OraFetchSelect(n)
                IF Len(s_aOraClipCursors[n]["data"]) > 0
                   AAdd(aRet, s_aOraClipCursors[n]["data"])
                ENDIF
-            NEXT nPos
+            Next nPos
          ELSE
-            DO WHILE OraFetchSelect(n) == 0
+            Do While OraFetchSelect(n) == 0
                AAdd(aRet, s_aOraClipCursors[n]["data"])
-            ENDDO
+            EndDo
          ENDIF
 
          //IF nError == 0
@@ -1026,12 +1026,12 @@ FUNCTION OraSelect(n, aret, csql, adata, nRows)
          //   s_aOraClipCursors[n]["aFields"] := SR_GetConnection():aFields
          //   s_nlasterror := 0
          //   IF nRows > -1
-         //      FOR EACH aTemp IN aRet
+         //      For Each aTemp In aRet
          //         AAdd(aDataRet, aTemp)
          //         IF SR_ENUMINDEX(aTemp) == nRows
-         //            EXIT
+         //            Exit
          //         ENDIF
-         //      NEXT
+         //      Next
          //      s_aOraClipCursors[n]["curpos"] := Len(aDataRet) + 1
          //      aRet := aDataRet
          //   ENDIF
@@ -1042,13 +1042,13 @@ FUNCTION OraSelect(n, aret, csql, adata, nRows)
          s_aOraClipCursors[n]["rowaffected"] := 0
          s_aOraClipCursors[n]["aFields"] := {}
       ENDIF
-      RETURN nError
+      Return nError
    ENDIF
 
-   FOR i := Len(aData) TO 1 STEP -1
+   For i := Len(aData) To 1 Step -1
       cBind := ":" + AllTrim(Str(i))
       cSql := StrTran(cSql, cBind, sr_cdbvalue(adata[i]))
-   NEXT i
+   Next i
    nError := ExecuteSql(csql, @cursor, n) // SR_GetConnection():Exec(csql, , .T., @aret)
    IF nError == 0
       s_aOraClipCursors[n]["cursoropen"] := .T.
@@ -1065,16 +1065,16 @@ FUNCTION OraSelect(n, aret, csql, adata, nRows)
       s_aOraClipCursors[n]["completed"] := .F.
       s_aOraClipCursors[n]["eof"] := .F.
       IF nRows > -1
-         FOR nPos := 1 TO nRows
+         For nPos := 1 To nRows
             OraFetchSelect(n)
             IF Len(s_aOraClipCursors[n]["data"]) > 0
                AAdd(aRet, s_aOraClipCursors[n]["data"])
             ENDIF
-         NEXT nPos
+         Next nPos
       ELSE
-         DO WHILE OraFetchSelect(n) == 0
+         Do While OraFetchSelect(n) == 0
             AAdd(aRet, s_aOraClipCursors[n]["data"])
-         ENDDO
+         EndDo
       ENDIF
 
 //    nError := SR_GetConnection():Exec(csql, , .T., @aret)
@@ -1092,12 +1092,12 @@ FUNCTION OraSelect(n, aret, csql, adata, nRows)
 //       s_aOraClipCursors[n]["aFields"] := SR_GetConnection():aFields
 //       s_nlasterror := 0
 //       IF nRows > -1
-//          FOR EACH aTemp IN aRet
+//          For Each aTemp In aRet
 //             AAdd(aDataRet, aTemp)
 //             IF SR_ENUMINDEX(aTemp) == nRows
-//                EXIT
+//                Exit
 //             ENDIF
-//          NEXT
+//          Next
 //          aRet := aDataRet
 //          s_aOraClipCursors[n]["curpos"] := Len(aDataRet) + 1
 //       ENDIF
@@ -1110,57 +1110,57 @@ FUNCTION OraSelect(n, aret, csql, adata, nRows)
       s_aOraClipCursors[n]["aFields"] := {}
    ENDIF
 
-RETURN nError
+Return nError
 
 FUNCTION OraUpdIns(nCursor, cTable, aCols, aDataUpd, aDataIns, cWhere, aVarSust)
 
-   LOCAL nRet
-   LOCAL nPos
-   LOCAL aret
+   Local nRet
+   Local nPos
+   Local aret
 
    IF OraCount(nCursor, cTable, cWhere, aVarSust) > 0
       OraUpdate(nCursor, cTable, aCols, aDataUpd, cWhere, aVarSust)
    ELSE
-      RETURN OraInsert(nCursor, cTable, aCols, aDataIns)
+      Return OraInsert(nCursor, cTable, aCols, aDataIns)
    ENDIF
 
-RETURN nRet
+Return nRet
 
 #if 0
 FUNCTION OraUpdIns(nCursor, cTable, aCols, aDataUpd, aDataIns, cWhere, aVarSust)
 
-   LOCAL nRet
-   LOCAL nPos
+   Local nRet
+   Local nPos
 
    nRet := OraUpdate(nCursor, cTable, aCols, aDataUpd, cWhere, aVarSust)
    IF nRet == -1
-      RETURN OraInsert(nCursor, cTable, aCols, aDataIns)
+      Return OraInsert(nCursor, cTable, aCols, aDataIns)
    ENDIF
 
-RETURN nRet
+Return nRet
 #endif
 
 FUNCTION Orasum(nCursor, cTable, cColumn , cWhere , aVarSust)
 
-   LOCAL nlen := 0
-   LOCAL aRet := {}
-   LOCAL nErro
-   LOCAL cSql
-   LOCAL cBind
-   LOCAL i
+   Local nlen := 0
+   Local aRet := {}
+   Local nErro
+   Local cSql
+   Local cBind
+   Local i
 
    IF PCount() < 3
-      RETURN NIL
+      Return NIL
    ENDIF
    cSql := "select sum( " +cColumn + " ) from " +cTable
 
    IF PCount() == 4
       cSql +=  " where " + cwhere
    ELSEIF PCount() == 5
-      FOR i := 1 TO Len(aVarSust)
+      For i := 1 To Len(aVarSust)
          cBind := ":" + AllTrim(Str(i))
          cwhere := StrTran(cwhere, cBind, sr_cdbvalue(aVarSust[i]))
-      NEXT i
+      Next i
       cSql += " where " +  cwhere
    ENDIF
 
@@ -1171,7 +1171,7 @@ FUNCTION Orasum(nCursor, cTable, cColumn , cWhere , aVarSust)
       s_aOraClipCursors[nCursor]["lastsql"] := cSql
       s_aOraClipCursors[ncursor]["rowaffected"] := GETAFFECTROWS(SR_GetConnection():hdbc)
       s_nlasterror := 0
-      RETURN aRet[1, 1]
+      Return aRet[1, 1]
    ELSE
       s_aOraClipCursors[nCursor]["error"] := SQLO_GETERRORCODE(SR_GetConnection():hDBC)
       s_aOraClipCursors[nCursor]["lastsql"] := cSql
@@ -1179,43 +1179,43 @@ FUNCTION Orasum(nCursor, cTable, cColumn , cWhere , aVarSust)
       s_nlasterror := SQLO_GETERRORCODE(SR_GetConnection():hDBC)
    ENDIF
 
-RETURN NIL
+Return NIL
 
 FUNCTION csxBegin()
 
-   LOCAL oCnn
+   Local oCnn
 
    SR_BeginTransaction()
    oCnn := SR_GetConnection()
 
-RETURN IIf(oCnn:nTransacCount > 0, 0, -1)
+Return IIf(oCnn:nTransacCount > 0, 0, -1)
 
 FUNCTION CSXCOMMIT()
 
    sr_committransaction()
 
-RETURN 0
+Return 0
 
 FUNCTION CSXROLLBACK()
 
    sr_rollbacktransaction()
 
-RETURN 0
+Return 0
 
 FUNCTION CSINTRANS()
-RETURN SR_TransactionCount() > 0
+Return SR_TransactionCount() > 0
 
 FUNCTION OraSelNext(nCursor, aTableData, nRows)
 
-   LOCAL hData
-   LOCAL e
-   LOCAL nRet := 0
-   LOCAL aRet
-   LOCAL aDataRet := {}
-   LOCAL nPos
-   LOCAL nStart
-   LOCAL nEnd
-   LOCAL ii
+   Local hData
+   Local e
+   Local nRet := 0
+   Local aRet
+   Local aDataRet := {}
+   Local nPos
+   Local nStart
+   Local nEnd
+   Local ii
 
    DEFAULT nRows TO -1
 
@@ -1226,18 +1226,18 @@ FUNCTION OraSelNext(nCursor, aTableData, nRows)
       ELSE
          s_aOraClipCursors[nCursor]["data"] := {}
          IF nRows > -1
-            FOR nPos := 1 TO nRows
+            For nPos := 1 To nRows
                OraFetchSelect(nCursor)
                IF Len(s_aOraClipCursors[nCursor]["data"]) > 0
                   AAdd(aDataRet, s_aOraClipCursors[nCursor]["data"])
                ENDIF
-            NEXT nPos
+            Next nPos
          ELSE
-            DO WHILE OraFetchSelect(nCursor) == 0
+            Do While OraFetchSelect(nCursor) == 0
                IF Len(s_aOraClipCursors[nCursor]["data"]) > 0
                   AAdd(aDataRet, s_aOraClipCursors[nCursor]["data"])
                ENDIF
-            ENDDO
+            EndDo
          ENDIF
          aTableData := aDataRet
       ENDIF
@@ -1248,10 +1248,10 @@ FUNCTION OraSelNext(nCursor, aTableData, nRows)
       //   nStart := hData["curpos"]
       //
       //   IF nRows == -1
-      //      DO WHILE nStart <= Len(aRet)
+      //      Do While nStart <= Len(aRet)
       //         AAdd(aDataRet, aRet[nStart])
       //         nStart ++
-      //      ENDDO
+      //      EndDo
       //      aTableData := aDataRet
       //      s_aOraClipCursors[nCursor]["curpos"] := Len(aRet) + 1
       //
@@ -1259,13 +1259,13 @@ FUNCTION OraSelNext(nCursor, aTableData, nRows)
       //
       //      nEnd := hData["curpos"] + nRows
       //      ii := 0
-      //      FOR nPos := nStart TO nEnd
+      //      For nPos := nStart To nEnd
       //         AAdd(aDataRet, aRet[nStart])
       //         ii++
       //         IF ii == nRows
-      //            EXIT
+      //            Exit
       //         ENDIF
-      //      NEXT nPos
+      //      Next nPos
       //      aTableData := aDataRet
       //      s_aOraClipCursors[nCursor]["curpos"] := nEnd + 1
       //   ENDIF
@@ -1275,17 +1275,17 @@ FUNCTION OraSelNext(nCursor, aTableData, nRows)
       nRet := -1
    END SEQUENCE
 
-RETURN nRet
+Return nRet
 
 FUNCTION csExecSQL(nCursor, cSQL, aVarSust)
 
-   LOCAL nRet
-   LOCAL hData
-   LOCAL oSql
-   LOCAL cBind
-   LOCAL i
-   LOCAL aItem
-   LOCAL nerror
+   Local nRet
+   Local hData
+   Local oSql
+   Local cBind
+   Local i
+   Local aItem
+   Local nerror
 
    BEGIN SEQUENCE WITH __BreakBlock()
       hData := s_aOraClipCursors[nCursor]
@@ -1293,10 +1293,10 @@ FUNCTION csExecSQL(nCursor, cSQL, aVarSust)
       IF Upper(SubStr(cSql, 6)) == "BEGIN "
          IF PCount() == 3
             IF HB_IsArray(aVarSust)
-               FOR i := Len(aVarSust) TO 1 STEP -1
+               For i := Len(aVarSust) To 1 Step -1
                   cBind := ":" + AllTrim(Str(i) )
                   cSQL := StrTran(cSQL, cBind, sr_cdbvalue(aVarSust[i]))
-               NEXT i
+               Next i
             ENDIF
          ENDIF
          oracleprePARE(osql:hdbc, cSQL)
@@ -1334,15 +1334,15 @@ FUNCTION csExecSQL(nCursor, cSQL, aVarSust)
       nret := -1
    END SEQUENCE
 
-RETURN nRet
+Return nRet
 
 FUNCTION csErrMsg(nCursor)
 
-   LOCAL nRet
-   LOCAL hData
-   LOCAL oSql
-   LOCAL e
-   LOCAL cRet := ""
+   Local nRet
+   Local hData
+   Local oSql
+   Local e
+   Local cRet := ""
 
    BEGIN SEQUENCE WITH __BreakBlock()
       hData := s_aOraClipCursors[nCursor]
@@ -1351,15 +1351,15 @@ FUNCTION csErrMsg(nCursor)
    RECOVER USING e
    END SEQUENCE
 
-RETURN cRet
+Return cRet
 
 FUNCTION CSVALIDCNX(nCursor)
 
-   LOCAL lRet := .F.
-   LOCAL hData
-   LOCAL oSql
-   LOCAL e
-   LOCAL cRet := ""
+   Local lRet := .F.
+   Local hData
+   Local oSql
+   Local e
+   Local cRet := ""
 
    BEGIN SEQUENCE WITH __BreakBlock()
       hData := s_aOraClipCursors[nCursor]
@@ -1369,14 +1369,14 @@ FUNCTION CSVALIDCNX(nCursor)
       lRet := .F.
    END SEQUENCE
 
-RETURN lRet
+Return lRet
 
 FUNCTION CSUSER(nCursor)
 
-   LOCAL hData
-   LOCAL oSql
-   LOCAL e
-   LOCAL cRet := ""
+   Local hData
+   Local oSql
+   Local e
+   Local cRet := ""
 
    BEGIN SEQUENCE WITH __BreakBlock()
       hData := s_aOraClipCursors[nCursor]
@@ -1386,13 +1386,13 @@ FUNCTION CSUSER(nCursor)
       cRet := ""
    END SEQUENCE
 
-RETURN cRet
+Return cRet
 
 FUNCTION CSVALIDCURSOR(nCursor)
 
-   LOCAL lRet
-   LOCAL hDAta
-   LOCAL e
+   Local lRet
+   Local hDAta
+   Local e
 
    BEGIN SEQUENCE WITH __BreakBlock()
       hData := s_aOraClipCursors[nCursor]
@@ -1401,64 +1401,64 @@ FUNCTION CSVALIDCURSOR(nCursor)
       lRet := .F.
    END SEQUENCE
 
-RETURN lRet
+Return lRet
 
 FUNCTION CSXSETRDD
-RETURN NIL
+Return NIL
 
 FUNCTION OraExists(nCursor, cTable, cWhere, aVarSust)
 
-   LOCAL nlen := 0
-   LOCAL aRet := {}
-   LOCAL nErro
-   LOCAL cSql
-   LOCAL i
-   LOCAL cwhere1
-   LOCAL cBind
+   Local nlen := 0
+   Local aRet := {}
+   Local nErro
+   Local cSql
+   Local i
+   Local cwhere1
+   Local cBind
 
    IF PCount() < 3
-      RETURN NIL
+      Return NIL
    ENDIF
    cSql := "select * from " +cTable
 
    IF PCount() == 3
       cSql +=  " where " + cwhere
    ELSEIF PCount() == 4
-      FOR i := 1 TO Len(aVarSust)
+      For i := 1 To Len(aVarSust)
          cBind := ":" + AllTrim(Str(i))
          cwhere := StrTran(cwhere, cBind, sr_cdbvalue(aVarSust[i]))
-      NEXT i
+      Next i
       cSql += " where " +  cwhere
    ENDIF
    nErro := SR_GetConnection():Exec(cSql, , .T., @aret)
    IF nErro == 0
-      RETURN Len(aRet) > 0
+      Return Len(aRet) > 0
    ENDIF
 
-RETURN .F.
+Return .F.
 
 FUNCTION OraMin(nCursor, cTable, cColumn , cWhere , aVarSust)
 
-   LOCAL nlen := 0
-   LOCAL aRet := {}
-   LOCAL nErro
-   LOCAL cSql
-   LOCAL cwhere1
-   LOCAL cBind
-   LOCAL i
+   Local nlen := 0
+   Local aRet := {}
+   Local nErro
+   Local cSql
+   Local cwhere1
+   Local cBind
+   Local i
 
    IF PCount() < 3
-      RETURN NIL
+      Return NIL
    ENDIF
    cSql := "select mim( " +cColumn + " ) from " +cTable
 
    IF PCount() == 4
       cSql +=  " where " + cwhere
    ELSEIF PCount() == 5
-      FOR i := Len(aVarSust) TO 1 STEP -1
+      For i := Len(aVarSust) To 1 Step -1
          cBind := ":" + AllTrim(Str(i))
          cwhere := StrTran(cwhere, cBind, sr_cdbvalue(aVarSust[i]))
-      NEXT i
+      Next i
       cSql += " where " +  cwhere
    ENDIF
 
@@ -1469,7 +1469,7 @@ FUNCTION OraMin(nCursor, cTable, cColumn , cWhere , aVarSust)
       s_aOraClipCursors[nCursor]["lastsql"] := cSql
       s_aOraClipCursors[ncursor]["rowaffected"] := GETAFFECTROWS(SR_GetConnection():hdbc)
       s_nlasterror := 0
-      RETURN aRet[1, 1]
+      Return aRet[1, 1]
    ELSE
       s_aOraClipCursors[nCursor]["error"] := SQLO_GETERRORCODE(SR_GetConnection():hDBC)
       s_nlasterror := SQLO_GETERRORCODE(SR_GetConnection():hDBC)
@@ -1477,7 +1477,7 @@ FUNCTION OraMin(nCursor, cTable, cColumn , cWhere , aVarSust)
       s_aOraClipCursors[ncursor]["rowaffected"] := 0
    ENDIF
 
-RETURN NIL
+Return NIL
 
 #define _ORATBROWSE_EXIT             1
 #define _ORATBROWSE_REFRESHALL       2
@@ -1492,95 +1492,95 @@ RETURN NIL
 #define _ORATBROWSE_ORDER_RESET     11
 
 FUNCTION OraTBrNew(nTop, nLeft, nBottom, nRight)
-RETURN tbrowsedb(nTop, nLeft, nBottom, nRight)
+Return tbrowsedb(nTop, nLeft, nBottom, nRight)
 
 #define COMPILE(cExp) &("{||"+cExp+"}")
 
 FUNCTION OraColumnNew(cHeading, bBlock)
-RETURN TBColumnNew(cHeading, COMPILE(bBlock))
+Return TBColumnNew(cHeading, COMPILE(bBlock))
 
 FUNCTION OraTBrowse(nCursor1, cSql, c, oBrowse, bBLock)
 
-   LOCAL cTempFile
-   LOCAL aReg := {}
-   LOCAL i
-   LOCAL aRet := {}
-   LOCAL lRet := .T.
-   LOCAL nKey
-   LOCAL oSql := SR_GetConnection()
-   LOCAL oCol
+   Local cTempFile
+   Local aReg := {}
+   Local i
+   Local aRet := {}
+   Local lRet := .T.
+   Local nKey
+   Local oSql := SR_GetConnection()
+   Local oCol
 
    FClose(HB_FTEMPCREATEEX(@cTempFile, , "tmp", ".dbf"))
 
    osql:Exec(cSql, , .T., , cTempFile)
 
-   DO WHILE lRet
+   Do While lRet
       obrowse:forcestable()
       aReg := {}
-      FOR i := 1 TO FCount()
+      For i := 1 To FCount()
          //AAdd(aReg, Eval(obrowse:GetColumn(i):Block))
          oCol := oBrowse:getcolumn(i)
          AAdd(aReg, FieldGet(i))
-      NEXT i
+      Next i
       nKey := Inkey(0)
       aRet := Eval(bBLock, nkey, obrowse, aReg)
       IF Aret == NIL
-         LOOP
+         Loop
       ENDIF
-      SWITCH aRet[1]
-      CASE _ORATBROWSE_METHOD
+      Switch aRet[1]
+      Case _ORATBROWSE_METHOD
          oBrowse:applykey(nKey)
-         EXIT
-      CASE _ORATBROWSE_REFRESHALL
+         Exit
+      Case _ORATBROWSE_REFRESHALL
          ZAP
          osql:Exec(cSql, , .T., , cTempFile)
          GO TOP
-         EXIT
-      CASE _ORATBROWSE_EXIT
+         Exit
+      Case _ORATBROWSE_EXIT
         Ret := .F.
-      ENDSWITCH
-   ENDDO
+      EndSwitch
+   EndDo
 
-RETURN 0
+Return 0
 
 FUNCTION ORALASTSQL()
-RETURN NIL
+Return NIL
 
 INIT FUNCTION OVERRIDESIZE
 
    OVERRIDE METHOD SQLLen IN CLASS SR_CONNECTION WITH MySQLLen
 
-STATIC FUNCTION mySQLLen(nType, nLen, nDec)
+Static Function mySQLLen(nType, nLen, nDec)
 
-   LOCAL cType := "U"
-   LOCAL Self := QSelf()
+   Local cType := "U"
+   Local Self := QSelf()
 
    DEFAULT nDec TO -1
 
-   SWITCH nType
-   CASE SQL_CHAR
-   CASE SQL_VARCHAR
-   CASE SQL_NVARCHAR
+   Switch nType
+   Case SQL_CHAR
+   Case SQL_VARCHAR
+   Case SQL_NVARCHAR
       IF IIf(SR_SetNwgCompat(), nLen != 4000 .AND. nLen != 2000, .T.)
       ENDIF
-      EXIT
-   CASE SQL_SMALLINT
-   CASE SQL_TINYINT
+      Exit
+   Case SQL_SMALLINT
+   Case SQL_TINYINT
       IF ::lQueryOnly
          nLen := 10
       ELSE
          nLen := 1
       ENDIF
-      EXIT
-   CASE SQL_BIT
+      Exit
+   Case SQL_BIT
       nLen := 1
-      EXIT
-   CASE SQL_NUMERIC
-   CASE SQL_DECIMAL
-   CASE SQL_INTEGER
-   CASE SQL_FLOAT
-   CASE SQL_REAL
-   CASE SQL_DOUBLE
+      Exit
+   Case SQL_NUMERIC
+   Case SQL_DECIMAL
+   Case SQL_INTEGER
+   Case SQL_FLOAT
+   Case SQL_REAL
+   Case SQL_DOUBLE
       IF nLen > 19 .AND. nDec > 10 .AND. !(nLen = 38 .AND. nDec = 0)
          nLen := 20
          nDec := 6
@@ -1592,35 +1592,35 @@ STATIC FUNCTION mySQLLen(nType, nLen, nDec)
          nLen := Min(nLen, 20)
          nLen := Max(nLen, 1)
       ENDIF
-      EXIT
-   CASE SQL_DATE
-   CASE SQL_TIMESTAMP
-   CASE SQL_TYPE_TIMESTAMP
-   CASE SQL_TYPE_DATE
-   CASE SQL_DATETIME
+      Exit
+   Case SQL_DATE
+   Case SQL_TIMESTAMP
+   Case SQL_TYPE_TIMESTAMP
+   Case SQL_TYPE_DATE
+   Case SQL_DATETIME
       nLen := 8
-      EXIT
-   CASE SQL_TIME
+      Exit
+   Case SQL_TIME
       nLen := 8
-      EXIT
-   CASE SQL_LONGVARCHAR
-   CASE SQL_LONGVARBINARY
-   CASE SQL_FAKE_LOB
+      Exit
+   Case SQL_LONGVARCHAR
+   Case SQL_LONGVARBINARY
+   Case SQL_FAKE_LOB
       nLen := 10
-      EXIT
-   CASE SQL_GUID
+      Exit
+   Case SQL_GUID
       nLen := 36
-   ENDSWITCH
+   EndSwitch
 
-RETURN nLen
+Return nLen
 
 FUNCTION orarownum(nCursor)
-RETURN s_aOraClipCursors[nCursor]["curpos"]
+Return s_aOraClipCursors[nCursor]["curpos"]
 
 FUNCTION oraGoto(n, aDados, nRow)
 
-   LOCAL nRet := 0
-   LOCAL e
+   Local nRet := 0
+   Local e
 
    DEFAULT aDados TO {}
    s_aOraClipCursors[n]["curpos"] := nRow
@@ -1631,35 +1631,35 @@ FUNCTION oraGoto(n, aDados, nRow)
       nRet := -1
    END SEQUENCE
 
-RETURN nRet
+Return nRet
 
 FUNCTION ORAROWCOUNT(nCursor)
-RETURN s_aOraClipCursors[nCursor]["rowaffected"]
+Return s_aOraClipCursors[nCursor]["rowaffected"]
 
 FUNCTION OraFName(n, nPos)
 
-   LOCAL aTmp
+   Local aTmp
 
    IF Len(s_aOraClipCursors[n]["aFields"]) == 0 .OR. nPos <= 0
       s_aOraClipCursors[n]["errormsg"] := "vetor vazio ou Posicao <= 0"
-      RETURN NIL
+      Return NIL
    ENDIF
    IF Len(s_aOraClipCursors[n]["aFields"]) >1 .AND. nPos <= Len(s_aOraClipCursors[n]["aFields"])
       aTmp := s_aOraClipCursors[n]["aFields"]
-      RETURN AllTrim(aTmp[nPos, 1])
+      Return AllTrim(aTmp[nPos, 1])
    ENDIF
 
    s_aOraClipCursors[n]["errormsg"] := "Indice do campo invalido"
 
-RETURN NIL
+Return NIL
 
 FUNCTION SR_AdjustNum(a)
 
-   LOCAL b := AClone(a)
-   LOCAL i
-   LOCAL lNwgOldCompat := .F.
+   Local b := AClone(a)
+   Local i
+   Local lNwgOldCompat := .F.
 
-   FOR i := 1 TO Len(b)
+   For i := 1 To Len(b)
 
       //IF lNwgOldCompat
       IF b[i, 2] = "N"
@@ -1684,11 +1684,11 @@ FUNCTION SR_AdjustNum(a)
          b[i, 3] := 10
       ENDIF
 
-   NEXT i
+   Next i
 
-RETURN b
+Return b
 
-STATIC FUNCTION ExecuteSql(csql, cursor, n)
+Static Function ExecuteSql(csql, cursor, n)
 
    // BEGIN SEQUENCE WITH __BreakBlock()
    //    nError := OraclePrepare(SR_GetConnection():hdbc, cSql, .T.)
@@ -1701,19 +1701,19 @@ STATIC FUNCTION ExecuteSql(csql, cursor, n)
    cursor := GETORAHANDLE(SR_GetConnection():hdbc)
    // ENDIF
 
-RETURN nError
+Return nError
 
-STATIC FUNCTION OraFetch(n)
+Static Function OraFetch(n)
 
-   LOCAL oSql := SR_GetConnection()
-   LOCAL hDBC := oSql:hdbc
-   LOCAL nError
-   LOCAL hDBCHandle := s_aOraClipCursors[n]["cursor"]
-   LOCAL i
-   LOCAL aArray
-   LOCAL cCampo
-   LOCAL cAlias := s_aOraClipCursors[n]["aliastmp"]
-   LOCAL aDb
+   Local oSql := SR_GetConnection()
+   Local hDBC := oSql:hdbc
+   Local nError
+   Local hDBCHandle := s_aOraClipCursors[n]["cursor"]
+   Local i
+   Local aArray
+   Local cCampo
+   Local cAlias := s_aOraClipCursors[n]["aliastmp"]
+   Local aDb
 
    SETORAHANDLE(hDBC, hDBCHandle)
 
@@ -1730,28 +1730,28 @@ STATIC FUNCTION OraFetch(n)
          aArray := Array(Len(s_aOraClipCursors[n]["aFields"]))
 
          (cAlias)->(DBAppend())
-         FOR i := 1 TO Len(s_aOraClipCursors[n]["aFields"])
+         For i := 1 To Len(s_aOraClipCursors[n]["aFields"])
             (cAlias)->(FieldPut(i, oSql:FieldGet(i, s_aOraClipCursors[n]["aFields"])))
-         NEXT i
+         Next i
          (cAlias)->(DBUnlock())
       ELSE
-         //FOR i := 1 TO Len(s_aOraClipCursors[n]["data"])
+         //FOR i := 1 To Len(s_aOraClipCursors[n]["data"])
          aDb := s_aOraClipCursors[n]["aFields"]
-         FOR i := 1 TO Len(aDb)
-            SWITCH adb[i, 2]
-            CASE "C"
+         For i := 1 To Len(aDb)
+            Switch adb[i, 2]
+            Case "C"
                AAdd(s_aOraClipCursors[n]["data"], "")
-               EXIT
-            CASE "N"
+               Exit
+            Case "N"
                AAdd(s_aOraClipCursors[n]["data"], 0)
-               EXIT
-            CASE "D"
+               Exit
+            Case "D"
                AAdd(s_aOraClipCursors[n]["data"], CToD(""))
-               EXIT
-            CASE "L"
+               Exit
+            Case "L"
                AAdd(s_aOraClipCursors[n]["data"], .F.)
-            ENDSWITCH
-         NEXT i
+            EndSwitch
+         Next i
          s_aOraClipCursors[n]["completed"] := .T.
          s_aOraClipCursors[n]["eof"] := .T.
 
@@ -1770,23 +1770,23 @@ STATIC FUNCTION OraFetch(n)
       (cAlias)->(DBGoTo(s_aOraClipCursors[n]["curpos"]))
    ENDIF
    IF Select(s_aOraClipCursors[n]["aliastmp"]) > 0
-      FOR i := 1 TO Len(s_aOraClipCursors[n]["aFields"])
+      For i := 1 To Len(s_aOraClipCursors[n]["aFields"])
          AAdd(s_aOraClipCursors[n]["data"], (cAlias)->(FieldGet(i)))
-      NEXT i
+      Next i
    ENDIF
 
-RETURN nError
+Return nError
 
-STATIC FUNCTION OraFetchSelect(n)
+Static Function OraFetchSelect(n)
 
-   LOCAL oSql := SR_GetConnection()
-   LOCAL hDBC := oSql:hdbc
-   LOCAL nError
-   LOCAL hDBCHandle := s_aOraClipCursors[n]["cursor"]
-   LOCAL i
-   LOCAL aArray
-   LOCAL cCampo
-   LOCAL aret := {}
+   Local oSql := SR_GetConnection()
+   Local hDBC := oSql:hdbc
+   Local nError
+   Local hDBCHandle := s_aOraClipCursors[n]["cursor"]
+   Local i
+   Local aArray
+   Local cCampo
+   Local aret := {}
 
    SETORAHANDLE(hDBC, hDBCHandle)
 
@@ -1800,9 +1800,9 @@ STATIC FUNCTION OraFetchSelect(n)
 
       aArray := Array(Len(s_aOraClipCursors[n]["aFields"]))
 
-      FOR i := 1 TO Len(s_aOraClipCursors[n]["aFields"])
+      For i := 1 To Len(s_aOraClipCursors[n]["aFields"])
          AAdd(s_aOraClipCursors[n]["data"], oSql:FieldGet(i, s_aOraClipCursors[n]["aFields"]) )
-      NEXT i
+      Next i
 
    ELSE
 
@@ -1813,29 +1813,29 @@ STATIC FUNCTION OraFetchSelect(n)
 
   ENDIF
 
-RETURN nError
+Return nError
 
-STATIC FUNCTION GerGhost(uDat)
+Static Function GerGhost(uDat)
 
    IF HB_IsChar(uDat)
-      RETURN ""
+      Return ""
    ELSEIF HB_IsNumeric(uDat)
-      RETURN 0
+      Return 0
    ELSEIF HB_IsLogical(uDat)
-      RETURN .F.
+      Return .F.
    ELSEIF HB_IsDate(uDat)
-      RETURN CToD("")
+      Return CToD("")
    ENDIF
 
-RETURN ""
+Return ""
 
 FUNCTION getOraclipCursor(ncursor)
-RETURN s_aOraClipCursors[ncursor]
+Return s_aOraClipCursors[ncursor]
 
-STATIC FUNCTION closecursor(n)
+Static Function closecursor(n)
 
-   LOCAL osql := SR_GetConnection()
-   LOCAL hdbc := osql:hdbc
+   Local osql := SR_GetConnection()
+   Local hdbc := osql:hdbc
 
    BEGIN SEQUENCE WITH __BreakBlock()
       hDBCHandle := s_aOraClipCursors[n]["cursor"]
@@ -1852,7 +1852,7 @@ STATIC FUNCTION closecursor(n)
    RECOVER USING e
    END SEQUENCE
 
-RETURN NIL
+Return NIL
 
 #pragma BEGINDUMP
 

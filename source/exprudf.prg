@@ -95,43 +95,43 @@ ENDCLASS
 // nMode = 3 : If the key exist, the value is replaced
 METHOD SR_Dictionary:aAdd(xKey, xValue, nMode)
 
-   LOCAL lContainsKey := ::lContainsKey(xKey)
+   Local lContainsKey := ::lContainsKey(xKey)
 
    IF !(AScan({1, 2, 3}, nMode) > 0)
       nMode := 1
    ENDIF
-   DO CASE
-   CASE !lContainsKey
+   Do Case
+   Case !lContainsKey
       AAdd(::aInternArray, SR_KeyValuePair():new(xKey, xValue))
-   CASE nMode == 1 .AND. lContainsKey
+   Case nMode == 1 .AND. lContainsKey
       _SR_Throw(ErrorNew(, , , , "The given key already exists in the dictionary"))
-   CASE nMode == 3 .AND. lContainsKey
+   Case nMode == 3 .AND. lContainsKey
       ::SetValue(xKey, xValue)
-   ENDCASE
+   EndCase
 
-RETURN NIL
+Return NIL
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_Dictionary:GetKeyValuePair(xKey)
 
-   LOCAL result := SR_xFirst(::aInternArray, {|y|y:xKey == xKey})
+   Local result := SR_xFirst(::aInternArray, {|y|y:xKey == xKey})
 
    IF result == NIL
       _SR_Throw(ErrorNew(, , , , "The key " + cstr(xKey) + " was not found."))
    ENDIF
 
-RETURN result
+Return result
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_Dictionary:At(nIndex)
-RETURN ::aInternArray[nIndex]
+Return ::aInternArray[nIndex]
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_Dictionary:xValue(xKey)
-RETURN ::GetKeyValuePair(xKey):xValue
+Return ::GetKeyValuePair(xKey):xValue
 
 //----------------------------------------------------------------------------//
 
@@ -139,24 +139,24 @@ METHOD SR_Dictionary:SetValue(xKey, xValue)
 
    ::GetKeyValuePair(xKey):xValue := xValue
 
-RETURN NIL
+Return NIL
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_Dictionary:nIndexOfKey(xKey)
-RETURN AScan(::aInternArray, {|x|x:xKey == xKey})
+Return AScan(::aInternArray, {|x|x:xKey == xKey})
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_Dictionary:Remove(xKey)
 
-   LOCAL nIndex := ::nIndexOfKey(xKey)
+   Local nIndex := ::nIndexOfKey(xKey)
 
    IF nIndex == 0
       _SR_Throw(ErrorNew(, , , , "The key " + cstr(xKey) + " was not found."))
    ENDIF
 
-RETURN hb_ADel(::aInternArray, nIndex, .T.)
+Return hb_ADel(::aInternArray, nIndex, .T.)
 
 //----------------------------------------------------------------------------//
 
@@ -164,12 +164,12 @@ METHOD SR_Dictionary:Clear()
 
    ::aInternArray := {}
 
-RETURN NIL
+Return NIL
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_Dictionary:lContainsKey(xKey)
-RETURN ::nIndexOfKey(xKey) > 0
+Return ::nIndexOfKey(xKey) > 0
 
 //----------------------------------------------------------------------------//
 // CLASS SR_KeyValuePair
@@ -193,7 +193,7 @@ METHOD SR_KeyValuePair:new(pKey, pValue)
    ::xKey := pKey
    ::xValue := pValue
 
-RETURN SELF
+Return SELF
 
 //----------------------------------------------------------------------------//
 // FUNCTIONS
@@ -201,111 +201,111 @@ RETURN SELF
 
 FUNCTION SR_cJoin(aArray, cString)
 
-   LOCAL result := ""
-   LOCAL i
+   Local result := ""
+   Local i
 
    IF Len(aArray) > 0
-      FOR i := 1 TO Len(aArray) - 1
+      For i := 1 To Len(aArray) - 1
          result += aArray[i] + cString
-      NEXT i
+      Next i
       result += aArray[Len(aArray)]
    ENDIF
 
-RETURN result
+Return result
 
 //----------------------------------------------------------------------------//
 
 FUNCTION SR_xSelect(aArray, bSelector)
 
-   LOCAL newArray := Array(Len(aArray))
+   Local newArray := Array(Len(aArray))
 
    AEval(aArray, {|x, n|newArray[n] := Eval(bSelector, x)})
 
-RETURN newArray
+Return newArray
 
 //----------------------------------------------------------------------------//
 
 FUNCTION SR_xSelectMany(aArray, bSelector)
 
-   LOCAL newArray := {}
+   Local newArray := {}
 
    AEval(aArray, {|x|SR_aAddRange(newArray, Eval(bSelector, x))})
 
-RETURN newArray
+Return newArray
 
 //----------------------------------------------------------------------------//
 
 FUNCTION SR_aWhere(aArray, bPredicate)
 
-   LOCAL item
-   LOCAL newArray := {}
+   Local item
+   Local newArray := {}
 
-   FOR EACH item IN aArray
+   For Each item In aArray
       IF Eval(bPredicate, item)
          AAdd(newArray, item)
       ENDIF
-   NEXT
+   Next
 
-RETURN newArray
+Return newArray
 
 //----------------------------------------------------------------------------//
 
 FUNCTION SR_xFirst(aArray, bPredicate)
 
-   LOCAL i := AScan(aArray, bPredicate)
+   Local i := AScan(aArray, bPredicate)
 
    IF i == 0
-      RETURN NIL
+      Return NIL
    ENDIF
 
-RETURN aArray[i]
+Return aArray[i]
 
 //----------------------------------------------------------------------------//
 
 FUNCTION SR_xFirstOrDefault(aArray)
 
    IF Len(aArray) == 0
-      RETURN NIL
+      Return NIL
    ENDIF
 
-RETURN aArray[1]
+Return aArray[1]
 
 //----------------------------------------------------------------------------//
 
 FUNCTION SR_aDistinct(aArray, bSelector)
 
-   LOCAL item
-   LOCAL newArray := {}
-   LOCAL ids := {}
-   LOCAL id
+   Local item
+   Local newArray := {}
+   Local ids := {}
+   Local id
 
-   FOR EACH item IN aArray
+   For Each item In aArray
       id := Eval(bSelector, item)
       IF !(AScan(ids, id) > 0)
          AAdd(ids, id)
          AAdd(newArray, item)
       ENDIF
-   NEXT
+   Next
 
-RETURN newArray
+Return newArray
 
 //----------------------------------------------------------------------------//
 
-PROCEDURE SR_aAddRange(aArray1, aArray2)
+Procedure SR_aAddRange(aArray1, aArray2)
 
-   LOCAL item
+   Local item
 
-   FOR EACH item IN aArray2
+   For Each item In aArray2
       AAdd(aArray1, item)
-   NEXT
+   Next
 
-RETURN
+Return
 
 //----------------------------------------------------------------------------//
 
-PROCEDURE sr_aAddDistinct(aArray1, xValue, bSelector)
+Procedure sr_aAddDistinct(aArray1, xValue, bSelector)
 
-   LOCAL id
+   Local id
 
    IF bSelector == NIL
       bSelector := {|x|x}
@@ -315,67 +315,67 @@ PROCEDURE sr_aAddDistinct(aArray1, xValue, bSelector)
       AAdd(aArray1, xValue)
    ENDIF
 
-RETURN
+Return
 
 //----------------------------------------------------------------------------//
 
-PROCEDURE sr_aAddRangeDistinct(aArray1, aArray2, bSelector)
+Procedure sr_aAddRangeDistinct(aArray1, aArray2, bSelector)
 
-   LOCAL item
+   Local item
 
-   FOR EACH item IN aArray2
+   For Each item In aArray2
       SR_aAddDistinct(aArray1, item, bSelector)
-   NEXT
+   Next
 
-RETURN
+Return
 
 //----------------------------------------------------------------------------//
 
-PROCEDURE SR_RemoveAll(aArray, bPredicate)
+Procedure SR_RemoveAll(aArray, bPredicate)
 
-   LOCAL i
+   Local i
 
-   FOR i := 1 TO Len(aArray)
+   For i := 1 To Len(aArray)
       IF Eval(bPredicate, aArray[i])
           hb_ADel(aArray, i, .T.)
           i--
       ENDIF
-   NEXT i
+   Next i
 
-RETURN
+Return
 
 //----------------------------------------------------------------------------//
 
 FUNCTION SR_aReplaceNilBy(aArray, xValue)
-RETURN AEval(aArray, {|x, n|IIf(x == NIL, aArray[n] := xValue, NIL)})
+Return AEval(aArray, {|x, n|IIf(x == NIL, aArray[n] := xValue, NIL)})
 
 //----------------------------------------------------------------------------//
 
 FUNCTION SR_ToDictionary(aArray, bKeySelector)
 
-   LOCAL item
-   LOCAL result := SR_Dictionary():new()
+   Local item
+   Local result := SR_Dictionary():new()
 
-   FOR EACH item IN aArray
+   For Each item In aArray
       result:aadd(Eval(bKeySelector, item), item)
-   NEXT
+   Next
 
-RETURN result
+Return result
 
 //----------------------------------------------------------------------------//
 
 FUNCTION SR_GetFileName(cPath)
 
-   LOCAL aGroups
-   LOCAL cRegEx := "^(?:(\w:(?:\\|/)?)((?:.+?(?:\\|/))*))?(\w+?)(\.\w+)?$"
+   Local aGroups
+   Local cRegEx := "^(?:(\w:(?:\\|/)?)((?:.+?(?:\\|/))*))?(\w+?)(\.\w+)?$"
 
    IF HB_RegExMatch(cRegEx, cPath, .F.)
       aGroups := HB_RegExAtX(cRegEx, cPath)
-      RETURN aGroups[4, 1]
+      Return aGroups[4, 1]
    ELSE
       _SR_Throw(ErrorNew(, , , , cPath + " is not a valid path"))
    ENDIF
 
-RETURN NIL
+Return NIL
 
 //----------------------------------------------------------------------------//

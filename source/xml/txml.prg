@@ -110,14 +110,14 @@ METHOD sr_TXmlNode:New(nType, cName, aAttributes, cData)
    ::cName := cName
    ::cData := cData
 
-RETURN Self
+Return Self
 
 //-------------------------------------------------------------------------------------------------------------------//
 
 METHOD sr_TXmlNode:NextInTree()
 
-   LOCAL oNext := NIL
-   LOCAL oTemp
+   Local oNext := NIL
+   Local oTemp
 
    IF ::oChild != NIL
       oNext := ::oChild
@@ -125,46 +125,46 @@ METHOD sr_TXmlNode:NextInTree()
       oNext := ::oNext
    ELSE
       oTemp := ::oParent
-      DO WHILE oTemp != NIL
+      Do While oTemp != NIL
          IF oTemp:oNext != NIL
             oNext := oTemp:oNext
-            EXIT
+            Exit
          ENDIF
          oTemp := oTemp:oParent
-      ENDDO
+      EndDo
    ENDIF
 
-RETURN oNext
+Return oNext
 
 //-------------------------------------------------------------------------------------------------------------------//
 
 METHOD sr_TXmlNode:Depth()
 
    IF ::oParent != NIL
-      RETURN ::oParent:Depth() + 1
+      Return ::oParent:Depth() + 1
    ENDIF
 
-RETURN 0
+Return 0
 
 //-------------------------------------------------------------------------------------------------------------------//
 
 METHOD sr_TXmlNode:Path()
 
    IF ::nType == SR_XML_TYPE_DOCUMENT
-      RETURN ""
+      Return ""
    ENDIF
 
    IF ::cName != NIL
       IF ::oParent != NIL
          IF ::oParent:Path() != NIL
-            RETURN ::oParent:Path() + "/" + ::cName
+            Return ::oParent:Path() + "/" + ::cName
          ENDIF
       ELSE
-         RETURN "/" + ::cName
+         Return "/" + ::cName
       ENDIF
    ENDIF
 
-RETURN NIL
+Return NIL
 
 //-------------------------------------------------------------------------------------------------------------------//
 // Iterator class
@@ -205,13 +205,13 @@ METHOD sr_TXmlIterator:New(oNodeTop)
    ::oNode := oNodeTop
    ::nTopLevel := oNodeTop:Depth()
 
-RETURN Self
+Return Self
 
 //-------------------------------------------------------------------------------------------------------------------//
 
 METHOD sr_TXmlIterator:Clone()
 
-   LOCAL oRet
+   Local oRet
 
    oRet := sr_TXMLIterator():New(::oNodeTop)
    oRet:cName := ::cName
@@ -219,7 +219,7 @@ METHOD sr_TXmlIterator:Clone()
    oRet:cValue := ::cValue
    oRet:cData := ::cData
 
-RETURN oRet
+Return oRet
 
 //-------------------------------------------------------------------------------------------------------------------//
 
@@ -227,7 +227,7 @@ METHOD sr_TXmlIterator:SetContext()
 
    ::oTop := ::oNode
 
-RETURN Self
+Return Self
 
 //-------------------------------------------------------------------------------------------------------------------//
 
@@ -240,37 +240,37 @@ METHOD sr_TXmlIterator:Find(cName, cAttribute, cValue, cData)
 
    IF ::oNode:nType == SR_XML_TYPE_DOCUMENT
       IF ::oNode:oChild == NIL
-         RETURN NIL
+         Return NIL
       ENDIF
       ::oNode := ::oNode:oChild
    ENDIF
 
    IF ::MatchCriteria(::oNode)
-      RETURN ::oNode
+      Return ::oNode
    ENDIF
 
-RETURN ::Next()
+Return ::Next()
 
 //-------------------------------------------------------------------------------------------------------------------//
 
 METHOD sr_TXmlIterator:Next()
 
-   LOCAL oFound := ::oNode:NextInTree()
+   Local oFound := ::oNode:NextInTree()
 
-   DO WHILE oFound != NIL
+   Do While oFound != NIL
       IF oFound:Depth() <= ::nTopLevel
-         RETURN NIL
+         Return NIL
       ENDIF
 
       IF ::MatchCriteria(oFound)
          ::oNode := oFound
-         RETURN oFound
+         Return oFound
       ENDIF
 
       oFound := oFound:NextInTree()
-   ENDDO
+   EndDo
 
-RETURN NIL
+Return NIL
 
 //-------------------------------------------------------------------------------------------------------------------//
 
@@ -278,7 +278,7 @@ METHOD sr_TXmlIterator:MatchCriteria(oNode)
 
    HB_SYMBOL_UNUSED(oNode)
 
-RETURN .T.
+Return .T.
 
 //-------------------------------------------------------------------------------------------------------------------//
 // Iterator scan class
@@ -298,30 +298,30 @@ METHOD sr_TXmlIteratorScan:New(oNodeTop)
 
    ::Super:New(oNodeTop)
 
-RETURN Self
+Return Self
 
 //-------------------------------------------------------------------------------------------------------------------//
 
 METHOD sr_TXmlIteratorScan:MatchCriteria(oFound)
 
    IF ::cName != NIL .AND. (oFound:cName == NIL .OR. !(::cName == oFound:cName))
-      RETURN .F.
+      Return .F.
    ENDIF
 
    IF ::cAttribute != NIL .AND. !::cAttribute $ oFound:aAttributes
-      RETURN .F.
+      Return .F.
    ENDIF
 
    IF ::cValue != NIL .AND. ;
       hb_HScan(oFound:aAttributes, {|xKey, cValue|HB_SYMBOL_UNUSED(xKey), ::cValue == cValue}) == 0
-      RETURN .F.
+      Return .F.
    ENDIF
 
    IF ::cData != NIL .AND. (oFound:cData == NIL .OR. !(::cData == oFound:cData))
-      RETURN .F.
+      Return .F.
    ENDIF
 
-RETURN .T.
+Return .T.
 
 //-------------------------------------------------------------------------------------------------------------------//
 // Iterator regex class
@@ -341,30 +341,30 @@ METHOD sr_TXmlIteratorRegex:New(oNodeTop)
 
    ::Super:New(oNodeTop)
 
-RETURN Self
+Return Self
 
 //-------------------------------------------------------------------------------------------------------------------//
 
 METHOD sr_TXmlIteratorRegex:MatchCriteria(oFound)
 
    IF ::cName != NIL .AND. (oFound:cName == NIL .OR. !hb_regexLike(::cName, oFound:cName, .T.))
-      RETURN .F.
+      Return .F.
    ENDIF
 
    IF ::cAttribute != NIL .AND. hb_HScan(oFound:aAttributes, {|cKey|hb_regexLike(::cAttribute, cKey, .T.)}) == 0
-      RETURN .F.
+      Return .F.
    ENDIF
 
    IF ::cValue != NIL .AND. ;
       hb_HScan(oFound:aAttributes, {|xKey, cValue|HB_SYMBOL_UNUSED(xKey), hb_regexLike(::cValue, cValue, .T.)}) == 0
-      RETURN .F.
+      Return .F.
    ENDIF
 
    IF ::cData != NIL .AND. (oFound:cData == NIL .OR. !hb_regexHas(::cData, oFound:cData, .F.))
-      RETURN .F.
+      Return .F.
    ENDIF
 
-RETURN .T.
+Return .T.
 
 //-------------------------------------------------------------------------------------------------------------------//
 // Document Class
@@ -409,12 +409,12 @@ METHOD sr_TXMLDocument:New(xElem, nStyle)
    IF xElem == NIL
       ::oRoot := sr_TXMLNode():New(SR_XML_TYPE_DOCUMENT)
    ELSE
-      SWITCH ValType(xElem)
-      CASE "O"
+      Switch ValType(xElem)
+      Case "O"
          ::oRoot := xElem
-         EXIT
-      CASE "N"
-      CASE "C"
+         Exit
+      Case "N"
+      Case "C"
          ::oRoot := sr_TXMLNode():New(SR_XML_TYPE_DOCUMENT)
          IF hb_FileExists(xElem)
             ::Read(hb_MemoRead(xElem), nStyle)
@@ -424,16 +424,16 @@ METHOD sr_TXMLDocument:New(xElem, nStyle)
          IF !Empty(::oRoot:oChild) .AND. ::oRoot:oChild:cName == "xml"
             ::cHeader := "<=xml " + ::oRoot:oChild:cData + "?>"
          ENDIF
-      ENDSWITCH
+      EndSwitch
    ENDIF
 
-RETURN Self
+Return Self
 
 //-------------------------------------------------------------------------------------------------------------------//
 
 METHOD sr_TXMLDocument:Write(fHandle, nStyle)
 
-   LOCAL nResult := SR_XML_STATUS_ERROR
+   Local nResult := SR_XML_STATUS_ERROR
 
    IF HB_IsString(fHandle)  // It's a filename!
       fHandle := FCreate(fHandle)
@@ -448,10 +448,10 @@ METHOD sr_TXMLDocument:Write(fHandle, nStyle)
          nResult := ::oRoot:Write(fHandle, nStyle)
          FClose(fHandle)
       ENDIF
-      RETURN nResult
+      Return nResult
    ENDIF
 
-RETURN ::oRoot:Write(fHandle, nStyle)
+Return ::oRoot:Write(fHandle, nStyle)
 
 //-------------------------------------------------------------------------------------------------------------------//
 
@@ -459,7 +459,7 @@ METHOD sr_TXMLDocument:FindFirst(cName, cAttrib, cValue, cData)
 
    ::oIterator := sr_TXMLIteratorScan():New(::oRoot)
 
-RETURN ::oIterator:Find(cName, cAttrib, cValue, cData)
+Return ::oIterator:Find(cName, cAttrib, cValue, cData)
 
 //-------------------------------------------------------------------------------------------------------------------//
 
@@ -467,18 +467,18 @@ METHOD sr_TXMLDocument:FindFirstRegex(cName, cAttrib, cValue, cData)
 
    ::oIterator := sr_TXMLIteratorRegex():New(::oRoot)
 
-RETURN ::oIterator:Find(cName, cAttrib, cValue, cData)
+Return ::oIterator:Find(cName, cAttrib, cValue, cData)
 
 //-------------------------------------------------------------------------------------------------------------------//
 
 METHOD sr_TXMLDocument:GetContext()
 
-   LOCAL oDoc
+   Local oDoc
 
    oDoc := sr_TXMLDocument():New()
    oDoc:oRoot := ::oIterator:GetNode()
 
-RETURN oDoc
+Return oDoc
 
 //-------------------------------------------------------------------------------------------------------------------//
 

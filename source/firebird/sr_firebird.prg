@@ -82,7 +82,7 @@ ENDCLASS
 
 METHOD SR_FIREBIRD:Getline(aFields, lTranslate, aArray)
 
-   LOCAL i
+   Local i
 
    DEFAULT lTranslate TO .T.
 
@@ -95,14 +95,14 @@ METHOD SR_FIREBIRD:Getline(aFields, lTranslate, aArray)
    IF ::aCurrLine == NIL
       SR_FBLINEPROCESSED(::hEnv, 4096, aFields, ::lQueryOnly, ::nSystemID, lTranslate, aArray)
       ::aCurrLine := aArray
-      RETURN aArray
+      Return aArray
    ENDIF
 
-   FOR i := 1 TO Len(aArray)
+   For i := 1 To Len(aArray)
       aArray[i] := ::aCurrLine[i]
-   NEXT i
+   Next i
 
-RETURN aArray
+Return aArray
 
 //----------------------------------------------------------------------------//
 
@@ -114,7 +114,7 @@ METHOD SR_FIREBIRD:FieldGet(nField, aFields, lTranslate)
       SR_FBLINEPROCESSED(::hEnv, 4096, aFields, ::lQueryOnly, ::nSystemID, lTranslate, ::aCurrLine)
    ENDIF
 
-RETURN ::aCurrLine[nField]
+Return ::aCurrLine[nField]
 
 //----------------------------------------------------------------------------//
 
@@ -132,7 +132,7 @@ METHOD SR_FIREBIRD:FetchRaw(lTranslate, aFields)
          "Last command sent to database : " + SR_CRLF + ::cLastComm)
    ENDIF
 
-RETURN ::nRetCode
+Return ::nRetCode
 
 //----------------------------------------------------------------------------//
 
@@ -145,27 +145,27 @@ METHOD SR_FIREBIRD:AllocStatement()
       ::lSetNext := .F.
    ENDIF
 
-RETURN SQL_SUCCESS
+Return SQL_SUCCESS
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_FIREBIRD:IniFields(lReSelect, cTable, cCommand, lLoadCache, cWhere, cRecnoName, cDeletedName)
 
-   LOCAL n
-   LOCAL nFields := 0
-   LOCAL nType := 0
-   LOCAL nLen := 0
-   LOCAL nNull := 0
-   LOCAL cName
-   //LOCAL _nLen (variable disabled)
-   LOCAL _nDec
-   LOCAL nPos
-   LOCAL cType
-   LOCAL nLenField
-   LOCAL aFields
-   LOCAL nDec := 0
-   LOCAL nRet
-   LOCAL aLocalPrecision := {}
+   Local n
+   Local nFields := 0
+   Local nType := 0
+   Local nLen := 0
+   Local nNull := 0
+   Local cName
+   //Local _nLen (variable disabled)
+   Local _nDec
+   Local nPos
+   Local cType
+   Local nLenField
+   Local aFields
+   Local nDec := 0
+   Local nRet
+   Local aLocalPrecision := {}
 
    DEFAULT lReSelect TO .T.
    DEFAULT lLoadCache TO .F.
@@ -186,27 +186,27 @@ METHOD SR_FIREBIRD:IniFields(lReSelect, cTable, cCommand, lLoadCache, cWhere, cR
             IIf(::lComments, " /* Open Workarea */", ""), .F.)
       ENDIF
       IF nRet != SQL_SUCCESS .AND. nRet != SQL_SUCCESS_WITH_INFO
-         RETURN NIL
+         Return NIL
       ENDIF
    ENDIF
 
    IF (::nRetCode := SR_FBNumResultCols(::hEnv, @nFields)) != SQL_SUCCESS
       ::RunTimeErr("", "FBNumResultCols Error" + SR_CRLF + SR_CRLF + ;
          "Last command sent to database : " + SR_CRLF + ::cLastComm)
-      RETURN NIL
+      Return NIL
    ENDIF
 
    aFields := Array(nFields)
    ::nFields := nFields
 
-   FOR n := 1 TO nFields
+   For n := 1 To nFields
 
       nDec := 0
 
       IF (::nRetCode := SR_FBDescribeCol(::hEnv, n, @cName, @nType, @nLen, @nDec, @nNull)) != SQL_SUCCESS
          ::RunTimeErr("", "FBDescribeCol Error" + SR_CRLF + ::LastError() + SR_CRLF + ;
             "Last command sent to database : " + ::cLastComm)
-         RETURN NIL
+         Return NIL
       ENDIF
 
       _nDec := nDec
@@ -227,7 +227,7 @@ METHOD SR_FIREBIRD:IniFields(lReSelect, cTable, cCommand, lLoadCache, cWhere, cR
          aFields[n] := {cName, cType, nLenField, nDec, nNull >= 1, nType, , n, _nDec, ,}
       ENDIF
 
-   NEXT n
+   Next n
 
    ::aFields := aFields
 
@@ -235,27 +235,27 @@ METHOD SR_FIREBIRD:IniFields(lReSelect, cTable, cCommand, lLoadCache, cWhere, cR
       ::FreeStatement()
    ENDIF
 
-RETURN aFields
+Return aFields
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_FIREBIRD:LastError()
 
-   LOCAL cMsgError
-   LOCAL nType := 0
+   Local cMsgError
+   Local nType := 0
 
    cMsgError := SR_FBError(::hEnv, @nType)
 
-RETURN AllTrim(cMsgError) + " - Native error code " + AllTrim(Str(nType))
+Return AllTrim(cMsgError) + " - Native error code " + AllTrim(Str(nType))
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_FIREBIRD:ConnectRaw(cDSN, cUser, cPassword, nVersion, cOwner, nSizeMaxBuff, lTrace, cConnect, nPrefetch, cTargetDB, ;
    nSelMeth, nEmptyMode, nDateMode, lCounter, lAutoCommit)
 
-   LOCAL nRet
-   LOCAL hEnv
-   LOCAL cSystemVers
+   Local nRet
+   Local hEnv
+   Local cSystemVers
 
    // parameters not used
    HB_SYMBOL_UNUSED(cDSN)
@@ -278,7 +278,7 @@ METHOD SR_FIREBIRD:ConnectRaw(cDSN, cUser, cPassword, nVersion, cOwner, nSizeMax
       ::nRetCode := nRet
       SR_MsgLogFile("Connection Error: " + AllTrim(Str(nRet)) + " (check fb.log) - Database: " + ::cDtb + ;
          " - Username : " + ::cUser + " (Password not shown for security)")
-      RETURN SELF
+      Return SELF
    ENDIF
 
    ::cConnect := cConnect
@@ -290,7 +290,7 @@ METHOD SR_FIREBIRD:ConnectRaw(cDSN, cUser, cPassword, nVersion, cOwner, nSizeMax
    IF nRet != SQL_SUCCESS
       ::nRetCode := nRet
       SR_MsgLogFile("Transaction Start error : " + AllTrim(Str(nRet)))
-      RETURN SELF
+      Return SELF
    ENDIF
 
    ::hEnv := hEnv
@@ -299,7 +299,7 @@ METHOD SR_FIREBIRD:ConnectRaw(cDSN, cUser, cPassword, nVersion, cOwner, nSizeMax
 
    ::DetectTargetDb()
 
-RETURN SELF
+Return SELF
 
 //----------------------------------------------------------------------------//
 
@@ -308,7 +308,7 @@ METHOD SR_FIREBIRD:End()
    ::Commit()
    SR_FBClose(::hEnv)
 
-RETURN ::Super:End()
+Return ::Super:End()
 
 //----------------------------------------------------------------------------//
 
@@ -317,7 +317,7 @@ METHOD SR_FIREBIRD:Commit()
    ::Super:Commit()
    ::nRetCode := SR_FBCOMMITTRANSACTION(::hEnv)
 
-RETURN (::nRetCode := SR_FBBeginTransaction(::hEnv))
+Return (::nRetCode := SR_FBBeginTransaction(::hEnv))
 
 //----------------------------------------------------------------------------//
 
@@ -325,13 +325,13 @@ METHOD SR_FIREBIRD:RollBack()
 
    ::Super:RollBack()
 
-RETURN (::nRetCode := SR_FBRollBackTransaction(::hEnv))
+Return (::nRetCode := SR_FBRollBackTransaction(::hEnv))
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_FIREBIRD:ExecuteRaw(cCommand)
 
-   LOCAL nRet
+   Local nRet
 
    IF Upper(Left(LTrim(cCommand), 6)) == "SELECT"
       nRet := SR_FBExecute(::hEnv, cCommand, IB_DIALECT_CURRENT)
@@ -341,12 +341,12 @@ METHOD SR_FIREBIRD:ExecuteRaw(cCommand)
       ::lResultSet := .F.
    ENDIF
 
-RETURN nRet
+Return nRet
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_FIREBIRD:CreateDatabase(cDatabaseName, cUserName, cPassword, nPageSize, cCharset, nDialect)
-RETURN SR_FBCREATEDB(cDatabaseName, cUserName, cPassword, nPageSize, cCharset, nDialect)
+Return SR_FBCREATEDB(cDatabaseName, cUserName, cPassword, nPageSize, cCharset, nDialect)
 
 //----------------------------------------------------------------------------//
 

@@ -74,44 +74,44 @@
 
 #xtranslate Default(<Var>, <xVal>) => IIf(<Var> == NIL, <Var> := <xVal>, NIL)
 
-STATIC s_bTableInfo
-STATIC s_bIndexInfo
+Static s_bTableInfo
+Static s_bIndexInfo
 
-STATIC s_nRecordNum := 0
-STATIC s_bNextRecord
-STATIC s_aJoinWords
+Static s_nRecordNum := 0
+Static s_bNextRecord
+Static s_aJoinWords
 
 // SQL Code generation
 
 FUNCTION SR_SQLCodeGen(apCode, aParam, nSystemId, lIdent, lParseTableName)
-RETURN SR_SQLCodeGen2(apCode, aParam, nSystemId, lIdent, , , , lParseTableName)
+Return SR_SQLCodeGen2(apCode, aParam, nSystemId, lIdent, , , , lParseTableName)
 
-STATIC FUNCTION SR_SQLCodeGen2(apCode, aParam, nSystemId, lIdent, nIP, nContext, nSpaces, lParseTableName)
+Static Function SR_SQLCodeGen2(apCode, aParam, nSystemId, lIdent, nIP, nContext, nSpaces, lParseTableName)
 
-   LOCAL cSql
-   LOCAL nCommand
-   LOCAL uData
-   LOCAL nDepht
-   LOCAL nErrorId
-   LOCAL aRet
-   LOCAL nFlt
-   LOCAL cTmp
-   LOCAL cAtual
-   LOCAL cAtual2
-   LOCAL nPos
-   LOCAL cTbl
-   LOCAL outer
-   LOCAL aFilters := {}
-   LOCAL lLocking := .F.
-   LOCAL nLen := Len(apCode)
-   LOCAL bError := Errorblock()
-   LOCAL aLJoins := {}             // A, B, Expression
-   LOCAL aTables := {}             // TableName
-   LOCAL aQualifiedTables := {}             // Owner.TableName
-   LOCAL aAlias := {}
-   LOCAL aOuters := {}
-   LOCAL cSqlCols := ""
-   LOCAL cTrailler := ""
+   Local cSql
+   Local nCommand
+   Local uData
+   Local nDepht
+   Local nErrorId
+   Local aRet
+   Local nFlt
+   Local cTmp
+   Local cAtual
+   Local cAtual2
+   Local nPos
+   Local cTbl
+   Local outer
+   Local aFilters := {}
+   Local lLocking := .F.
+   Local nLen := Len(apCode)
+   Local bError := Errorblock()
+   Local aLJoins := {}             // A, B, Expression
+   Local aTables := {}             // TableName
+   Local aQualifiedTables := {}             // Owner.TableName
+   Local aAlias := {}
+   Local aOuters := {}
+   Local cSqlCols := ""
+   Local cTrailler := ""
 
    Default(nSystemId, SR_GetConnection():nSystemID)
    Default(nIP, 1)
@@ -133,105 +133,105 @@ STATIC FUNCTION SR_SQLCodeGen2(apCode, aParam, nSystemId, lIdent, nIP, nContext,
 
    BEGIN SEQUENCE
 
-      DO WHILE .T.
+      Do While .T.
 
          IF nIp > nLen .OR. nDepht < 0    // nDepht controls recursivity
-            EXIT
+            Exit
          ENDIF
 
          nCommand := apCode[nIP]
 
-         SWITCH nCommand
-         CASE SQL_PCODE_SELECT
+         Switch nCommand
+         Case SQL_PCODE_SELECT
             cSql += "SELECT" + SELECT_OPTIMIZER1 + NEWLINE + IDENTSPACE + "  "
             nContext := SQL_CONTEXT_SELECT_LIST
             PASSTHROUGH
-         CASE SQL_PCODE_UPDATE
+         Case SQL_PCODE_UPDATE
             cSql += "UPDATE " + NEWLINE + IDENTSPACE + "  "
             nContext := SQL_CONTEXT_UPDATE
             PASSTHROUGH
-         CASE SQL_PCODE_LOCK
+         Case SQL_PCODE_LOCK
             lLocking := .T.
             PASSTHROUGH
-         CASE SQL_PCODE_NOLOCK
+         Case SQL_PCODE_NOLOCK
             lLocking := .F.
             PASSTHROUGH
-         CASE SQL_PCODE_INSERT
+         Case SQL_PCODE_INSERT
             cSql += "INSERT INTO "
             nContext := SQL_CONTEXT_INSERT
             PASSTHROUGH
-         CASE SQL_PCODE_INSERT_VALUES
+         Case SQL_PCODE_INSERT_VALUES
             cSql += NEWLINE + " VALUES" + NEWLINE + IDENTSPACE + "  "
             PASSTHROUGH
-         CASE SQL_PCODE_DELETE
+         Case SQL_PCODE_DELETE
             cSql += "DELETE FROM "
             nContext := SQL_CONTEXT_DELETE
             PASSTHROUGH
-         CASE SQL_PCODE_COLUMN_NAME
+         Case SQL_PCODE_COLUMN_NAME
             SKIPFWD
             FIX_PRE_WHERE
             cSql += SR_DBQUALIFY(uData, nSystemID)
             PASSTHROUGH
-         CASE SQL_PCODE_COLUMN_BY_VALUE
+         Case SQL_PCODE_COLUMN_BY_VALUE
             SKIPFWD
             FIX_PRE_WHERE
             cSql += SR_SQLQuotedString(uData, nSystemID, .T.)
             PASSTHROUGH
-         CASE SQL_PCODE_COLUMN_PARAM
+         Case SQL_PCODE_COLUMN_PARAM
             SKIPFWD
             FIX_PRE_WHERE
             GETPARAM_VALUE
-         CASE SQL_PCODE_COLUMN_PARAM_NOTNULL
+         Case SQL_PCODE_COLUMN_PARAM_NOTNULL
             SKIPFWD
             FIX_PRE_WHERE
             GETPARAM_VALNN
-         CASE SQL_PCODE_COLUMN_NAME_PARAM
+         Case SQL_PCODE_COLUMN_NAME_PARAM
             SKIPFWD
             FIX_PRE_WHERE
             GETPARAM_QUOTED
-         CASE SQL_PCODE_COLUMN_BINDVAR
+         Case SQL_PCODE_COLUMN_BINDVAR
             SKIPFWD
             FIX_PRE_WHERE
             cSql += SR_SQLQuotedString(&uData, nSystemID, .T.)
             PASSTHROUGH
-         CASE SQL_PCODE_COLUMN_NAME_BINDVAR
+         Case SQL_PCODE_COLUMN_NAME_BINDVAR
             SKIPFWD
             FIX_PRE_WHERE
             cSql += SR_DBQUALIFY(&uData, nSystemID)
             PASSTHROUGH
-         CASE SQL_PCODE_COLUMN_ALIAS
+         Case SQL_PCODE_COLUMN_ALIAS
             SKIPFWD
             FIX_PRE_WHERE
             cSql += SR_DBQUALIFY(uData, nSystemID) + "."
             PASSTHROUGH
-         CASE SQL_PCODE_COLUMN_NO_AS
+         Case SQL_PCODE_COLUMN_NO_AS
             PASSTHROUGH
-         CASE SQL_PCODE_COLUMN_AS
+         Case SQL_PCODE_COLUMN_AS
             SKIPFWD
             cSql += " AS " + SR_DBQUALIFY(uData, nSystemID)
             PASSTHROUGH
-         CASE SQL_PCODE_NO_WHERE
+         Case SQL_PCODE_NO_WHERE
             IF Len(aFilters) > 0
                cSql += NEWLINE + IDENTSPACE + "WHERE"
-               FOR nFlt := 1 TO Len(aFilters)
+               For nFlt := 1 To Len(aFilters)
                   cSql += NEWLINE + IDENTSPACE + IIf(nFlt > 1, " AND ", "  ") + aFilters[nFlt]
-               NEXT nFlt
+               Next nFlt
                cSql += " "
             ENDIF
             nContext := SQL_CONTEXT_RESET
             PASSTHROUGH
-         CASE SQL_PCODE_WHERE
+         Case SQL_PCODE_WHERE
             IF Len(aFilters) > 0
                cSql += NEWLINE + IDENTSPACE + "WHERE "
-               FOR nFlt := 1 TO Len(aFilters)
+               For nFlt := 1 To Len(aFilters)
                   cSql += NEWLINE + IDENTSPACE + IIf(nFlt > 1, " AND ", "  ") + aFilters[nFlt]
-               NEXT nFlt
+               Next nFlt
                nContext := SQL_CONTEXT_SELECT_PRE_WHERE2
             ELSE
                nContext := SQL_CONTEXT_SELECT_PRE_WHERE
             ENDIF
             PASSTHROUGH
-         CASE SQL_PCODE_TABLE_NAME
+         Case SQL_PCODE_TABLE_NAME
             SKIPFWD
             IF lParseTableName
                aRet := Eval(s_bTableInfo, uData, nSystemId)
@@ -266,14 +266,14 @@ STATIC FUNCTION SR_SQLCodeGen2(apCode, aParam, nSystemId, lIdent, nIP, nContext,
                ENDIF
             ENDIF
             PASSTHROUGH
-         CASE SQL_PCODE_TABLE_NO_ALIAS
+         Case SQL_PCODE_TABLE_NO_ALIAS
             AAdd(aAlias, "")
             PASSTHROUGH
-         CASE SQL_PCODE_TABLE_ALIAS
+         Case SQL_PCODE_TABLE_ALIAS
             SKIPFWD
             AAdd(aAlias, SR_DBQUALIFY(uData, nSystemID))
             PASSTHROUGH
-         CASE SQL_PCODE_TABLE_PARAM
+         Case SQL_PCODE_TABLE_PARAM
             SKIPFWD
             IF lParseTableName
                aRet := Eval(s_bTableInfo, IIf(uData + 1 <= Len(aParam), IIf(HB_IsBlock(aParam[uData + 1]), Eval(aParam[uData + 1]), aParam[uData + 1]), "##PARAM_" + StrZero(uData + 1, 3) + "_NOT_SUPPLIED##"), nSystemId)
@@ -309,7 +309,7 @@ STATIC FUNCTION SR_SQLCodeGen2(apCode, aParam, nSystemId, lIdent, nIP, nContext,
                ENDIF
             ENDIF
             PASSTHROUGH
-         CASE SQL_PCODE_TABLE_BINDVAR
+         Case SQL_PCODE_TABLE_BINDVAR
             SKIPFWD
             IF lParseTableName
                aRet := Eval(s_bTableInfo, &uData, nSystemId)
@@ -337,12 +337,12 @@ STATIC FUNCTION SR_SQLCodeGen2(apCode, aParam, nSystemId, lIdent, nIP, nContext,
                ENDIF
             ENDIF
             PASSTHROUGH
-         CASE SQL_PCODE_COLUMN_LIST_SEPARATOR
+         Case SQL_PCODE_COLUMN_LIST_SEPARATOR
             IF nContext != SQL_CONTEXT_SELECT_FROM
                cSql += "," + NEWLINE + IDENTSPACE + "  "
             ENDIF
             PASSTHROUGH
-         CASE SQL_PCODE_START_EXPR
+         Case SQL_PCODE_START_EXPR
             IF nContext != SQL_CONTEXT_SELECT_FROM
                FIX_PRE_WHERE
                cSql += "("
@@ -352,253 +352,253 @@ STATIC FUNCTION SR_SQLCodeGen2(apCode, aParam, nSystemId, lIdent, nIP, nContext,
                uData := "(" + SR_SQLCodeGen2(apCode, aParam, nSystemId, lIdent, @nIP, nContext, @nSpaces, lParseTableName)
                AAdd(aTables, uData)
                AAdd(aQualifiedTables, uData)
-               EXIT
+               Exit
             ENDIF
-         CASE SQL_PCODE_STOP_EXPR
+         Case SQL_PCODE_STOP_EXPR
             cSql += ")"
             nDepht--
             PASSTHROUGH
-         CASE SQL_PCODE_NOT_EXPR
+         Case SQL_PCODE_NOT_EXPR
             FIX_PRE_WHERE
             cSql += " NOT "
             PASSTHROUGH
-         CASE SQL_PCODE_FUNC_DATE
-            SWITCH nSystemId
-            CASE SQLRDD_RDBMS_MSSQL7
+         Case SQL_PCODE_FUNC_DATE
+            Switch nSystemId
+            Case SQLRDD_RDBMS_MSSQL7
                cSql += "getdate() "
-               EXIT
-            CASE SQLRDD_RDBMS_ORACLE
+               Exit
+            Case SQLRDD_RDBMS_ORACLE
                cSql += "SYSDATE "
-               EXIT
-            CASE SQLRDD_RDBMS_IBMDB2
-            CASE SQLRDD_RDBMS_FIREBR
-            CASE SQLRDD_RDBMS_FIREBR3
-            CASE SQLRDD_RDBMS_FIREBR4
-            CASE SQLRDD_RDBMS_FIREBR5
-            CASE SQLRDD_RDBMS_POSTGR
+               Exit
+            Case SQLRDD_RDBMS_IBMDB2
+            Case SQLRDD_RDBMS_FIREBR
+            Case SQLRDD_RDBMS_FIREBR3
+            Case SQLRDD_RDBMS_FIREBR4
+            Case SQLRDD_RDBMS_FIREBR5
+            Case SQLRDD_RDBMS_POSTGR
                cSql += "CURRENT_DATE "
-               EXIT
-            CASE SQLRDD_RDBMS_MYSQL
+               Exit
+            Case SQLRDD_RDBMS_MYSQL
             Case SQLRDD_RDBMS_MARIADB
                cSql += "CURDATE() "
-               EXIT
+               Exit
             SR_OTHERWISE
                cSql += "CURRENT_DATE "
-            ENDSWITCH
+            EndSwitch
             PASSTHROUGH
-         CASE SQL_PCODE_FUNC_COUNT
+         Case SQL_PCODE_FUNC_COUNT
             cSql += "COUNT("
             RECURSIVE_CALL
-         CASE SQL_PCODE_FUNC_COUNT_AST
+         Case SQL_PCODE_FUNC_COUNT_AST
             cSql += "COUNT(*"
             RECURSIVE_CALL
-         CASE SQL_PCODE_FUNC_ABS
+         Case SQL_PCODE_FUNC_ABS
             FIX_PRE_WHERE
             cSql += "ABS("
             RECURSIVE_CALL
-         CASE SQL_PCODE_FUNC_AVG
+         Case SQL_PCODE_FUNC_AVG
             FIX_PRE_WHERE
-            SWITCH nSystemId
-            CASE SQLRDD_RDBMS_ORACLE
-            CASE SQLRDD_RDBMS_MSSQL7
+            Switch nSystemId
+            Case SQLRDD_RDBMS_ORACLE
+            Case SQLRDD_RDBMS_MSSQL7
                cSql += "AVG("
-               EXIT
+               Exit
             SR_OTHERWISE
                cSql += "AVERAGE("
-            ENDSWITCH
+            EndSwitch
             RECURSIVE_CALL
-         CASE SQL_PCODE_FUNC_ISNULL
+         Case SQL_PCODE_FUNC_ISNULL
             FIX_PRE_WHERE
-            SWITCH nSystemId
-            CASE SQLRDD_RDBMS_MSSQL7
+            Switch nSystemId
+            Case SQLRDD_RDBMS_MSSQL7
                cSql += "ISNULL("
-               EXIT
-            CASE SQLRDD_RDBMS_ORACLE
+               Exit
+            Case SQLRDD_RDBMS_ORACLE
                cSql += "NVL("
-               EXIT
-            CASE SQLRDD_RDBMS_IBMDB2
+               Exit
+            Case SQLRDD_RDBMS_IBMDB2
                cSql += "VALUE("
-               EXIT
-            CASE SQLRDD_RDBMS_POSTGR
-            CASE SQLRDD_RDBMS_MYSQL
+               Exit
+            Case SQLRDD_RDBMS_POSTGR
+            Case SQLRDD_RDBMS_MYSQL
             Case SQLRDD_RDBMS_MARIADB
                cSql += "COALESCE("
-               EXIT
+               Exit
             SR_OTHERWISE
                cSql += "ISNULL("
-            ENDSWITCH
+            EndSwitch
             RECURSIVE_CALL
-         CASE SQL_PCODE_FUNC_MAX
+         Case SQL_PCODE_FUNC_MAX
             FIX_PRE_WHERE
             cSql += "MAX("
             RECURSIVE_CALL
-         CASE SQL_PCODE_FUNC_MIN
+         Case SQL_PCODE_FUNC_MIN
             FIX_PRE_WHERE
             cSql += "MIN("
             RECURSIVE_CALL
-         CASE SQL_PCODE_FUNC_POWER
+         Case SQL_PCODE_FUNC_POWER
             FIX_PRE_WHERE
             cSql += "POWER("
             RECURSIVE_CALL
-         CASE SQL_PCODE_FUNC_ROUND
+         Case SQL_PCODE_FUNC_ROUND
             FIX_PRE_WHERE
             cSql += "ROUND("
             RECURSIVE_CALL
-         CASE SQL_PCODE_FUNC_SUBSTR
+         Case SQL_PCODE_FUNC_SUBSTR
             FIX_PRE_WHERE
-            SWITCH nSystemId
-            CASE SQLRDD_RDBMS_MSSQL7
-            CASE SQLRDD_RDBMS_SYBASE
+            Switch nSystemId
+            Case SQLRDD_RDBMS_MSSQL7
+            Case SQLRDD_RDBMS_SYBASE
                cSql += "SUBSTRING("
-               EXIT
+               Exit
             SR_OTHERWISE
                cSql += "SUBSTR("
-            ENDSWITCH
+            EndSwitch
             RECURSIVE_CALL
-         CASE SQL_PCODE_FUNC_SUBSTR2
+         Case SQL_PCODE_FUNC_SUBSTR2
             FIX_PRE_WHERE
-            SWITCH nSystemId
-            CASE SQLRDD_RDBMS_MSSQL7
-            CASE SQLRDD_RDBMS_SYBASE
+            Switch nSystemId
+            Case SQLRDD_RDBMS_MSSQL7
+            Case SQLRDD_RDBMS_SYBASE
                cSql += "SUBSTRING("
-               EXIT
+               Exit
             SR_OTHERWISE
                cSql += "SUBSTR("
-            ENDSWITCH
+            EndSwitch
             RECURSIVE_CALL
-         CASE SQL_PCODE_FUNC_SUM
+         Case SQL_PCODE_FUNC_SUM
             FIX_PRE_WHERE
             cSql += "SUM("
             RECURSIVE_CALL
-         CASE SQL_PCODE_FUNC_TRIM
+         Case SQL_PCODE_FUNC_TRIM
             FIX_PRE_WHERE
-            SWITCH nSystemId
-            CASE SQLRDD_RDBMS_MSSQL7
+            Switch nSystemId
+            Case SQLRDD_RDBMS_MSSQL7
                cSql += "dbo.trim("
-               EXIT
+               Exit
             SR_OTHERWISE
                cSql += "TRIM("
-            ENDSWITCH
+            EndSwitch
             RECURSIVE_CALL
-         CASE SQL_PCODE_SELECT_ITEM_ASTERISK
+         Case SQL_PCODE_SELECT_ITEM_ASTERISK
             cSql += "*"
             PASSTHROUGH
-         CASE SQL_PCODE_SELECT_ITEM_ALIAS_ASTER
+         Case SQL_PCODE_SELECT_ITEM_ALIAS_ASTER
             SKIPFWD
             cSql += SR_DBQUALIFY(uData, nSystemID) + ".*"
             PASSTHROUGH
-         CASE SQL_PCODE_SELECT_ALL
+         Case SQL_PCODE_SELECT_ALL
             PASSTHROUGH
-         CASE SQL_PCODE_SELECT_DISTINCT
+         Case SQL_PCODE_SELECT_DISTINCT
             cSql += "DISTINCT "
             PASSTHROUGH
-         CASE SQL_PCODE_SELECT_NO_LIMIT
+         Case SQL_PCODE_SELECT_NO_LIMIT
             PASSTHROUGH
-         CASE SQL_PCODE_SELECT_LIMIT
+         Case SQL_PCODE_SELECT_LIMIT
             SKIPFWD
-            SWITCH nSystemId
-            CASE SQLRDD_RDBMS_MSSQL7
-            CASE SQLRDD_RDBMS_CACHE
+            Switch nSystemId
+            Case SQLRDD_RDBMS_MSSQL7
+            Case SQLRDD_RDBMS_CACHE
                cSql += "TOP " + LTrim(Str(uData)) + " "
-               EXIT
-            CASE SQLRDD_RDBMS_FIREBR
-            CASE SQLRDD_RDBMS_FIREBR3
-            CASE SQLRDD_RDBMS_FIREBR4
-            CASE SQLRDD_RDBMS_FIREBR5
-            CASE SQLRDD_RDBMS_INFORM
+               Exit
+            Case SQLRDD_RDBMS_FIREBR
+            Case SQLRDD_RDBMS_FIREBR3
+            Case SQLRDD_RDBMS_FIREBR4
+            Case SQLRDD_RDBMS_FIREBR5
+            Case SQLRDD_RDBMS_INFORM
                cSql += "FIRST " + LTrim(Str(uData)) + " "
-               EXIT
-            CASE SQLRDD_RDBMS_MYSQL
-            CASE SQLRDD_RDBMS_MARIADB
-            CASE SQLRDD_RDBMS_POSTGR
+               Exit
+            Case SQLRDD_RDBMS_MYSQL
+            Case SQLRDD_RDBMS_MARIADB
+            Case SQLRDD_RDBMS_POSTGR
                cTrailler := " LIMIT " + LTrim(Str(uData)) + " "
-               EXIT
-            CASE SQLRDD_RDBMS_IBMDB2
+               Exit
+            Case SQLRDD_RDBMS_IBMDB2
                cTrailler := " fetch first " + LTrim(Str(uData)) + " rows only"
-            ENDSWITCH
+            EndSwitch
             PASSTHROUGH
-         CASE SQL_PCODE_SELECT_ORDER_ASC
+         Case SQL_PCODE_SELECT_ORDER_ASC
             SKIPFWD
             IF uData == SQL_PCODE_COLUMN_ALIAS
                SKIPFWD
                cSql += SR_DBQUALIFY(uData, nSystemID) + "."
                SKIPFWD
             ENDIF
-            SWITCH uData
-            CASE SQL_PCODE_COLUMN_NAME_BINDVAR
+            Switch uData
+            Case SQL_PCODE_COLUMN_NAME_BINDVAR
                SKIPFWD
                cSql += SR_DBQUALIFY(&uData, nSystemID) + " ASC"
                IF nSystemId == SQLRDD_RDBMS_ORACLE
                   cSql += " NULLS FIRST"
                ENDIF
-               EXIT
-            CASE SQL_PCODE_COLUMN_NAME_PARAM
+               Exit
+            Case SQL_PCODE_COLUMN_NAME_PARAM
                SKIPFWD
                GETPARAM_VAL_2
                cSql += SR_DBQUALIFY(uData, nSystemID) + " ASC"
                IF nSystemId == SQLRDD_RDBMS_ORACLE
                   cSql += " NULLS FIRST"
                ENDIF
-               EXIT
+               Exit
             SR_OTHERWISE
                SKIPFWD
                cSql += SR_DBQUALIFY(uData, nSystemID) + " ASC"
                IF nSystemId == SQLRDD_RDBMS_ORACLE
                   cSql += " NULLS FIRST"
                ENDIF
-            ENDSWITCH
+            EndSwitch
             PASSTHROUGH
-         CASE SQL_PCODE_SELECT_ORDER_DESC
+         Case SQL_PCODE_SELECT_ORDER_DESC
             SKIPFWD
             IF uData == SQL_PCODE_COLUMN_ALIAS
                SKIPFWD
                cSql += SR_DBQUALIFY(uData, nSystemID) + "."
                SKIPFWD
             ENDIF
-            SWITCH uData
-            CASE SQL_PCODE_COLUMN_NAME_BINDVAR
+            Switch uData
+            Case SQL_PCODE_COLUMN_NAME_BINDVAR
                SKIPFWD
                cSql += SR_DBQUALIFY(&uData, nSystemID) + " DESC"
                IF nSystemId == SQLRDD_RDBMS_ORACLE
                   cSql += " NULLS FIRST"
                ENDIF
-               EXIT
-            CASE SQL_PCODE_COLUMN_NAME_PARAM
+               Exit
+            Case SQL_PCODE_COLUMN_NAME_PARAM
                SKIPFWD
                GETPARAM_VAL_2
                cSql += SR_DBQUALIFY(uData, nSystemID) + " DESC"
                IF nSystemId == SQLRDD_RDBMS_ORACLE
                   cSql += " NULLS FIRST"
                ENDIF
-               EXIT
+               Exit
             SR_OTHERWISE
                SKIPFWD
                cSql += SR_DBQUALIFY(uData, nSystemID) + " DESC"
                IF nSystemId == SQLRDD_RDBMS_ORACLE
                   cSql += " NULLS FIRST"
                ENDIF
-            ENDSWITCH
+            EndSwitch
             PASSTHROUGH
-         CASE SQL_PCODE_SELECT_ORDER
+         Case SQL_PCODE_SELECT_ORDER
             cSql += NEWLINE + IDENTSPACE + " ORDER BY "
             nContext := SQL_CONTEXT_SELECT_ORDER
             PASSTHROUGH
-         CASE SQL_PCODE_SELECT_NO_ORDER
+         Case SQL_PCODE_SELECT_NO_ORDER
             nContext := SQL_CONTEXT_SELECT_ORDER
             PASSTHROUGH
-         CASE SQL_PCODE_SELECT_NO_GROUPBY
+         Case SQL_PCODE_SELECT_NO_GROUPBY
             nContext := SQL_CONTEXT_SELECT_GROUP
             PASSTHROUGH
-         CASE SQL_PCODE_SELECT_GROUPBY
+         Case SQL_PCODE_SELECT_GROUPBY
             cSql += NEWLINE + IDENTSPACE + " GROUP BY "
             nContext := SQL_CONTEXT_SELECT_GROUP
             PASSTHROUGH
-         CASE SQL_PCODE_SELECT_FROM
+         Case SQL_PCODE_SELECT_FROM
             cSqlCols := cSql
             cSql := ""
             nContext := SQL_CONTEXT_SELECT_FROM
             PASSTHROUGH
-         CASE SQL_PCODE_SELECT_UNION
+         Case SQL_PCODE_SELECT_UNION
 
             // FROM and JOIN will be included now
 
@@ -612,7 +612,7 @@ STATIC FUNCTION SR_SQLCodeGen2(apCode, aParam, nSystemId, lIdent, nIP, nContext,
 
                ASort(aOuters,,, {|x, y|x[1] > y[1] .AND. x[2] > y[2]})
 
-               FOR EACH outer IN aOuters
+               For Each outer In aOuters
                   IF outer[1] != cAtual .AND. SR_ENUMINDEX(outer) > 1
                      cSql += ", "
                      cSql += SR_CRLF
@@ -644,9 +644,9 @@ STATIC FUNCTION SR_SQLCodeGen2(apCode, aParam, nSystemId, lIdent, nIP, nContext,
                   ENDIF
                   cAtual := outer[1]
                   cAtual2 := outer[2]
-               NEXT
+               Next
 
-               FOR EACH outer IN aOuters
+               For Each outer In aOuters
                   nPos := AScan(aAlias, SR_DBQUALIFY(outer[2], nSystemID))
 
                   IF nPos == 0
@@ -677,15 +677,15 @@ STATIC FUNCTION SR_SQLCodeGen2(apCode, aParam, nSystemId, lIdent, nIP, nContext,
                      ASize(aAlias, Len(aAlias) - 1)
                   ENDIF
 
-               NEXT
+               Next
 
                IF Len(aTables) > 0 .AND. Len(aOuters) > 0
                   cSql += ", " + SR_CRLF
                ENDIF
 
-               FOR EACH cTbl IN aQualifiedTables
+               For Each cTbl In aQualifiedTables
                   cSql += cTbl + " " + aAlias[SR_ENUMINDEX(cTbl)] + " " + IIf(Left(cTbl, 1) != "(", TABLE_OPTIMIZER, "") + IIf(SR_ENUMINDEX(cTbl) < Len(aTables), "," + NEWLINE + IDENTSPACE + "  ", "")
-               NEXT
+               Next
 
                cSql += cTmp + cTrailler
                cTrailler := ""
@@ -704,7 +704,7 @@ STATIC FUNCTION SR_SQLCodeGen2(apCode, aParam, nSystemId, lIdent, nIP, nContext,
             nContext := SQL_CONTEXT_SELECT_UNION
             PASSTHROUGH
 
-         CASE SQL_PCODE_SELECT_UNION_ALL
+         Case SQL_PCODE_SELECT_UNION_ALL
 
             // FROM and JOIN will be included now
 
@@ -719,7 +719,7 @@ STATIC FUNCTION SR_SQLCodeGen2(apCode, aParam, nSystemId, lIdent, nIP, nContext,
                   cAtual2 := "$"
                   //ASort(aOuters, , , {|x, y|x[1] > y[1] .AND. x[2] > y[2]})
 
-                  FOR EACH outer IN aOuters
+                  For Each outer In aOuters
                      //IF outer[1] != cAtual .AND. SR_ENUMINDEX(outer) > 1
                      //   cSql += ", "
                      //   cSql += SR_CRLF
@@ -753,7 +753,7 @@ STATIC FUNCTION SR_SQLCodeGen2(apCode, aParam, nSystemId, lIdent, nIP, nContext,
                      ENDIF
                      cAtual := outer[1]
                      cAtual2 := outer[2]
-                  NEXT
+                  Next
 
                ELSE
 
@@ -765,7 +765,7 @@ STATIC FUNCTION SR_SQLCodeGen2(apCode, aParam, nSystemId, lIdent, nIP, nContext,
 
                   ASort(aOuters, , , {|x, y|x[1] > y[1] .AND. x[2] > y[2]})
 
-                  FOR EACH outer IN aOuters
+                  For Each outer In aOuters
                      IF outer[1] != cAtual .AND. SR_ENUMINDEX(outer) > 1
                         cSql += ", "
                         cSql += SR_CRLF
@@ -797,11 +797,11 @@ STATIC FUNCTION SR_SQLCodeGen2(apCode, aParam, nSystemId, lIdent, nIP, nContext,
                      ENDIF
                      cAtual := outer[1]
                      cAtual2 := outer[2]
-                  NEXT
+                  Next
 
                ENDIF
 
-               FOR EACH outer IN aOuters
+               For Each outer In aOuters
                   nPos := AScan(aAlias, SR_DBQUALIFY(outer[2], nSystemID))
 
                   IF nPos == 0
@@ -832,15 +832,15 @@ STATIC FUNCTION SR_SQLCodeGen2(apCode, aParam, nSystemId, lIdent, nIP, nContext,
                      ASize(aAlias, Len(aAlias) - 1)
                   ENDIF
 
-               NEXT
+               Next
 
                IF Len(aTables) > 0 .AND. Len(aOuters) > 0
                   cSql += ", " + SR_CRLF
                ENDIF
 
-               FOR EACH cTbl IN aQualifiedTables
+               For Each cTbl In aQualifiedTables
                   cSql += cTbl + " " + aAlias[SR_ENUMINDEX(cTbl)] + " " + IIf(Left(cTbl, 1) != "(", TABLE_OPTIMIZER, "") + IIf(SR_ENUMINDEX(cTbl) < Len(aTables), "," + NEWLINE + IDENTSPACE + "  ", "")
-               NEXT
+               Next
 
                cSql += cTmp + cTrailler
                cTrailler := ""
@@ -857,23 +857,23 @@ STATIC FUNCTION SR_SQLCodeGen2(apCode, aParam, nSystemId, lIdent, nIP, nContext,
             cSql += NEWLINE + IDENTSPACE + " UNION ALL" + NEWLINE + IDENTSPACE + "  "
             nContext := SQL_CONTEXT_SELECT_UNION
             PASSTHROUGH
-         CASE SQL_PCODE_INSERT_NO_LIST
+         Case SQL_PCODE_INSERT_NO_LIST
             PASSTHROUGH
-         CASE SQL_PCODE_OPERATOR_BASE
+         Case SQL_PCODE_OPERATOR_BASE
             PASSTHROUGH
-         CASE SQL_PCODE_OPERATOR_IN
+         Case SQL_PCODE_OPERATOR_IN
             cSql += " IN "
             PASSTHROUGH
-         CASE SQL_PCODE_OPERATOR_NOT_IN
+         Case SQL_PCODE_OPERATOR_NOT_IN
             cSql += " NOT IN "
             PASSTHROUGH
-         CASE SQL_PCODE_OPERATOR_IS_NULL
+         Case SQL_PCODE_OPERATOR_IS_NULL
             cSql += " IS NULL "
             PASSTHROUGH
-         CASE SQL_PCODE_OPERATOR_IS_NOT_NULL
+         Case SQL_PCODE_OPERATOR_IS_NOT_NULL
             cSql += " IS NOT NULL "
             PASSTHROUGH
-         CASE SQL_PCODE_OPERATOR_AND
+         Case SQL_PCODE_OPERATOR_AND
             IF       nIP + 8 <= Len(apCode) ;
                .AND. apCode[nIP + 1] == SQL_PCODE_OPERATOR_BASE ;
                .AND. apCode[nIP + 2] == SQL_PCODE_COLUMN_ALIAS ;
@@ -884,7 +884,7 @@ STATIC FUNCTION SR_SQLCodeGen2(apCode, aParam, nSystemId, lIdent, nIP, nContext,
 
                aOuters[nFlt, 3] += " AND " + SR_DBQUALIFY(apCode[nIP+3], nSystemID) + "." + SR_DBQUALIFY(apCode[nIP + 5], nSystemID) + SR_ComparOpText(apCode[nIP + 6]) + IIf(!SR_IsComparNullOp(apCode[nIP + 6]), SR_SQLQuotedString(apCode[nIP + 8], nSystemID), "" )
                nIP += IIf(SR_IsComparNullOp(apCode[nIP + 6]), 7, 9)
-               EXIT
+               Exit
             ELSEIF nIP + 1 <= Len(apCode) .AND. apCode[nIP + 1] == SQL_PCODE_OPERATOR_LEFT_OUTER_JOIN
                PASSTHROUGH
             ELSE
@@ -899,71 +899,71 @@ STATIC FUNCTION SR_SQLCodeGen2(apCode, aParam, nSystemId, lIdent, nIP, nContext,
                ENDIF
                PASSTHROUGH
             ENDIF
-         CASE SQL_PCODE_OPERATOR_OR
+         Case SQL_PCODE_OPERATOR_OR
             IF nContext == SQL_CONTEXT_SELECT_PRE_WHERE .OR. nContext == SQL_CONTEXT_SELECT_PRE_WHERE2
                BREAK SQL_SINTAX_ERROR_OUTER_JOIN_OR
             ELSE
                cSql += " OR "
             ENDIF
             PASSTHROUGH
-         CASE SQL_PCODE_OPERATOR_EQ
+         Case SQL_PCODE_OPERATOR_EQ
             cSql += " = "
             PASSTHROUGH
-         CASE SQL_PCODE_OPERATOR_NE
+         Case SQL_PCODE_OPERATOR_NE
             cSql += " != "
             PASSTHROUGH
-         CASE SQL_PCODE_OPERATOR_GT
+         Case SQL_PCODE_OPERATOR_GT
             cSql += " > "
             PASSTHROUGH
-         CASE SQL_PCODE_OPERATOR_GE
+         Case SQL_PCODE_OPERATOR_GE
             cSql += " >= "
             PASSTHROUGH
-         CASE SQL_PCODE_OPERATOR_LT
+         Case SQL_PCODE_OPERATOR_LT
             cSql += " < "
             PASSTHROUGH
-         CASE SQL_PCODE_OPERATOR_LE
+         Case SQL_PCODE_OPERATOR_LE
             cSql += " <= "
             PASSTHROUGH
-         CASE SQL_PCODE_OPERATOR_LIKE
+         Case SQL_PCODE_OPERATOR_LIKE
             cSql += " LIKE "
             PASSTHROUGH
-         CASE SQL_PCODE_OPERATOR_NOT_LIKE
+         Case SQL_PCODE_OPERATOR_NOT_LIKE
             cSql += " NOT LIKE "
             PASSTHROUGH
-         CASE SQL_PCODE_OPERATOR_PLUS
+         Case SQL_PCODE_OPERATOR_PLUS
             cSql += " + "
             PASSTHROUGH
-         CASE SQL_PCODE_OPERATOR_MINUS
+         Case SQL_PCODE_OPERATOR_MINUS
             cSql += " - "
             PASSTHROUGH
-         CASE SQL_PCODE_OPERATOR_MULT
+         Case SQL_PCODE_OPERATOR_MULT
             cSql += " * "
             PASSTHROUGH
-         CASE SQL_PCODE_OPERATOR_DIV
+         Case SQL_PCODE_OPERATOR_DIV
             cSql += " / "
             PASSTHROUGH
-         CASE SQL_PCODE_OPERATOR_CONCAT
-            SWITCH nSystemId
-            CASE SQLRDD_RDBMS_MSSQL7
+         Case SQL_PCODE_OPERATOR_CONCAT
+            Switch nSystemId
+            Case SQLRDD_RDBMS_MSSQL7
                cSql += " + "
-               EXIT
-            CASE SQLRDD_RDBMS_ORACLE
-            CASE SQLRDD_RDBMS_POSTGR
-            CASE SQLRDD_RDBMS_MYSQL
-            CASE SQLRDD_RDBMS_MARIADB
+               Exit
+            Case SQLRDD_RDBMS_ORACLE
+            Case SQLRDD_RDBMS_POSTGR
+            Case SQLRDD_RDBMS_MYSQL
+            Case SQLRDD_RDBMS_MARIADB
                cSql += " || "
-            ENDSWITCH
+            EndSwitch
             PASSTHROUGH
-         CASE SQL_PCODE_OPERATOR_JOIN
-            SWITCH nSystemId
-            CASE SQLRDD_RDBMS_MSSQL7
+         Case SQL_PCODE_OPERATOR_JOIN
+            Switch nSystemId
+            Case SQLRDD_RDBMS_MSSQL7
                cSql += " = "
-               EXIT
-            CASE SQLRDD_RDBMS_ORACLE
+               Exit
+            Case SQLRDD_RDBMS_ORACLE
                cSql += " = "
-            ENDSWITCH
+            EndSwitch
             PASSTHROUGH
-         CASE SQL_PCODE_OPERATOR_LEFT_OUTER_JOIN
+         Case SQL_PCODE_OPERATOR_LEFT_OUTER_JOIN
             SKIPFWD
             IF uData == SQL_PCODE_COLUMN_ALIAS
                SKIPFWD
@@ -999,9 +999,9 @@ STATIC FUNCTION SR_SQLCodeGen2(apCode, aParam, nSystemId, lIdent, nIP, nContext,
                BREAK SQL_SINTAX_ERROR_OUTER_JOIN
             ENDIF
 
-            EXIT
+            Exit
 
-         CASE SQL_PCODE_OPERATOR_RIGHT_OUTER_JOIN
+         Case SQL_PCODE_OPERATOR_RIGHT_OUTER_JOIN
             SKIPFWD
             IF uData == SQL_PCODE_COLUMN_ALIAS
                SKIPFWD
@@ -1037,13 +1037,13 @@ STATIC FUNCTION SR_SQLCodeGen2(apCode, aParam, nSystemId, lIdent, nIP, nContext,
                BREAK SQL_SINTAX_ERROR_OUTER_JOIN
             ENDIF
 
-            EXIT
+            Exit
 
          SR_OTHERWISE
             nIP++
-         ENDSWITCH
+         EndSwitch
 
-      ENDDO
+      EndDo
 
       cSql += SELECT_OPTIMIZER2
 
@@ -1060,7 +1060,7 @@ STATIC FUNCTION SR_SQLCodeGen2(apCode, aParam, nSystemId, lIdent, nIP, nContext,
             cAtual2 := "$"
             //ASort(aOuters, , , {|x, y|x[1] > y[1] .AND. x[2] > y[2]})
 
-            FOR EACH outer IN aOuters
+            For Each outer In aOuters
                //IF outer[1] != cAtual .AND. SR_ENUMINDEX(outer) > 1
                //   cSql += ", "
                //   cSql += SR_CRLF
@@ -1094,7 +1094,7 @@ STATIC FUNCTION SR_SQLCodeGen2(apCode, aParam, nSystemId, lIdent, nIP, nContext,
                ENDIF
                cAtual := outer[1]
                cAtual2 := outer[2]
-            NEXT
+            Next
 
          ELSE
 
@@ -1106,7 +1106,7 @@ STATIC FUNCTION SR_SQLCodeGen2(apCode, aParam, nSystemId, lIdent, nIP, nContext,
 
             ASort(aOuters, , , {|x, y|x[1] > y[1] .AND. x[2] > y[2]})
 
-            FOR EACH outer IN aOuters
+            For Each outer In aOuters
                IF outer[1] != cAtual .AND. SR_ENUMINDEX(outer) > 1
                   cSql += ", "
                   cSql += SR_CRLF
@@ -1138,11 +1138,11 @@ STATIC FUNCTION SR_SQLCodeGen2(apCode, aParam, nSystemId, lIdent, nIP, nContext,
                ENDIF
                cAtual := outer[1]
                cAtual2 := outer[2]
-            NEXT
+            Next
 
          ENDIF
 
-         FOR EACH outer IN aOuters
+         For Each outer In aOuters
             nPos := AScan(aAlias, SR_DBQUALIFY(outer[2], nSystemID))
 
             IF nPos == 0
@@ -1173,15 +1173,15 @@ STATIC FUNCTION SR_SQLCodeGen2(apCode, aParam, nSystemId, lIdent, nIP, nContext,
                ASize(aAlias, Len(aAlias) - 1)
             ENDIF
 
-         NEXT
+         Next
 
          IF Len(aTables) > 0 .AND. Len(aOuters) > 0
             cSql += ", " + SR_CRLF
          ENDIF
 
-         FOR EACH cTbl IN aQualifiedTables
+         For Each cTbl In aQualifiedTables
             cSql += cTbl + " " + aAlias[SR_ENUMINDEX(cTbl)] + " " + IIf(Left(cTbl, 1) != "(", TABLE_OPTIMIZER, "") + IIf(SR_ENUMINDEX(cTbl) < Len(aTables), "," + NEWLINE + IDENTSPACE + "  ", "")
-         NEXT
+         Next
 
          cSql += cTmp + cTrailler
          cTrailler := ""
@@ -1206,120 +1206,120 @@ STATIC FUNCTION SR_SQLCodeGen2(apCode, aParam, nSystemId, lIdent, nIP, nContext,
    HB_SYMBOL_UNUSED(uData)
    HB_SYMBOL_UNUSED(cTrailler)
 
-   RETURN cSQL
+   Return cSQL
 
 // Quoting xBase DataTypes
 
 FUNCTION SR_SQLQuotedString(uData, nSystemID, lNotNull)
 
-   LOCAL cType := ValType(uData)
-   LOCAL uElement
-   LOCAL cRet := ""
+   Local cType := ValType(uData)
+   Local uElement
+   Local cRet := ""
 
    Default(lNotNull, .F.)
 
    IF (!lNotNull) .AND. Empty(uData)
-      RETURN "NULL"
+      Return "NULL"
    ENDIF
 
    IF lNotNull .AND. Empty(uData) .AND. cType $ "CM"
-      RETURN "'" + " " + "'"
+      Return "'" + " " + "'"
    ENDIF
 
-   SWITCH cType
+   Switch cType
 
-   CASE "C"
-   CASE "M"
+   Case "C"
+   Case "M"
       IF nSystemID == SQLRDD_RDBMS_POSTGR
-         RETURN "E'" + RTrim(SR_ESCAPESTRING(uData, nSystemID)) + "'"
+         Return "E'" + RTrim(SR_ESCAPESTRING(uData, nSystemID)) + "'"
       ELSE
-         RETURN "'" + RTrim(SR_ESCAPESTRING(uData, nSystemID)) + "'"
+         Return "'" + RTrim(SR_ESCAPESTRING(uData, nSystemID)) + "'"
       ENDIF
 
-   CASE "D"
-      SWITCH nSystemID
-      CASE SQLRDD_RDBMS_ORACLE
-         RETURN "TO_DATE('" + RTrim(DToS(uData)) + "','YYYYMMDD')"
-      CASE SQLRDD_RDBMS_IBMDB2
-      CASE SQLRDD_RDBMS_ADABAS
-         RETURN "'" + Transform(DToS(uData), "@R 9999-99-99") + "'"
-      CASE SQLRDD_RDBMS_SQLBAS
-         RETURN "'" + SR_dtosdot(uData) + "'"
-      CASE SQLRDD_RDBMS_INFORM
-         RETURN "'" + SR_dtoUS(uData) + "'"
-      CASE SQLRDD_RDBMS_INGRES
-         RETURN "'" + SR_dtoDot(uData) + "'"
-      CASE SQLRDD_RDBMS_FIREBR
-      CASE SQLRDD_RDBMS_FIREBR3
-      CASE SQLRDD_RDBMS_FIREBR4
-      CASE SQLRDD_RDBMS_FIREBR5
-         RETURN "'" + Transform(DToS(uData), "@R 9999/99/99") + "'"
-      CASE SQLRDD_RDBMS_CACHE
-         RETURN "{d '" + Transform(DToS(IIf(Year(uData) < 1850, SToD("18500101"), uData)), "@R 9999-99-99") + "'}"
-      CASE SQLRDD_RDBMS_MYSQL
-      CASE SQLRDD_RDBMS_MARIADB
-         RETURN "str_to_date( '" + DToS(uData) + "', '%Y%m%d' )"
+   Case "D"
+      Switch nSystemID
+      Case SQLRDD_RDBMS_ORACLE
+         Return "TO_DATE('" + RTrim(DToS(uData)) + "','YYYYMMDD')"
+      Case SQLRDD_RDBMS_IBMDB2
+      Case SQLRDD_RDBMS_ADABAS
+         Return "'" + Transform(DToS(uData), "@R 9999-99-99") + "'"
+      Case SQLRDD_RDBMS_SQLBAS
+         Return "'" + SR_dtosdot(uData) + "'"
+      Case SQLRDD_RDBMS_INFORM
+         Return "'" + SR_dtoUS(uData) + "'"
+      Case SQLRDD_RDBMS_INGRES
+         Return "'" + SR_dtoDot(uData) + "'"
+      Case SQLRDD_RDBMS_FIREBR
+      Case SQLRDD_RDBMS_FIREBR3
+      Case SQLRDD_RDBMS_FIREBR4
+      Case SQLRDD_RDBMS_FIREBR5
+         Return "'" + Transform(DToS(uData), "@R 9999/99/99") + "'"
+      Case SQLRDD_RDBMS_CACHE
+         Return "{d '" + Transform(DToS(IIf(Year(uData) < 1850, SToD("18500101"), uData)), "@R 9999-99-99") + "'}"
+      Case SQLRDD_RDBMS_MYSQL
+      Case SQLRDD_RDBMS_MARIADB
+         Return "str_to_date( '" + DToS(uData) + "', '%Y%m%d' )"
       SR_OTHERWISE
-         RETURN "'" + DToS(uData) + "'"
-      ENDSWITCH
+         Return "'" + DToS(uData) + "'"
+      EndSwitch
 
-   CASE "N"
-      RETURN LTrim(Str(uData))
+   Case "N"
+      Return LTrim(Str(uData))
 
-   CASE "L"
-      SWITCH nSystemID
-      CASE SQLRDD_RDBMS_POSTGR
-         RETURN IIf(uData, "true", "false")
-      CASE SQLRDD_RDBMS_INFORM
-         RETURN IIf(uData, "'t'", "'f'")
+   Case "L"
+      Switch nSystemID
+      Case SQLRDD_RDBMS_POSTGR
+         Return IIf(uData, "true", "false")
+      Case SQLRDD_RDBMS_INFORM
+         Return IIf(uData, "'t'", "'f'")
       SR_OTHERWISE
-         RETURN IIf(uData, "1", "0")
-      ENDSWITCH
+         Return IIf(uData, "1", "0")
+      EndSwitch
 
-   CASE "A"
-      FOR EACH uElement IN uData
+   Case "A"
+      For Each uElement In uData
          cRet += IIf(Empty(cRet), "", ", ") + SR_SQLQuotedString(uElement, nSystemID, lNotNull)
-      NEXT
-      RETURN cRet
+      Next
+      Return cRet
 
-   CASE "O"
+   Case "O"
       cRet := SR_STRTOHEX(HB_Serialize(uData))
-      RETURN SR_SQLQuotedString(SR_SQL_SERIALIZED_SIGNATURE + Str(Len(cRet), 10) + cRet, nSystemID, lNotNull)
+      Return SR_SQLQuotedString(SR_SQL_SERIALIZED_SIGNATURE + Str(Len(cRet), 10) + cRet, nSystemID, lNotNull)
 
-   ENDSWITCH
+   EndSwitch
 
-RETURN "NULL"
+Return "NULL"
 
 // SQLBASE date format
 
 FUNCTION SR_dtosdot(dData)
 
-   LOCAL cData := DToS(dData)
+   Local cData := DToS(dData)
 
-RETURN SubStr(cData, 1, 4) + "-" + SubStr(cData, 5, 2) + "-" + SubStr(cData, 7, 2)
+Return SubStr(cData, 1, 4) + "-" + SubStr(cData, 5, 2) + "-" + SubStr(cData, 7, 2)
 
 // YYYY.MM.DD
 
 FUNCTION SR_dtoDot(dData)
 
-   LOCAL cData := DToS(dData)
+   Local cData := DToS(dData)
 
-RETURN SubStr(cData, 1, 4) + "." + SubStr(cData, 5, 2) + "." + SubStr(cData, 7, 2)
+Return SubStr(cData, 1, 4) + "." + SubStr(cData, 5, 2) + "." + SubStr(cData, 7, 2)
 
 // MMDDYYYY
 
 FUNCTION SR_dtous(dData)
 
-   LOCAL cData := DToS(dData)
+   Local cData := DToS(dData)
 
-RETURN SubStr(cData, 5, 2) + SubStr(cData, 7, 2) + SubStr(cData, 1, 4)
+Return SubStr(cData, 5, 2) + SubStr(cData, 7, 2) + SubStr(cData, 1, 4)
 
 // Error Handler
 
-STATIC FUNCTION SR_SQLParseError(arg1, arg2, cDescr, nCode, cOper, oError)
+Static Function SR_SQLParseError(arg1, arg2, cDescr, nCode, cOper, oError)
 
-   LOCAL uRet
-   LOCAL oErr := ErrorNew()
+   Local uRet
+   Local oErr := ErrorNew()
 
    IF arg1 != NIL .AND. arg2 != NIL
       oErr:Args := {arg1, arg2}
@@ -1341,36 +1341,36 @@ STATIC FUNCTION SR_SQLParseError(arg1, arg2, cDescr, nCode, cOper, oError)
 
    uRet := Eval(oError, oErr)
 
-RETURN uRet
+Return uRet
 
 // SQL Filters
 //
 //  Expected filter format example:  "<ALIAS>.ColumnName IS NULL"
 
-STATIC FUNCTION SR_SolveFilters(aFilters, aRet, cAlias, nSystemID)
+Static Function SR_SolveFilters(aFilters, aRet, cAlias, nSystemID)
 
-   LOCAL i
+   Local i
 
    IF !(HB_IsArray(aRet) .AND. Len(aRet) >= 2 .AND. HB_IsChar(aRet[1]))
-      RETURN .F.
+      Return .F.
    ENDIF
 
    Default(nSystemID, SR_GetConnection():nSystemID)
    Default(cAlias, SR_DBQUALIFY(aRet[SR_TABLE_INFO_TABLE_NAME], nSystemID))
 
-   FOR i := 1 TO Len(aRet[SR_TABLE_INFO_FILTERS])
+   For i := 1 To Len(aRet[SR_TABLE_INFO_FILTERS])
       IF SR_EvalFilters()
          AAdd(aFilters, &(StrTran(aRet[SR_TABLE_INFO_FILTERS, i], "<ALIAS>", cAlias)))
       ELSE
          AAdd(aFilters, StrTran(aRet[SR_TABLE_INFO_FILTERS, i], "<ALIAS>", cAlias ))
       ENDIF
-   NEXT i
+   Next i
 
-RETURN .T.
+Return .T.
 
 // Startup settings
 
-PROCEDURE __SR_StartSQL()
+Procedure __SR_StartSQL()
 
    s_bTableInfo := {|cTableName, nSystemID|SR_TableAttr(cTableName, nSystemID)}
    s_bIndexInfo := {|cIndexName, nSystemID|SR_IndexAttr(cIndexName, nSystemID)}
@@ -1378,77 +1378,77 @@ PROCEDURE __SR_StartSQL()
    s_aJoinWords := Array(SR_SUPPORTED_DATABASES)
    aFill(s_aJoinWords, {" LEFT OUTER JOIN ", " RIGHT OUTER JOIN ", " LEFT JOIN ", " RIGHT JOIN ", " JOIN "})
 
-RETURN
+Return
 
 //------------------------------------------------------------------------
 
 FUNCTION SR_SetTableInfoBlock(b)
 
    IF !HB_IsBlock(b)
-      RETURN .F.
+      Return .F.
    ENDIF
 
    s_bTableInfo := b
 
-RETURN .T.
+Return .T.
 
 //------------------------------------------------------------------------
 
 FUNCTION SR_SetIndexInfoBlock(b)
 
    IF !HB_IsBlock(b)
-      RETURN .F.
+      Return .F.
    ENDIF
 
    s_bIndexInfo := b
 
-RETURN .T.
+Return .T.
 
 //------------------------------------------------------------------------
 
 FUNCTION SR_GetTableInfoBlock()
 
-RETURN s_bTableInfo
+Return s_bTableInfo
 
 //------------------------------------------------------------------------
 
 FUNCTION SR_GetIndexInfoBlock()
 
-RETURN s_bIndexInfo
+Return s_bIndexInfo
 
 //------------------------------------------------------------------------
 
 FUNCTION SR_SetNextRecordBlock(b)
 
    IF !HB_IsBlock(b)
-      RETURN .F.
+      Return .F.
    ENDIF
 
    s_bNextRecord := b
 
-RETURN .T.
+Return .T.
 
 //------------------------------------------------------------------------
 
 FUNCTION SR_GetNextRecordBlock()
 
-RETURN s_bNextRecord
+Return s_bNextRecord
 
 // Version Report
 
 FUNCTION SR_ParserVersion()
 
-   LOCAL nVers := 1
+   Local nVers := 1
 
-RETURN nVers
+Return nVers
 
 // Debug Functions
 
 FUNCTION SR_pCodeDescr(nCode)
 
-   LOCAL nFound
+   Local nFound
 
-   STATIC apCode := {{"SQL_PCODE_SELECT",                     0}, ;
+   Static apCode := {{"SQL_PCODE_SELECT",                     0}, ;
                      {"SQL_PCODE_INSERT",                     1}, ;
                      {"SQL_PCODE_UPDATE",                     2}, ;
                      {"SQL_PCODE_DELETE",                     3}, ;
@@ -1531,16 +1531,16 @@ FUNCTION SR_pCodeDescr(nCode)
                      {"SQL_PCODE_OPERATOR_RIGHT_OUTER_JOIN",  1102}}
 
    IF !HB_IsNumeric(nCode)
-      RETURN nCode
+      Return nCode
    ENDIF
 
    nFound := AScan(apCode, {|x|x[2] == nCode})
 
    IF nFound > 0
-      RETURN apCode[nFound, 1]
+      Return apCode[nFound, 1]
    ENDIF
 
-RETURN nCode
+Return nCode
 
 //------------------------------------------------------------------------
 
@@ -1548,10 +1548,10 @@ FUNCTION SR_TableAttr(cTableName, nSystemID)
 
    // Translates "c:\data\accounts\chart.dbf" to "DATA_ACCONTS_CHART"
 
-   LOCAL aRet
-   LOCAL cOwner := ""
-   LOCAL cSlash
-   
+   Local aRet
+   Local cOwner := ""
+   Local cSlash
+
    HB_SYMBOL_UNUSED(cOwner)
 
    IF SubStr(cTableName, 2, 1) == ":"
@@ -1606,7 +1606,7 @@ FUNCTION SR_TableAttr(cTableName, nSystemID)
             ,;
             cOwner + SR_DBQUALIFY(cTableName, nSystemID) }
 
-RETURN aRet
+Return aRet
 
 //------------------------------------------------------------------------
 
@@ -1614,8 +1614,8 @@ FUNCTION SR_IndexAttr(cTableName, nSystemID)
 
    // Translates "c:\data\accounts\chart.dbf" to "DATA_ACCONTS_CHART"
 
-   LOCAL aRet
-   LOCAL cSlash
+   Local aRet
+   Local cSlash
 
    HB_SYMBOL_UNUSED(nSystemID)
 
@@ -1652,84 +1652,84 @@ FUNCTION SR_IndexAttr(cTableName, nSystemID)
 
    aRet := {Upper(cTableName), {}, "", SR_TABLE_INFO_RELATION_TYPE_OUTER_JOIN, SR_SetGlobalOwner(), .F., "", .T., .T., .T., .F., ,}
 
-RETURN aRet
+Return aRet
 
 //------------------------------------------------------------------------
 
 #if 0
-STATIC FUNCTION SR_IsComparOp(nOp) // changed to C code
+Static Function SR_IsComparOp(nOp) // changed to C code
 
-   SWITCH nOp
-   CASE SQL_PCODE_OPERATOR_EQ
-   CASE SQL_PCODE_OPERATOR_NE
-   CASE SQL_PCODE_OPERATOR_GT
-   CASE SQL_PCODE_OPERATOR_GE
-   CASE SQL_PCODE_OPERATOR_LT
-   CASE SQL_PCODE_OPERATOR_LE
-   CASE SQL_PCODE_OPERATOR_LIKE
-   CASE SQL_PCODE_OPERATOR_NOT_LIKE
-   CASE SQL_PCODE_OPERATOR_IS_NULL
-   CASE SQL_PCODE_OPERATOR_IS_NOT_NULL
-      RETURN .T.
-   ENDSWITCH
+   Switch nOp
+   Case SQL_PCODE_OPERATOR_EQ
+   Case SQL_PCODE_OPERATOR_NE
+   Case SQL_PCODE_OPERATOR_GT
+   Case SQL_PCODE_OPERATOR_GE
+   Case SQL_PCODE_OPERATOR_LT
+   Case SQL_PCODE_OPERATOR_LE
+   Case SQL_PCODE_OPERATOR_LIKE
+   Case SQL_PCODE_OPERATOR_NOT_LIKE
+   Case SQL_PCODE_OPERATOR_IS_NULL
+   Case SQL_PCODE_OPERATOR_IS_NOT_NULL
+      Return .T.
+   EndSwitch
 
-RETURN .F.
+Return .F.
 #endif
 
 //------------------------------------------------------------------------
 
 #if 0
-STATIC FUNCTION SR_IsComparNullOp(nOp) // changed to C code
+Static Function SR_IsComparNullOp(nOp) // changed to C code
 
-   SWITCH nOp
-   CASE SQL_PCODE_OPERATOR_IS_NULL
-   CASE SQL_PCODE_OPERATOR_IS_NOT_NULL
-      RETURN .T.
-   ENDSWITCH
+   Switch nOp
+   Case SQL_PCODE_OPERATOR_IS_NULL
+   Case SQL_PCODE_OPERATOR_IS_NOT_NULL
+      Return .T.
+   EndSwitch
 
-RETURN .F.
+Return .F.
 #endif
 
 //------------------------------------------------------------------------
 
 #if 0
-STATIC FUNCTION SR_ComparOpText(nOp) // changed to C code
+Static Function SR_ComparOpText(nOp) // changed to C code
 
-   LOCAL cSql := ""
+   Local cSql := ""
 
-   SWITCH nOp
-   CASE SQL_PCODE_OPERATOR_EQ
+   Switch nOp
+   Case SQL_PCODE_OPERATOR_EQ
       cSql += " = "
-      EXIT
-   CASE SQL_PCODE_OPERATOR_NE
+      Exit
+   Case SQL_PCODE_OPERATOR_NE
       cSql += " != "
-      EXIT
-   CASE SQL_PCODE_OPERATOR_GT
+      Exit
+   Case SQL_PCODE_OPERATOR_GT
       cSql += " > "
-      EXIT
-   CASE SQL_PCODE_OPERATOR_GE
+      Exit
+   Case SQL_PCODE_OPERATOR_GE
       cSql += " >= "
-      EXIT
-   CASE SQL_PCODE_OPERATOR_LT
+      Exit
+   Case SQL_PCODE_OPERATOR_LT
       cSql += " < "
-      EXIT
-   CASE SQL_PCODE_OPERATOR_LE
+      Exit
+   Case SQL_PCODE_OPERATOR_LE
       cSql += " <= "
-      EXIT
-   CASE SQL_PCODE_OPERATOR_LIKE
+      Exit
+   Case SQL_PCODE_OPERATOR_LIKE
       cSql += " LIKE "
-      EXIT
-   CASE SQL_PCODE_OPERATOR_NOT_LIKE
+      Exit
+   Case SQL_PCODE_OPERATOR_NOT_LIKE
       cSql += " NOT LIKE "
-      EXIT
-   CASE SQL_PCODE_OPERATOR_IS_NULL
+      Exit
+   Case SQL_PCODE_OPERATOR_IS_NULL
       cSql += " IS NULL "
-      EXIT
-   CASE SQL_PCODE_OPERATOR_IS_NOT_NULL
+      Exit
+   Case SQL_PCODE_OPERATOR_IS_NOT_NULL
       cSql += " IS NOT NULL "
-   ENDSWITCH
+   EndSwitch
 
-RETURN cSql
+Return cSql
 #endif
 
 //------------------------------------------------------------------------

@@ -80,7 +80,7 @@
 #define ISSQLBAS() (::nSystemID == SQLRDD_RDBMS_SQLBAS)
 #define ISSYBASE() (::nSystemID == SQLRDD_RDBMS_SYBASE)
 
-STATIC s_lNwgOldCompat := .F.
+Static s_lNwgOldCompat := .F.
 
 //----------------------------------------------------------------------------//
 
@@ -251,10 +251,10 @@ ENDCLASS
 
 METHOD SR_CONNECTION:LogQuery(cCommand, cType, nLogMode, nCost)
 
-   LOCAL cSql
-   LOCAL cMode
-   LOCAL oSql
-   LOCAL cStack
+   Local cSql
+   Local cMode
+   Local oSql
+   Local cStack
 
    DEFAULT cType TO SQLLOGCHANGES_TYPE_DML
    DEFAULT nLogMode TO ::nLogMode
@@ -300,15 +300,15 @@ METHOD SR_CONNECTION:LogQuery(cCommand, cType, nLogMode, nCost)
       oSql:Commit()
    ENDIF
 
-RETURN NIL
+Return NIL
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_CONNECTION:ListCatTables(cOwner)
 
-   LOCAL aRet := {}
-   LOCAL aRet2 //:= {} (value not used)
-   LOCAL i
+   Local aRet := {}
+   Local aRet2 //:= {} (value not used)
+   Local i
 
    //HB_SYMBOL_UNUSED(aRet2)
 
@@ -318,84 +318,84 @@ METHOD SR_CONNECTION:ListCatTables(cOwner)
       cOwner := SubStr(cOwner, 1, Len(cOwner) - 1)
    ENDIF
 
-   SWITCH ::nSystemID
-   CASE SQLRDD_RDBMS_MSSQL7
-   CASE SQLRDD_RDBMS_SYBASE
+   Switch ::nSystemID
+   Case SQLRDD_RDBMS_MSSQL7
+   Case SQLRDD_RDBMS_SYBASE
       IF Empty(cOwner)
          ::Exec("select name from sysobjects where type = N'U' order by name", .T., .T., @aRet)
       ELSE
          ::Exec("select name from sysobjects where type = N'U' and user_name(uid) = '" + cOwner + "' order by name", .T., .T., @aRet)
       ENDIF
-      EXIT
-   CASE SQLRDD_RDBMS_POSTGR
+      Exit
+   Case SQLRDD_RDBMS_POSTGR
       IF Empty(cOwner)
          ::Exec("select tablename from pg_tables where schemaname = 'public' order by tablename", .T., .T., @aRet)
       ELSE
          ::Exec("select tablename from pg_tables where schemaname = '" + cOwner + "' order by tablename", .T., .T., @aRet)
       ENDIF
-      EXIT
-   CASE SQLRDD_RDBMS_ORACLE
+      Exit
+   Case SQLRDD_RDBMS_ORACLE
       IF Empty(cOwner)
          ::Exec("select table_name from user_tables order by TABLE_NAME", .T., .T., @aRet)
       ELSE
          ::Exec("select TABLE_NAME from all_tables where owner = '" + cOwner + "' order by TABLE_NAME", .T., .T., @aRet)
       ENDIF
-      EXIT
-   CASE SQLRDD_RDBMS_MYSQL
-   CASE SQLRDD_RDBMS_MARIADB
+      Exit
+   Case SQLRDD_RDBMS_MYSQL
+   Case SQLRDD_RDBMS_MARIADB
       ::Exec("show tables", .T., .T., @aRet)
-      EXIT
-   CASE SQLRDD_RDBMS_ADABAS
-   CASE SQLRDD_RDBMS_IBMDB2
-   CASE SQLRDD_RDBMS_CACHE
-   CASE SQLRDD_RDBMS_INGRES
+      Exit
+   Case SQLRDD_RDBMS_ADABAS
+   Case SQLRDD_RDBMS_IBMDB2
+   Case SQLRDD_RDBMS_CACHE
+   Case SQLRDD_RDBMS_INGRES
       aRet := ::DriverCatTables()
-      EXIT
-   CASE SQLRDD_RDBMS_FIREBR
-   CASE SQLRDD_RDBMS_FIREBR3
-   CASE SQLRDD_RDBMS_FIREBR4
-   CASE SQLRDD_RDBMS_FIREBR5
+      Exit
+   Case SQLRDD_RDBMS_FIREBR
+   Case SQLRDD_RDBMS_FIREBR3
+   Case SQLRDD_RDBMS_FIREBR4
+   Case SQLRDD_RDBMS_FIREBR5
       IF Empty(cOwner)
          ::Exec("select RDB$RELATION_NAME from RDB$RELATIONS where RDB$FLAGS = 1 order by RDB$RELATION_NAME", .T., .T., @aRet)
       ELSE
          ::Exec("select RDB$RELATION_NAME from RDB$RELATIONS where RDB$FLAGS = 1 AND RDB$OWNER_NAME = '" + cOwner + "' order by RDB$RELATION_NAME", .T., .T., @aRet)
       ENDIF
-   ENDSWITCH
+   EndSwitch
 
    aRet2 := Array(Len(aRet))
-   FOR i := 1 TO Len(aRet)
+   For i := 1 To Len(aRet)
       aRet2[i] := Upper(RTrim(aRet[i, 1]))
-   NEXT i
+   Next i
 
-RETURN aRet2
+Return aRet2
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_CONNECTION:Fetch(aLine, lTranslate, aFields)
 
-   LOCAL lResults := HB_IsArray(aLine)
-   LOCAL i
-   LOCAL nRet := ::FetchRaw(lTranslate, aFields)
+   Local lResults := HB_IsArray(aLine)
+   Local i
+   Local nRet := ::FetchRaw(lTranslate, aFields)
 
    IF nRet == SQL_SUCCESS .AND. lResults
       ASize(aLine, ::nFields)
-      FOR i := 1 TO ::nFields
+      For i := 1 To ::nFields
          aLine[i] := ::FieldGet(i, ::aFields, lTranslate)
-      NEXT i
+      Next i
    ENDIF
 
-RETURN nRet
+Return nRet
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_CONNECTION:GetStruct(cTable)
-RETURN ::oSql:IniFields(.T., cTable, , .F.)
+Return ::oSql:IniFields(.T., cTable, , .F.)
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_CONNECTION:Getline(aFields, lTranslate, aArray)
 
-   LOCAL i
+   Local i
 
    IF aArray == NIL
       aArray := Array(Len(aFields))
@@ -403,11 +403,11 @@ METHOD SR_CONNECTION:Getline(aFields, lTranslate, aArray)
       ASize(aArray, Len(aFields))
    ENDIF
 
-   FOR i := 1 TO Len(aFields)
+   For i := 1 To Len(aFields)
       aArray[i] := ::FieldGet(i, aFields, lTranslate)
-   NEXT i
+   Next i
 
-RETURN aArray
+Return aArray
 
 //----------------------------------------------------------------------------//
 
@@ -417,27 +417,27 @@ METHOD SR_CONNECTION:SetNextOpt(nSet, nOpt)
    ::nSetOpt := nSet
    ::nSetValue := nOpt
 
-RETURN NIL
+Return NIL
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_CONNECTION:Exec(cCommand, lMsg, lFetch, aArray, cFile, cAlias, nMaxRecords, lNoRecno, cRecnoName, cDeletedName, lTranslate, nLogMode, cType)
 
-   LOCAL nRet //:= 0 (value not used)
-   LOCAL i
-   LOCAL j
-   LOCAL n
-   LOCAL cEste
-   LOCAL cCampo
-   LOCAL aDb
-   LOCAL nFieldRec
-   LOCAL aFields
-   //LOCAL nBlocks (variable not used)
-   LOCAL nAllocated //:= 0 (value not used)
-   LOCAL nLenMemo
-   LOCAL nLinesMemo
-   LOCAL aMemo
-   LOCAL cFileTemp
+   Local nRet //:= 0 (value not used)
+   Local i
+   Local j
+   Local n
+   Local cEste
+   Local cCampo
+   Local aDb
+   Local nFieldRec
+   Local aFields
+   //Local nBlocks (variable not used)
+   Local nAllocated //:= 0 (value not used)
+   Local nLenMemo
+   Local nLinesMemo
+   Local aMemo
+   Local cFileTemp
 
    DEFAULT nLogMode TO ::nLogMode
    DEFAULT cType TO SQLLOGCHANGES_TYPE_DML
@@ -453,7 +453,7 @@ METHOD SR_CONNECTION:Exec(cCommand, lMsg, lFetch, aArray, cFile, cAlias, nMaxRec
    ENDIF
 
    IF ::lFreezed
-      RETURN SQL_SUCCESS
+      Return SQL_SUCCESS
    ENDIF
 
    DEFAULT lMsg TO .T.
@@ -469,7 +469,7 @@ METHOD SR_CONNECTION:Exec(cCommand, lMsg, lFetch, aArray, cFile, cAlias, nMaxRec
    ENDIF
 
    IF cCommand == NIL
-      RETURN SQL_ERROR
+      Return SQL_ERROR
    ENDIF
 
    ::cLastComm := cCommand
@@ -521,13 +521,13 @@ METHOD SR_CONNECTION:Exec(cCommand, lMsg, lFetch, aArray, cFile, cAlias, nMaxRec
             IF Select(cAlias) == 0
                aDb := {}
                IF lNoRecno
-                  FOR i := 1 TO Len(aFields)
+                  For i := 1 To Len(aFields)
                      IF aFields[i, 1] != cRecnoName
                         AAdd(aDb, aFields[i])
                      ELSE
                         nFieldRec := i
                      ENDIF
-                  NEXT i
+                  Next i
                   DBCreate(cFile, SR_AdjustNum(aDb), SR_SetRDDTemp())
                ELSE
                   DBCreate(cFile, SR_AdjustNum(aFields), SR_SetRDDTemp())
@@ -540,30 +540,30 @@ METHOD SR_CONNECTION:Exec(cCommand, lMsg, lFetch, aArray, cFile, cAlias, nMaxRec
 
             n := 1
 
-            DO WHILE n <= nMaxRecords .AND. ((::nRetCode := ::Fetch(, lTranslate)) == SQL_SUCCESS)
+            Do While n <= nMaxRecords .AND. ((::nRetCode := ::Fetch(, lTranslate)) == SQL_SUCCESS)
 
                APPEND BLANK
 
                IF nFieldRec == NIL
-                  FOR i := 1 TO Len(aFields)
+                  For i := 1 To Len(aFields)
                      FieldPut(i, ::FieldGet(i, aFields, lTranslate))
-                  NEXT i
+                  Next i
                ELSE
-                  FOR i := 1 TO Len(aFields)
-                     DO CASE
-                     CASE i == nFieldRec
+                  For i := 1 To Len(aFields)
+                     Do Case
+                     Case i == nFieldRec
                         ::FieldGet(i, aFields, lTranslate)
-                     CASE i > nFieldRec
+                     Case i > nFieldRec
                         FieldPut(i - 1, ::FieldGet(i, aFields, lTranslate))
-                     CASE i < nFieldRec
+                     Case i < nFieldRec
                         FieldPut(i, ::FieldGet(i, aFields, lTranslate))
-                     ENDCASE
-                  NEXT i
+                     EndCase
+                  Next i
                ENDIF
 
                n++
 
-            ENDDO
+            EndDo
 
             DBGoTop()
 
@@ -573,20 +573,20 @@ METHOD SR_CONNECTION:Exec(cCommand, lMsg, lFetch, aArray, cFile, cAlias, nMaxRec
             n := 0
             aFields := ::IniFields(.F.,,,,, cRecnoName, cDeletedName)
 
-            FOR i := 1 TO Len(aFields)
+            For i := 1 To Len(aFields)
                ::cResult += PadR(aFields[i, 1], IIf(aFields[i, 2] == "M", Max(Len(aFields[i, 1]), IIf(::lShowTxtMemo, 79, 30)), Max(Len(aFields[i, 1]), aFields[i, 3])), "-") + " "
-            NEXT i
+            Next i
 
             ::cResult += SR_CRLF
             aMemo := Array(Len(aFields))
 
-            DO WHILE n <= ::nMaxTextLines .AND. ((::nRetCode := ::Fetch(, lTranslate)) == SQL_SUCCESS)
+            Do While n <= ::nMaxTextLines .AND. ((::nRetCode := ::Fetch(, lTranslate)) == SQL_SUCCESS)
 
                cEste := ""
                nLenMemo := 0
                nLinesMemo := 0
 
-               FOR i := 1 TO Len(aFields)
+               For i := 1 To Len(aFields)
                   cCampo := ::FieldGet(i, aFields, lTranslate)
                   IF aFields[i, 2] == "M"
                      nLenMemo := Max(Len(aFields[i, 1]), IIf(::lShowTxtMemo, 79, 30))
@@ -596,27 +596,27 @@ METHOD SR_CONNECTION:Exec(cCommand, lMsg, lFetch, aArray, cFile, cAlias, nMaxRec
                   ELSE
                      cEste += PadR(SR_Val2Char(cCampo), Max(Len(aFields[i, 1]), aFields[i, 3])) + " "
                   ENDIF
-               NEXT i
+               Next i
 
                ::cResult += cEste + SR_CRLF
                n++
 
                IF ::lShowTxtMemo .AND. nLinesMemo > 1
-                  FOR j := 2 TO nLinesMemo
+                  For j := 2 To nLinesMemo
                      cEste := ""
-                     FOR i := 1 TO Len(aFields)
+                     For i := 1 To Len(aFields)
                         IF aFields[i, 2] == "M"
                            cEste += memoline(aMemo[i], nLenMemo, j) + " "
                         ELSE
                            cEste += Space(Max(Len(aFields[i, 1]), aFields[i, 3])) + " "
                         ENDIF
-                     NEXT i
+                     Next i
                      ::cResult += cEste + SR_CRLF
                      n++
-                  NEXT j
+                  Next j
                ENDIF
 
-            ENDDO
+            EndDo
 
          ELSE      // Retorno deve ser para Array !
 
@@ -638,37 +638,37 @@ METHOD SR_CONNECTION:Exec(cCommand, lMsg, lFetch, aArray, cFile, cAlias, nMaxRec
             n := 0
             aFields := ::IniFields(.F.,,,,, cRecnoName, cDeletedName)
 
-            DO WHILE (::nRetCode := ::Fetch(, lTranslate)) == SQL_SUCCESS
+            Do While (::nRetCode := ::Fetch(, lTranslate)) == SQL_SUCCESS
                n++
                IF n > nAllocated
-                  SWITCH nAllocated
-                  CASE SR_ARRAY_BLOCK1
+                  Switch nAllocated
+                  Case SR_ARRAY_BLOCK1
                      nAllocated := SR_ARRAY_BLOCK2
-                     EXIT
-                  CASE SR_ARRAY_BLOCK2
+                     Exit
+                  Case SR_ARRAY_BLOCK2
                      nAllocated := SR_ARRAY_BLOCK3
-                     EXIT
-                  CASE SR_ARRAY_BLOCK3
+                     Exit
+                  Case SR_ARRAY_BLOCK3
                      nAllocated := SR_ARRAY_BLOCK4
-                     EXIT
-                  CASE SR_ARRAY_BLOCK4
+                     Exit
+                  Case SR_ARRAY_BLOCK4
                      nAllocated := SR_ARRAY_BLOCK5
-                     EXIT
+                     Exit
                   SR_OTHERWISE
                      nAllocated += SR_ARRAY_BLOCK5
-                  ENDSWITCH
+                  EndSwitch
 
                   ASize(aArray, nAllocated)
                ENDIF
 
                aArray[n] := Array(Len(aFields))
-               FOR i := 1 TO Len(aFields)
+               For i := 1 To Len(aFields)
                   aArray[n, i] := ::FieldGet(i, aFields, lTranslate)
-               NEXT i
+               Next i
                IF n > nMaxRecords
-                  EXIT
+                  Exit
                ENDIF
-            ENDDO
+            EndDo
             ASize(aArray, n)
          ENDIF
       ENDIF
@@ -683,18 +683,18 @@ METHOD SR_CONNECTION:Exec(cCommand, lMsg, lFetch, aArray, cFile, cAlias, nMaxRec
 
    ::FreeStatement()
 
-RETURN nRet
+Return nRet
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_CONNECTION:AllocStatement()
-RETURN SQL_SUCCESS
+Return SQL_SUCCESS
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_CONNECTION:Execute(cCommand, lErrMsg, nLogMode, cType, lNeverLog)
 
-   LOCAL nRet //:= 0 (value not used)
+   Local nRet //:= 0 (value not used)
 
    //HB_SYMBOL_UNUSED(nRet)
 
@@ -714,7 +714,7 @@ METHOD SR_CONNECTION:Execute(cCommand, lErrMsg, nLogMode, cType, lNeverLog)
    ENDIF
 
    IF ::lFreezed
-      RETURN 0
+      Return 0
    ENDIF
 
    IF cCommand == NIL
@@ -758,12 +758,12 @@ METHOD SR_CONNECTION:Execute(cCommand, lErrMsg, nLogMode, cType, lNeverLog)
       ENDIF
    ENDIF
 
-RETURN nRet
+Return nRet
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_CONNECTION:LastError()
-RETURN ""
+Return ""
 
 //----------------------------------------------------------------------------//
 
@@ -771,25 +771,25 @@ METHOD SR_CONNECTION:RPCTalk(cSend)
 
    HB_SYMBOL_UNUSED(cSend)
 
-RETURN ""
+Return ""
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_CONNECTION:DetectTargetDb()
 
-   LOCAL cTargetDB := Upper(::cSystemName)
-   LOCAL aVers
+   Local cTargetDB := Upper(::cSystemName)
+   Local aVers
 
    ::nSystemID := SQLRDD_RDBMS_UNKNOW
 
-   DO CASE
-   CASE "ORACLE" $ cTargetDB
+   Do Case
+   Case "ORACLE" $ cTargetDB
       ::nSystemID := SQLRDD_RDBMS_ORACLE
-   CASE ("MICROSOFT" $ cTargetDB .AND. "SQL" $ cTargetDB .AND. "SERVER" $ cTargetDB .AND.("10.25" $ ::cSystemVers))
+   Case ("MICROSOFT" $ cTargetDB .AND. "SQL" $ cTargetDB .AND. "SERVER" $ cTargetDB .AND.("10.25" $ ::cSystemVers))
       ::nSystemID := SQLRDD_RDBMS_AZURE
-   CASE "MICROSOFT" $ cTargetDB .AND. "SQL" $ cTargetDB .AND. "SERVER" $ cTargetDB .AND. "6.5" $ ::cSystemVers
+   Case "MICROSOFT" $ cTargetDB .AND. "SQL" $ cTargetDB .AND. "SERVER" $ cTargetDB .AND. "6.5" $ ::cSystemVers
       ::nSystemID := SQLRDD_RDBMS_MSSQL6
-   CASE ("SQL Server" $ cTargetDB .AND. "00.53.0000" $ ::cSystemVers) .OR. ("MICROSOFT SQL SERVER" $ cTargetDB)
+   Case ("SQL Server" $ cTargetDB .AND. "00.53.0000" $ ::cSystemVers) .OR. ("MICROSOFT SQL SERVER" $ cTargetDB)
       ::nSystemID := SQLRDD_RDBMS_MSSQL7
       aVers := hb_atokens(::cSystemVers, '.')
       IF Val(aVers[1]) >= 8
@@ -800,41 +800,41 @@ METHOD SR_CONNECTION:DetectTargetDb()
          ::lSqlServer2008 := .T.
       ENDIF
 
-   CASE ("MICROSOFT" $ cTargetDB .AND. "SQL" $ cTargetDB .AND. "SERVER" $ cTargetDB .AND.("7.0" $ ::cSystemVers .OR. "8.0" $ ::cSystemVers .OR. "9.0" $ ::cSystemVers .OR. "10.00" $ ::cSystemVers .OR. "10.50" $ ::cSystemVers .OR. "11.00" $ ::cSystemVers)) //.OR. ( "SQL SERVER" $ cTargetDB .AND. !("SYBASE" $ cTargetDB))
+   Case ("MICROSOFT" $ cTargetDB .AND. "SQL" $ cTargetDB .AND. "SERVER" $ cTargetDB .AND.("7.0" $ ::cSystemVers .OR. "8.0" $ ::cSystemVers .OR. "9.0" $ ::cSystemVers .OR. "10.00" $ ::cSystemVers .OR. "10.50" $ ::cSystemVers .OR. "11.00" $ ::cSystemVers)) //.OR. ( "SQL SERVER" $ cTargetDB .AND. !("SYBASE" $ cTargetDB))
       ::nSystemID := SQLRDD_RDBMS_MSSQL7
       aVers := hb_atokens(::cSystemVers, '.')
       IF Val(aVers[1]) >= 8
          ::lClustered := .T.
       ENDIF
-   CASE "ANYWHERE" $ cTargetDB
+   Case "ANYWHERE" $ cTargetDB
       ::nSystemID := SQLRDD_RDBMS_SQLANY
-   CASE "SYBASE" $ cTargetDB .OR. "SQL SERVER" $ cTargetDB
+   Case "SYBASE" $ cTargetDB .OR. "SQL SERVER" $ cTargetDB
       ::nSystemID := SQLRDD_RDBMS_SYBASE
-   CASE "ACCESS" $ cTargetDB
+   Case "ACCESS" $ cTargetDB
       ::nSystemID := SQLRDD_RDBMS_ACCESS
-   CASE "INGRES" $ cTargetDB
+   Case "INGRES" $ cTargetDB
       ::nSystemID := SQLRDD_RDBMS_INGRES
-   CASE "SQLBASE" $ cTargetDB
+   Case "SQLBASE" $ cTargetDB
       ::nSystemID := SQLRDD_RDBMS_SQLBAS
-   CASE "INFORMIX" $ cTargetDB
+   Case "INFORMIX" $ cTargetDB
       ::nSystemID := SQLRDD_RDBMS_INFORM
-   CASE "ADABAS" $ cTargetDB
+   Case "ADABAS" $ cTargetDB
       ::nSystemID := SQLRDD_RDBMS_ADABAS
       ::lComments := .F.
-   CASE "POSTGRESQL" $ cTargetDB
+   Case "POSTGRESQL" $ cTargetDB
       ::nSystemID := SQLRDD_RDBMS_POSTGR
-   CASE "DB2" $ cTargetDB .OR. "SQLDS/VM" $ cTargetDB
+   Case "DB2" $ cTargetDB .OR. "SQLDS/VM" $ cTargetDB
       ::nSystemID := SQLRDD_RDBMS_IBMDB2
       ::lComments := .F.
       IF "05.03" $ ::cSystemVers       // Detects AS/400 from Win98 ODBC
          ::cSystemName := "DB2/400"
          cTargetDB := "DB2/400"
       ENDIF
-   CASE "MYSQL" $ cTargetDB .AND. SubStr(AllTrim(::cSystemVers), 1, 3) >= "4.1"
+   Case "MYSQL" $ cTargetDB .AND. SubStr(AllTrim(::cSystemVers), 1, 3) >= "4.1"
       ::nSystemID := SQLRDD_RDBMS_MYSQL
-   CASE "MARIADB" $ cTargetDB
+   Case "MARIADB" $ cTargetDB
       ::nSystemID := SQLRDD_RDBMS_MARIADB
-   CASE "FIREBIRD" $ cTargetDb .OR. "INTERBASE" $ cTargetdb
+   Case "FIREBIRD" $ cTargetDb .OR. "INTERBASE" $ cTargetdb
       ::nSystemID := SQLRDD_RDBMS_FIREBR
       aVers := hb_atokens(::cSystemVers, '.')
       IF Val(aVers[1]) >= 5
@@ -844,27 +844,27 @@ METHOD SR_CONNECTION:DetectTargetDb()
       ELSEIF Val(aVers[1]) >= 3
          ::nSystemID := SQLRDD_RDBMS_FIREBR3
       ENDIF
-   CASE "INTERSYSTEMS CACHE" $ cTargetDb
+   Case "INTERSYSTEMS CACHE" $ cTargetDb
       ::nSystemID := SQLRDD_RDBMS_CACHE
       ::lComments := .F.
-   CASE "OTERRO" $ cTargetDb
+   Case "OTERRO" $ cTargetDb
       ::nSystemID := SQLRDD_RDBMS_OTERRO
       ::lComments := .F.
-   CASE "PERVASIVE.SQL" $ cTargetDb
+   Case "PERVASIVE.SQL" $ cTargetDb
       ::nSystemID := SQLRDD_RDBMS_PERVASIVE
       ::lComments := .F.
-   CASE "CUBRID" $ cTargetDB
+   Case "CUBRID" $ cTargetDB
       ::nSystemID := SQLRDD_RDBMS_CUBRID
-   OTHERWISE
+   Otherwise
       IF !::lQueryOnly
          ::RuntimeErr(, SR_Msg(22) + cTargetDB + " " + ::cSystemVers)
       ENDIF
       ::lComments := .F.
-   ENDCASE
+   EndCase
 
    ::cTargetDB := cTargetDB
 
-RETURN NIL
+Return NIL
 
 //----------------------------------------------------------------------------//
 
@@ -873,7 +873,7 @@ METHOD SR_CONNECTION:End()
    ::hEnv := NIL
    ::hDbc := NIL
 
-RETURN NIL
+Return NIL
 
 //----------------------------------------------------------------------------//
 
@@ -881,7 +881,7 @@ METHOD SR_CONNECTION:GetInfo(nType)
 
    HB_SYMBOL_UNUSED(nType)
 
-RETURN ""
+Return ""
 
 //----------------------------------------------------------------------------//
 
@@ -889,7 +889,7 @@ METHOD SR_CONNECTION:GetOptions(nType)
 
    HB_SYMBOL_UNUSED(nType)
 
-RETURN ""
+Return ""
 
 //----------------------------------------------------------------------------//
 
@@ -898,7 +898,7 @@ METHOD SR_CONNECTION:SetOptions(nType, uBuffer)
    HB_SYMBOL_UNUSED(nType)
    HB_SYMBOL_UNUSED(uBuffer)
 
-RETURN SQL_SUCCESS
+Return SQL_SUCCESS
 
 //----------------------------------------------------------------------------//
 
@@ -907,7 +907,7 @@ METHOD SR_CONNECTION:SetStmtOptions(nType, uBuffer)
    HB_SYMBOL_UNUSED(nType)
    HB_SYMBOL_UNUSED(uBuffer)
 
-RETURN SQL_SUCCESS
+Return SQL_SUCCESS
 
 //----------------------------------------------------------------------------//
 
@@ -951,7 +951,7 @@ METHOD SR_CONNECTION:Commit(lNoLog)
       ENDIF
    ENDIF
 
-RETURN SQL_SUCCESS
+Return SQL_SUCCESS
 
 //----------------------------------------------------------------------------//
 
@@ -993,14 +993,14 @@ METHOD SR_CONNECTION:RollBack()
       ENDIF
    ENDIF
 
-RETURN SQL_SUCCESS
+Return SQL_SUCCESS
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_CONNECTION:RuntimeErr(cOperation, cErr)
 
-   LOCAL oErr := ErrorNew()
-   LOCAL cDescr
+   Local oErr := ErrorNew()
+   Local cDescr
 
    DEFAULT cOperation TO ::ClassName()
    DEFAULT cErr TO "RunTimeError"
@@ -1026,16 +1026,16 @@ METHOD SR_CONNECTION:RuntimeErr(cOperation, cErr)
 
    _SR_Throw(oErr)
 
-RETURN NIL
+Return NIL
 
 //----------------------------------------------------------------------------//
 
 FUNCTION SR_AdjustNum(a)
 
-   LOCAL b := AClone(a)
-   LOCAL i
+   Local b := AClone(a)
+   Local i
 
-   FOR i := 1 TO Len(b)
+   For i := 1 To Len(b)
 
       IF s_lNwgOldCompat
          IF b[i, 2] = "N"
@@ -1057,22 +1057,22 @@ FUNCTION SR_AdjustNum(a)
          b[i, 3] := 10
       ENDIF
 
-   NEXT i
+   Next i
 
-RETURN b
+Return b
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_CONNECTION:Connect(cDSN, cUser, cPassword, nVersion, cOwner, nSizeMaxBuff, lTrace, cConnect, nPrefetch, cTargetDB, nSelMeth, nEmptyMode, nDateMode, lCounter, lAutoCommit, nTimeout)
 
-   LOCAL hEnv := NIL
-   LOCAL hDbc := NIL
-   //LOCAL cVersion := "" (variable not used)
-   //LOCAL cSystemVers := "" (variable not used)
-   LOCAL cBuff //:= "" (value not used)
-   LOCAL aCon
-   LOCAL aItem
-   LOCAL aToken
+   Local hEnv := NIL
+   Local hDbc := NIL
+   //Local cVersion := "" (variable not used)
+   //Local cSystemVers := "" (variable not used)
+   Local cBuff //:= "" (value not used)
+   Local aCon
+   Local aItem
+   Local aToken
 
    DEFAULT nVersion TO 1
    DEFAULT lTrace TO .F.
@@ -1119,14 +1119,14 @@ METHOD SR_CONNECTION:Connect(cDSN, cUser, cPassword, nVersion, cOwner, nSizeMaxB
    IF cConnect == NIL .OR. Empty(cConnect)
       SR_MsgLogFile("Invalid connection string : " + SR_Val2Char(cConnect))
       ::nRetCode := SQL_ERROR
-      RETURN SELF
+      Return SELF
    ELSE
       aCon := hb_atokens(cConnect, ";")
 
-      FOR EACH aItem IN aCon
+      For Each aItem In aCon
 
          IF Empty(aItem)
-            LOOP
+            Loop
          ENDIF
 
          aToken := hb_atokens(aItem, "=")
@@ -1135,214 +1135,214 @@ METHOD SR_CONNECTION:Connect(cDSN, cUser, cPassword, nVersion, cOwner, nSizeMaxB
             AAdd(aToken, "")
          ENDIF
 #ifdef __XHARBOUR__
-         DO CASE
-         CASE cBuff $ "|UID|UIID|USR|"
+         Do Case
+         Case cBuff $ "|UID|UIID|USR|"
             ::cUser += aToken[2]
-         CASE cBuff == "PWD"
+         Case cBuff == "PWD"
             ::cPassword += aToken[2]
-         CASE cBuff == "DSN"
+         Case cBuff == "DSN"
             ::cDSN += aToken[2]
-         CASE cBuff == "DBS"
+         Case cBuff == "DBS"
             ::cDBS += aToken[2]
-         CASE cBuff $ "|HST|OCI|MYSQL|PGS|SERVER|MARIA|MARIADB|" // MARIA is deprecated
+         Case cBuff $ "|HST|OCI|MYSQL|PGS|SERVER|MARIA|MARIADB|" // MARIA is deprecated
             ::cHost += aToken[2]
-         CASE cBuff $ "|PRT|PORT|"
+         Case cBuff $ "|PRT|PORT|"
             ::cPort := Val(sr_val2char(aToken[2]))
-         CASE cBuff $ "|DRV|DRIVER|"
+         Case cBuff $ "|DRV|DRIVER|"
             ::cDRV += aToken[2]
-         CASE cBuff == "CHARSET"
+         Case cBuff == "CHARSET"
             ::cCharSet := aToken[2]
-         CASE cBuff == "AUTOCOMMIT"
+         Case cBuff == "AUTOCOMMIT"
             ::nAutoCommit := Val(aToken[2])
-         CASE cBuff $ "|DTB|FB|FIREBIRD|FB3|FIREBIRD3|FB4|FIREBIRD4|FB5|FIREBIRD5|IB|TNS|DATABASE|"
+         Case cBuff $ "|DTB|FB|FIREBIRD|FB3|FIREBIRD3|FB4|FIREBIRD4|FB5|FIREBIRD5|IB|TNS|DATABASE|"
             ::cDTB += aToken[2]
-         CASE cBuff == "TABLESPACE_DATA"
+         Case cBuff == "TABLESPACE_DATA"
             ::cDsnTblData := aToken[2]
-         CASE cBuff == "TABLESPACE_INDEX"
+         Case cBuff == "TABLESPACE_INDEX"
             ::cDsnTblIndx := aToken[2]
-         CASE cBuff == "TABLESPACE_LOB"
+         Case cBuff == "TABLESPACE_LOB"
             ::cDsnTblLob := aToken[2]
-         CASE cBuff == "CLUSTER"
+         Case cBuff == "CLUSTER"
             ::lCluster := Upper(aToken[2]) $ "Y,S,TRUE"
-         CASE cBuff == "OWNER" //.AND. Empty(::cOwner)
+         Case cBuff == "OWNER" //.AND. Empty(::cOwner)
             ::cOwner := aToken[2]
             IF !Empty(::cOwner) .AND. Right(::cOwner, 1) != "."
                ::cOwner += "."
             ENDIF
-         CASE cBuff $ "|NETWORK|LIBRARY|NETLIBRARY|"
+         Case cBuff $ "|NETWORK|LIBRARY|NETLIBRARY|"
             ::cNetLibrary := aToken[2]
-         CASE cBuff == "APP"
+         Case cBuff == "APP"
             ::cApp := aToken[2]
-         CASE cBuff == "SSLCERT"
+         Case cBuff == "SSLCERT"
             ::sslcert := aToken[2]
-         CASE cBuff == "SSLKEY"
+         Case cBuff == "SSLKEY"
             ::sslkey := aToken[2]
-         CASE cBuff == "SSLROOTCERT"
+         Case cBuff == "SSLROOTCERT"
             ::sslrootcert := aToken[2]
-         CASE cBuff == "SSLCRL"
+         Case cBuff == "SSLCRL"
             ::sslcrl := aToken[2]
-         CASE cBuff == "COMPRESS"
+         Case cBuff == "COMPRESS"
             ::lCompress := Upper(aToken[2]) $ "Y,S,TRUE"
-//         OtherWise
+//         Otherwise
 //            SR_MsgLogFile("Invalid connection string entry : " + cBuff + " = " + SR_Val2Char(aToken[2]))
-         ENDCASE
+         EndCase
 #else
-         SWITCH cBuff
-         CASE "UID"
-         CASE "UIID"
-         CASE "USR"
+         Switch cBuff
+         Case "UID"
+         Case "UIID"
+         Case "USR"
             ::cUser += aToken[2]
-            EXIT
-         CASE "PWD"
+            Exit
+         Case "PWD"
             ::cPassword += aToken[2]
-            EXIT
-         CASE "DSN"
+            Exit
+         Case "DSN"
             ::cDSN += aToken[2]
-            EXIT
-         CASE "DBS"
+            Exit
+         Case "DBS"
             ::cDBS += aToken[2]
-            EXIT
-         CASE "HST"
-         CASE "OCI"
-         CASE "MYSQL"
-         CASE "PGS"
-         CASE "SERVER"
-         CASE "MARIA" // deprecated
-         CASE "MARIADB"
+            Exit
+         Case "HST"
+         Case "OCI"
+         Case "MYSQL"
+         Case "PGS"
+         Case "SERVER"
+         Case "MARIA" // deprecated
+         Case "MARIADB"
             ::cHost += aToken[2]
-            EXIT
-         CASE "PRT"
-         CASE "PORT"
+            Exit
+         Case "PRT"
+         Case "PORT"
             ::cPort := Val(sr_val2char(aToken[2]))
-            EXIT
-         CASE "DRV"
-         CASE "DRIVER"
+            Exit
+         Case "DRV"
+         Case "DRIVER"
             ::cDRV += aToken[2]
-            EXIT
-         CASE "CHARSET"
+            Exit
+         Case "CHARSET"
             ::cCharSet := aToken[2]
-            EXIT
-         CASE "AUTOCOMMIT"
+            Exit
+         Case "AUTOCOMMIT"
             ::nAutoCommit := Val(aToken[2])
-            EXIT
-         CASE "DTB"
-         CASE "FB"
-         CASE "FIREBIRD"
-         CASE "FB3"
-         CASE "FIREBIRD3"
-         CASE "FB4"
-         CASE "FIREBIRD4"
-         CASE "FB5"
-         CASE "FIREBIRD5"
-         CASE "IB"
-         CASE "TNS"
-         CASE "DATABASE"
+            Exit
+         Case "DTB"
+         Case "FB"
+         Case "FIREBIRD"
+         Case "FB3"
+         Case "FIREBIRD3"
+         Case "FB4"
+         Case "FIREBIRD4"
+         Case "FB5"
+         Case "FIREBIRD5"
+         Case "IB"
+         Case "TNS"
+         Case "DATABASE"
             ::cDTB += aToken[2]
-            EXIT
-         CASE "TABLESPACE_DATA"
+            Exit
+         Case "TABLESPACE_DATA"
             ::cDsnTblData := aToken[2]
-            EXIT
-         CASE "TABLESPACE_INDEX"
+            Exit
+         Case "TABLESPACE_INDEX"
             ::cDsnTblIndx := aToken[2]
-            EXIT
-         CASE "TABLESPACE_LOB"
+            Exit
+         Case "TABLESPACE_LOB"
             ::cDsnTblLob := aToken[2]
-            EXIT
-         CASE "CLUSTER"
+            Exit
+         Case "CLUSTER"
             ::lCluster := Upper(aToken[2]) $ "Y,S,TRUE"
-            EXIT
-         CASE "OWNER" //.AND. Empty(::cOwner)
+            Exit
+         Case "OWNER" //.AND. Empty(::cOwner)
             ::cOwner := aToken[2]
             IF !Empty(::cOwner) .AND. Right(::cOwner, 1) != "."
                ::cOwner += "."
             ENDIF
-            EXIT
-         CASE "NETWORK"
-         CASE "LIBRARY"
-         CASE "NETLIBRARY"
+            Exit
+         Case "NETWORK"
+         Case "LIBRARY"
+         Case "NETLIBRARY"
             ::cNetLibrary := aToken[2]
-            EXIT
-         CASE "APP"
+            Exit
+         Case "APP"
             ::cApp := aToken[2]
-            EXIT
-         CASE "SSLCERT"
+            Exit
+         Case "SSLCERT"
             ::sslcert := aToken[2]
-            EXIT
-         CASE "SSLKEY"
+            Exit
+         Case "SSLKEY"
             ::sslkey := aToken[2]
-            EXIT
-         CASE "SSLROOTCERT"
+            Exit
+         Case "SSLROOTCERT"
             ::sslrootcert := aToken[2]
-            EXIT
-         CASE "SSLCRL"
+            Exit
+         Case "SSLCRL"
             ::sslcrl := aToken[2]
-            EXIT
-         CASE "COMPRESS"
+            Exit
+         Case "COMPRESS"
             ::lCompress := Upper(aToken[2]) $ "Y,S,TRUE"
-//         OtherWise
+//         Otherwise
 //            SR_MsgLogFile("Invalid connection string entry : " + cBuff + " = " + SR_Val2Char(aToken[2]))
-         ENDSWITCH
+         EndSwitch
 #endif
-      NEXT
+      Next
    ENDIF
 
    ::nSystemID := SQLRDD_RDBMS_UNKNOW
    ::ConnectRaw(cDSN, cUser, cPassword, nVersion, cOwner, nSizeMaxBuff, lTrace, AllTrim(cConnect), nPrefetch, cTargetDB, nSelMeth, nEmptyMode, nDateMode, lCounter, lAutoCommit, nTimeout)
    ::cLockWait := IIf(ISORACLE(), " WAIT " + Str(Int(::nLockWaitTime)), "")
 
-RETURN SELF
+Return SELF
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_CONNECTION:SQLType(nType, cName, nLen)
 
-   LOCAL cType := "U"
+   Local cType := "U"
 
    HB_SYMBOL_UNUSED(cName)
 
    DEFAULT nLen TO 0
 
-   SWITCH nType
-   CASE SQL_CHAR
-   CASE SQL_VARCHAR
-   CASE SQL_NVARCHAR
-   CASE SQL_GUID
+   Switch nType
+   Case SQL_CHAR
+   Case SQL_VARCHAR
+   Case SQL_NVARCHAR
+   Case SQL_GUID
       IF IIf(s_lNwgOldCompat, nLen != 4000 .AND. nLen != 2000, .T.)
          cType := "C"
       ENDIF
-      EXIT
-   CASE SQL_SMALLINT
-   CASE SQL_TINYINT
+      Exit
+   Case SQL_SMALLINT
+   Case SQL_TINYINT
       IF ::lQueryOnly
          cType := "N"
       ELSE
          cType := "L"
       ENDIF
-      EXIT
-   CASE SQL_BIT
+      Exit
+   Case SQL_BIT
       cType := "L"
-      EXIT
-   CASE SQL_BINARY
+      Exit
+   Case SQL_BINARY
       cType := "L"
-      EXIT
-   CASE SQL_NUMERIC
-   CASE SQL_DECIMAL
-   CASE SQL_INTEGER
-   CASE SQL_BIGINT
-   CASE SQL_FLOAT
-   CASE SQL_REAL
-   CASE SQL_DOUBLE
+      Exit
+   Case SQL_NUMERIC
+   Case SQL_DECIMAL
+   Case SQL_INTEGER
+   Case SQL_BIGINT
+   Case SQL_FLOAT
+   Case SQL_REAL
+   Case SQL_DOUBLE
       cType := "N"
-      EXIT
+      Exit
    //CASE SQL_DATE
    //CASE SQL_TIMESTAMP
    //CASE SQL_TYPE_TIMESTAMP
    //CASE SQL_TYPE_DATE
-   CASE SQL_DATE
-   CASE SQL_TYPE_DATE
+   Case SQL_DATE
+   Case SQL_TYPE_DATE
       cType := "D"
-      EXIT
-   CASE SQL_TIME
+      Exit
+   Case SQL_TIME
       IF      ISPOSTGRESQL() ;
          .OR. ISMYSQL() ;
          .OR. ISMARIADB() ;
@@ -1354,67 +1354,67 @@ METHOD SR_CONNECTION:SQLType(nType, cName, nLen)
       ELSE
          cType := "C"
       ENDIF
-      EXIT
-   CASE SQL_LONGVARCHAR
-   CASE SQL_DB2_CLOB
-   CASE SQL_FAKE_LOB
-   CASE SQL_LONGVARBINARY
+      Exit
+   Case SQL_LONGVARCHAR
+   Case SQL_DB2_CLOB
+   Case SQL_FAKE_LOB
+   Case SQL_LONGVARBINARY
       cType := "M"
-      EXIT
-   CASE SQL_VARBINARY
+      Exit
+   Case SQL_VARBINARY
       IF ::nSystemID != SQLRDD_RDBMS_MSSQL7
          cType := "M"
       ENDIF
       IF ISMSSQL7()
          cType := "V"
       ENDIF
-      EXIT
-   CASE SQL_TIMESTAMP
-   CASE SQL_TYPE_TIMESTAMP
-   CASE SQL_DATETIME
+      Exit
+   Case SQL_TIMESTAMP
+   Case SQL_TYPE_TIMESTAMP
+   Case SQL_DATETIME
       cType := "T"
-   ENDSWITCH
+   EndSwitch
 
    IF cType == "U"
       SR_MsgLogFile(SR_Msg(2) + SR_Val2CharQ(nType))
    ENDIF
 
-RETURN cType
+Return cType
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_CONNECTION:SQLLen(nType, nLen, nDec)
 
-   //LOCAL cType := "U" (variable not used)
+   //Local cType := "U" (variable not used)
 
    //HB_SYMBOL_UNUSED(cType)
 
    DEFAULT nDec TO -1
 
-   SWITCH nType
-   CASE SQL_CHAR
-   CASE SQL_VARCHAR
-   CASE SQL_NVARCHAR
+   Switch nType
+   Case SQL_CHAR
+   Case SQL_VARCHAR
+   Case SQL_NVARCHAR
       IF IIf(s_lNwgOldCompat, nLen != 4000 .AND. nLen != 2000, .T.)
       ENDIF
-      EXIT
-   CASE SQL_SMALLINT
-   CASE SQL_TINYINT
+      Exit
+   Case SQL_SMALLINT
+   Case SQL_TINYINT
       IF ::lQueryOnly
          nLen := 10
       ELSE
          nLen := 1
       ENDIF
-      EXIT
-   CASE SQL_BIT
+      Exit
+   Case SQL_BIT
       nLen := 1
-      EXIT
-   CASE SQL_NUMERIC
-   CASE SQL_DECIMAL
-   CASE SQL_INTEGER
-   CASE SQL_FLOAT
-   CASE SQL_REAL
-   CASE SQL_DOUBLE
+      Exit
+   Case SQL_NUMERIC
+   Case SQL_DECIMAL
+   Case SQL_INTEGER
+   Case SQL_FLOAT
+   Case SQL_REAL
+   Case SQL_DOUBLE
       IF nLen > 19 .AND. nDec > 10 .AND. !(nLen == 38 .AND. nDec == 0)
          nLen := 20
          nDec := 6
@@ -1423,47 +1423,47 @@ METHOD SR_CONNECTION:SQLLen(nType, nLen, nDec)
          nLen := Min(nLen, 20)
          nLen := Max(nLen, 1)
       ENDIF
-      EXIT
-   CASE SQL_DATE
-   CASE SQL_TIMESTAMP
-   CASE SQL_TYPE_TIMESTAMP
-   CASE SQL_TYPE_DATE
-   CASE SQL_DATETIME
+      Exit
+   Case SQL_DATE
+   Case SQL_TIMESTAMP
+   Case SQL_TYPE_TIMESTAMP
+   Case SQL_TYPE_DATE
+   Case SQL_DATETIME
       nLen := 8
-      EXIT
-   CASE SQL_TIME
+      Exit
+   Case SQL_TIME
       nLen := 8
-      EXIT
-   CASE SQL_LONGVARCHAR
-   CASE SQL_LONGVARBINARY
-   CASE SQL_FAKE_LOB
-   CASE SQL_VARBINARY
+      Exit
+   Case SQL_LONGVARCHAR
+   Case SQL_LONGVARBINARY
+   Case SQL_FAKE_LOB
+   Case SQL_VARBINARY
       nLen := 10
-      EXIT
-   CASE SQL_GUID
+      Exit
+   Case SQL_GUID
       nLen := 36
-   ENDSWITCH
+   EndSwitch
 
-RETURN nLen
+Return nLen
 
 //----------------------------------------------------------------------------//
 
 FUNCTION SR_SetNwgCompat(l)
 
-   LOCAL lOld := s_lNwgOldCompat
+   Local lOld := s_lNwgOldCompat
 
    IF l != NIL
       s_lNwgOldCompat := l
    ENDIF
 
-RETURN lOld
+Return lOld
 
 //----------------------------------------------------------------------------//
 
 FUNCTION SR_AutoCommit(nSet)
 
-   LOCAL nOld
-   LOCAL oSql
+   Local nOld
+   Local oSql
 
    oSql := SR_GetConnection()
 
@@ -1473,14 +1473,14 @@ FUNCTION SR_AutoCommit(nSet)
       oSql:nAutoCommit := nSet
    ENDIF
 
-RETURN nOld
+Return nOld
 
 //----------------------------------------------------------------------------//
 
 FUNCTION SR_AllInCache(lSet)
 
-   LOCAL lOld
-   LOCAL oSql
+   Local lOld
+   Local oSql
 
    oSql := SR_GetConnection()
 
@@ -1490,14 +1490,14 @@ FUNCTION SR_AllInCache(lSet)
       oSql:lAllInCache := lSet
    ENDIF
 
-RETURN lOld
+Return lOld
 
 //----------------------------------------------------------------------------//
 
 FUNCTION SR_SetTraceLog(cLog)
 
-   LOCAL cOld
-   LOCAL oSql
+   Local cOld
+   Local oSql
 
    oSql := SR_GetConnection()
 
@@ -1507,6 +1507,6 @@ FUNCTION SR_SetTraceLog(cLog)
       oSql:cLowLevLogFile := cLog
    ENDIF
 
-RETURN cOld
+Return cOld
 
 //----------------------------------------------------------------------------//

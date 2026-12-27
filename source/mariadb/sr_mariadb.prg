@@ -89,13 +89,13 @@ METHOD SR_MARIADB:MoreResults(aArray, lTranslate)
    HB_SYMBOL_UNUSED(aArray)
    HB_SYMBOL_UNUSED(lTranslate)
 
-RETURN -1
+Return -1
 
 //-------------------------------------------------------------------------------------------------------------------//
 
 METHOD SR_MARIADB:Getline(aFields, lTranslate, aArray)
 
-   LOCAL i
+   Local i
 
    DEFAULT lTranslate TO .T.
 
@@ -108,14 +108,14 @@ METHOD SR_MARIADB:Getline(aFields, lTranslate, aArray)
    IF ::aCurrLine == NIL
       SR_MARIADBLINEPROCESSED(::hDbc, 4096, aFields, ::lQueryOnly, ::nSystemID, lTranslate, aArray)
       ::aCurrLine := aArray
-      RETURN aArray
+      Return aArray
    ENDIF
 
-   FOR i := 1 TO Len(aArray)
+   For i := 1 To Len(aArray)
       aArray[i] := ::aCurrLine[i]
-   NEXT i
+   Next i
 
-RETURN aArray
+Return aArray
 
 //-------------------------------------------------------------------------------------------------------------------//
 
@@ -127,7 +127,7 @@ METHOD SR_MARIADB:FieldGet(nField, aFields, lTranslate)
       SR_MARIADBLINEPROCESSED(::hDbc, 4096, aFields, ::lQueryOnly, ::nSystemID, lTranslate, ::aCurrLine)
    ENDIF
 
-RETURN ::aCurrLine[nField]
+Return ::aCurrLine[nField]
 
 //-------------------------------------------------------------------------------------------------------------------//
 
@@ -145,7 +145,7 @@ METHOD SR_MARIADB:FetchRaw(lTranslate, aFields)
          "Last command sent to database : " + SR_CRLF + ::cLastComm)
    ENDIF
 
-RETURN ::nRetCode
+Return ::nRetCode
 
 //-------------------------------------------------------------------------------------------------------------------//
 
@@ -156,15 +156,15 @@ METHOD SR_MARIADB:FreeStatement()
    ENDIF
    ::hStmt := NIL
 
-RETURN NIL
+Return NIL
 
 //-------------------------------------------------------------------------------------------------------------------//
 
 METHOD SR_MARIADB:IniFields(lReSelect, cTable, cCommand, lLoadCache, cWhere, cRecnoName, cDeletedName)
 
-   LOCAL aFields
-   LOCAL nRet
-   LOCAL aFld
+   Local aFields
+   Local nRet
+   Local aFld
 
    DEFAULT lReSelect TO .T.
    DEFAULT lLoadCache TO .F.
@@ -181,14 +181,14 @@ METHOD SR_MARIADB:IniFields(lReSelect, cTable, cCommand, lLoadCache, cWhere, cRe
             IIf(::lComments, " /* Open Workarea */", ""), .F.)
       ENDIF
       IF nRet != SQL_SUCCESS .AND. nRet != SQL_SUCCESS_WITH_INFO
-         RETURN NIL
+         Return NIL
       ENDIF
    ENDIF
 
    IF SR_MARIADBResultStatus(::hDbc) != SQL_SUCCESS
       ::RunTimeErr("", "SqlNumResultCols Error" + SR_CRLF + SR_CRLF + ;
          "Last command sent to database : " + SR_CRLF + ::cLastComm)
-      RETURN NIL
+      Return NIL
    ENDIF
 
    ::nFields := SR_MARIADBCols(::hDbc)
@@ -202,35 +202,35 @@ METHOD SR_MARIADB:IniFields(lReSelect, cTable, cCommand, lLoadCache, cWhere, cRe
 
    ::aFields := aFields
 
-   FOR EACH aFld IN ::aFields
+   For Each aFld In ::aFields
       aFld[SR_FIELD_ENUM] := SR_ENUMINDEX(aFld)
-   NEXT
+   Next
 
    IF lReSelect .AND. !lLoadCache
       ::FreeStatement()
    ENDIF
 
-RETURN aFields
+Return aFields
 
 //-------------------------------------------------------------------------------------------------------------------//
 
 METHOD SR_MARIADB:LastError()
 
    IF ::hStmt != NIL
-      RETURN "(" + AllTrim(Str(::nRetCode)) + ") " + SR_MARIADBResStatus(::hDbc) + " - " + SR_MARIADBErrMsg(::hDbc)
+      Return "(" + AllTrim(Str(::nRetCode)) + ") " + SR_MARIADBResStatus(::hDbc) + " - " + SR_MARIADBErrMsg(::hDbc)
    ENDIF
 
-RETURN "(" + AllTrim(Str(::nRetCode)) + ") " + SR_MARIADBErrMsg(::hDbc)
+Return "(" + AllTrim(Str(::nRetCode)) + ") " + SR_MARIADBErrMsg(::hDbc)
 
 //-------------------------------------------------------------------------------------------------------------------//
 
 METHOD SR_MARIADB:ConnectRaw(cDSN, cUser, cPassword, nVersion, cOwner, nSizeMaxBuff, lTrace, cConnect, nPrefetch, cTargetDB, ;
    nSelMeth, nEmptyMode, nDateMode, lCounter, lAutoCommit, nTimeout)
 
-   LOCAL hDbc
-   LOCAL nret
-   LOCAL cSystemVers
-   LOCAL nVersionp
+   Local hDbc
+   Local nret
+   Local cSystemVers
+   Local nVersionp
 
    // parameters not used
    HB_SYMBOL_UNUSED(cDSN)
@@ -254,7 +254,7 @@ METHOD SR_MARIADB:ConnectRaw(cDSN, cUser, cPassword, nVersion, cOwner, nSizeMaxB
       ::nRetCode := nRet
       ::nSystemID := 0
       SR_MsgLogFile("Connection Error")
-      RETURN Self
+      Return Self
    ENDIF
 
    ::cConnect := cConnect
@@ -270,7 +270,7 @@ METHOD SR_MARIADB:ConnectRaw(cDSN, cUser, cPassword, nVersion, cOwner, nSizeMaxB
       ::End()
       ::nSystemID := 0
       ::nRetCode := -1
-      RETURN Self
+      Return Self
    ENDIF
 
    ::cSystemName := cTargetDB
@@ -280,7 +280,7 @@ METHOD SR_MARIADB:ConnectRaw(cDSN, cUser, cPassword, nVersion, cOwner, nSizeMaxB
    ::uSid := SR_MARIADBGETCONNID(hDbc)
    ::lMariaDb := .T.
 
-RETURN Self
+Return Self
 
 //-------------------------------------------------------------------------------------------------------------------//
 
@@ -293,7 +293,7 @@ METHOD SR_MARIADB:End()
       SR_MARIADBFinish(::hDbc)
    ENDIF
 
-RETURN ::super:End()
+Return ::super:End()
 
 //-------------------------------------------------------------------------------------------------------------------//
 
@@ -301,7 +301,7 @@ METHOD SR_MARIADB:Commit(lNoLog)
 
    ::super:Commit(lNoLog)
 
-RETURN (::nRetCode := SR_MARIADBCommit(::hDbc))
+Return (::nRetCode := SR_MARIADBCommit(::hDbc))
 
 //-------------------------------------------------------------------------------------------------------------------//
 
@@ -309,7 +309,7 @@ METHOD SR_MARIADB:RollBack()
 
    ::super:RollBack()
 
-RETURN (::nRetCode := SR_MARIADBRollBack(::hDbc))
+Return (::nRetCode := SR_MARIADBRollBack(::hDbc))
 
 //-------------------------------------------------------------------------------------------------------------------//
 
@@ -323,12 +323,12 @@ METHOD SR_MARIADB:ExecuteRaw(cCommand)
 
    ::hStmt := SR_MARIADBExec(::hDbc, cCommand)
 
-RETURN SR_MARIADBResultStatus(::hDbc)
+Return SR_MARIADBResultStatus(::hDbc)
 
 //-------------------------------------------------------------------------------------------------------------------//
 
 METHOD SR_MARIADB:GetAffectedRows()
-RETURN SR_MARIADBAFFECTEDROWS(::hDbc)
+Return SR_MARIADBAFFECTEDROWS(::hDbc)
 
 //-------------------------------------------------------------------------------------------------------------------//
 

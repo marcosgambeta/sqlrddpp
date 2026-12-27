@@ -71,7 +71,7 @@ METHOD SR_Operator:new(pName, pSymbols)
    ::cName := pName
    ::aSymbols := pSymbols
 
-RETURN SELF
+Return SELF
 
 //----------------------------------------------------------------------------//
 
@@ -82,7 +82,7 @@ METHOD SR_Operator:cPattern()
       ::_cPattern := SR_cPattern(::_cPattern)
    ENDIF
 
-RETURN ::_cPattern
+Return ::_cPattern
 
 //----------------------------------------------------------------------------//
 // CLASS SR_ComparisonOperator FROM SR_Operator
@@ -101,7 +101,7 @@ METHOD SR_ComparisonOperator:new(pName, pSymbols)
 
    ::super:new(pName, pSymbols)
 
-RETURN SELF
+Return SELF
 
 //----------------------------------------------------------------------------//
 // CLASS SR_SerialOperator FROM SR_Operator
@@ -126,7 +126,7 @@ METHOD SR_SerialOperator:new(pName, pSymbols)
 
    ::super:new(pName, pSymbols)
 
-RETURN SELF
+Return SELF
 
 //----------------------------------------------------------------------------//
 // CLASS SR_LogicalOperator FROM SR_SerialOperator
@@ -150,7 +150,7 @@ METHOD SR_LogicalOperator:new(pName, pSymbols)
       ::_nPriority := 0
    ENDIF
 
-RETURN SELF
+Return SELF
 
 //----------------------------------------------------------------------------//
 // CLASS SR_ArithmeticOperator FROM SR_SerialOperator
@@ -169,30 +169,30 @@ METHOD SR_ArithmeticOperator:new(pName, pSymbols)
 
    ::super:new(pName, pSymbols)
 #ifdef __XHARBOUR__
-   DO CASE
-   CASE pName == "exponent"
+   Do Case
+   Case pName == "exponent"
       ::_nPriority := 2
-   CASE pName == "multiplied" .OR. pName == "divided"
+   Case pName == "multiplied" .OR. pName == "divided"
       ::_nPriority := 1
-   CASE pName == "plus" .OR. pName == "minus"
+   Case pName == "plus" .OR. pName == "minus"
       ::_nPriority := 0
-   ENDCASE
+   EndCase
 #else
-   SWITCH pName
-   CASE "exponent"
+   Switch pName
+   Case "exponent"
       ::_nPriority := 2
-      EXIT
-   CASE "multiplied"
-   CASE "divided"
+      Exit
+   Case "multiplied"
+   Case "divided"
       ::_nPriority := 1
-      EXIT
-   CASE "plus"
-   CASE "minus"
+      Exit
+   Case "plus"
+   Case "minus"
       ::_nPriority := 0
-   ENDSWITCH
+   EndSwitch
 #endif
 
-RETURN SELF
+Return SELF
 
 //----------------------------------------------------------------------------//
 // CLASS SR_AlgebraSet
@@ -225,66 +225,66 @@ METHOD SR_AlgebraSet:new(pOperator, pType)
    ::cType := pType
 
 #ifdef __XHARBOUR__
-   DO CASE
-   CASE ::oOperator:cName == "plus" .OR. ::oOperator:cName == "minus"
-      SWITCH ::cType
-      CASE "C"
+   Do Case
+   Case ::oOperator:cName == "plus" .OR. ::oOperator:cName == "minus"
+      Switch ::cType
+      Case "C"
          ::cIdentityElement := "''"
-         EXIT
-      CASE "N"
+         Exit
+      Case "N"
          ::cIdentityElement := "0"
-         EXIT
-      CASE "D"
+         Exit
+      Case "D"
          ::cIdentityElement := "0"
-      ENDSWITCH
-   CASE ::oOperator:cName == "multiplied" .OR. ::oOperator:cName == "divided" .OR. ::oOperator:cName == "exponent"
+      EndSwitch
+   Case ::oOperator:cName == "multiplied" .OR. ::oOperator:cName == "divided" .OR. ::oOperator:cName == "exponent"
       ::cIdentityElement := "1"
       ::cAbsorbentElement := "0"
       ::cType := "N"
-   CASE ::oOperator:cName == "and"
+   Case ::oOperator:cName == "and"
       ::cIdentityElement := ".T."
       ::cAbsorbentElement := ".F."
       ::cType := "L"
-   CASE ::oOperator:cName == "or"
+   Case ::oOperator:cName == "or"
       ::cIdentityElement := ".F."
       ::cAbsorbentElement := ".T."
       ::cType := "L"
-   ENDCASE
+   EndCase
 #else
-   SWITCH ::oOperator:cName
-   CASE "plus"
-   CASE "minus"
-      SWITCH ::cType
-      CASE "C"
+   Switch ::oOperator:cName
+   Case "plus"
+   Case "minus"
+      Switch ::cType
+      Case "C"
          ::cIdentityElement := "''"
-         EXIT
-      CASE "N"
+         Exit
+      Case "N"
          ::cIdentityElement := "0"
-         EXIT
-      CASE "D"
+         Exit
+      Case "D"
          ::cIdentityElement := "0"
-      ENDSWITCH
-      EXIT
-   CASE "multiplied"
-   CASE "divided"
-   CASE "exponent"
+      EndSwitch
+      Exit
+   Case "multiplied"
+   Case "divided"
+   Case "exponent"
       ::cIdentityElement := "1"
       ::cAbsorbentElement := "0"
       ::cType := "N"
-      EXIT
-   CASE "and"
+      Exit
+   Case "and"
       ::cIdentityElement := ".T."
       ::cAbsorbentElement := ".F."
       ::cType := "L"
-      EXIT
-   CASE "or"
+      Exit
+   Case "or"
       ::cIdentityElement := ".F."
       ::cAbsorbentElement := ".T."
       ::cType := "L"
-   ENDSWITCH
+   EndSwitch
 #endif
 
-RETURN SELF
+Return SELF
 
 //----------------------------------------------------------------------------//
 // CLASS SR_ISerialComposition
@@ -335,7 +335,7 @@ METHOD SR_ExpressionBase:new(pContext, pClipperString)
    ::oClipperExpression := SR_ClipperExpression():new(pContext, pClipperString)
    ::cContext := Upper(pContext)
 
-RETURN SELF
+Return SELF
 
 //----------------------------------------------------------------------------//
 
@@ -345,7 +345,7 @@ METHOD SR_ExpressionBase:oWorkArea()
       ::_oWorkArea := SR_oGetWorkarea(::cContext)
    ENDIF
 
-RETURN ::_oWorkArea
+Return ::_oWorkArea
 
 //----------------------------------------------------------------------------//
 // CLASS SR_ConditionBase FROM SR_ExpressionBase
@@ -377,7 +377,7 @@ METHOD SR_ConditionBase:new2(pContext, pClipperString, pDenied)
 
    ::lDenied_ := pDenied
 
-RETURN ::super:new(pContext, pClipperString)
+Return ::super:new(pContext, pClipperString)
 
 //----------------------------------------------------------------------------//
 
@@ -388,7 +388,7 @@ METHOD SR_ConditionBase:lDenied(value)
       ::oClipperExpression := SR_ClipperExpression():new(::cContext, "!(" + ::oClipperExpression:cValue + ")")
    ENDIF
 
-RETURN ::lDenied_
+Return ::lDenied_
 
 //----------------------------------------------------------------------------//
 // CLASS SR_BooleanExpression FROM SR_ConditionBase
@@ -420,7 +420,7 @@ METHOD SR_BooleanExpression:new2(pContext, pClipperString, pDenied, pExpr)
 
    ::lDenied_ := pDenied
 
-RETURN ::new(pContext, pClipperString, pExpr)
+Return ::new(pContext, pClipperString, pExpr)
 
 //----------------------------------------------------------------------------//
 
@@ -431,7 +431,7 @@ METHOD SR_BooleanExpression:new(pContext, pClipperString, pExpr)
    ::lIsSimple := pExpr:lIsSimple
    ::lSimplified := pExpr:lSimplified
 
-RETURN SELF
+Return SELF
 
 //----------------------------------------------------------------------------//
 
@@ -441,10 +441,10 @@ METHOD SR_BooleanExpression:lDenied(value)
    IF value != NIL .AND. value != ::lDenied_ .AND. ::lIsSimple .AND. ::oExpression:ValueType = "value"
       ::lDenied_ := value
       ::oClipperExpression := SR_ClipperExpression():new(::cContext, ::Value)
-      RETURN ::lDenied_
+      Return ::lDenied_
    ENDIF
 
-RETURN ::super:lDenied(value)
+Return ::super:lDenied(value)
 
 //----------------------------------------------------------------------------//
 // CLASS SR_ComposedConditionBase FROM SR_ConditionBase
@@ -471,7 +471,7 @@ METHOD SR_ComposedConditionBase:new2(pContext, pClipperString, pDenied, pOperand
 
    ::lDenied_ := pDenied
 
-RETURN ::new(pContext, pClipperString, /*pExpr,*/ pOperand1, pOperator, pOperand2)
+Return ::new(pContext, pClipperString, /*pExpr,*/ pOperand1, pOperator, pOperand2)
 
 //----------------------------------------------------------------------------//
 
@@ -482,7 +482,7 @@ METHOD SR_ComposedConditionBase:new(pContext, pClipperString, pOperand1, pOperat
    ::oOperand2 := pOperand2
    ::oOperator := pOperator
 
-RETURN SELF
+Return SELF
 
 //----------------------------------------------------------------------------//
 // CLASS SR_Comparison FROM SR_ComposedConditionBase
@@ -515,7 +515,7 @@ ENDCLASS
 //----------------------------------------------------------------------------//
 
 METHOD SR_Expression:GetType()
-RETURN ::oClipperExpression:cType
+Return ::oClipperExpression:cType
 
 //----------------------------------------------------------------------------//
 // CLASS SR_ValueExpression FROM SR_Expression
@@ -561,7 +561,7 @@ METHOD SR_ValueExpression:new(pContext, pValue)
    ::Value := ::oClipperExpression:cValue
    ::lIsSimple := .T.
 
-RETURN SELF
+Return SELF
 
 //----------------------------------------------------------------------------//
 
@@ -570,12 +570,12 @@ METHOD SR_ValueExpression:GetType()
 
    IF ::cType == NIL
 #ifdef __XHARBOUR__
-      DO CASE
-      CASE ::ValueType == "field"
+      Do Case
+      Case ::ValueType == "field"
          ::cType := ::oWorkArea:GetFieldByName(::Value):cType
-      CASE ::ValueType == "variable"
+      Case ::ValueType == "variable"
          ::cType := ::super:GetType()
-      CASE ::ValueType == "value"
+      Case ::ValueType == "value"
          IF hb_regexLike("\d+", ::Value)
             ::cType := "N"
          ELSEIF hb_regexLike("'.*'", ::Value)
@@ -583,18 +583,18 @@ METHOD SR_ValueExpression:GetType()
          ELSEIF AScan({".T.", ".F."}, Upper(::Value)) > 0
             ::cType := "L"
          ENDIF
-      OTHERWISE
+      Otherwise
          ::cType := "U"
-      ENDCASE
+      EndCase
 #else
-      SWITCH ::ValueType
-      CASE "field"
+      Switch ::ValueType
+      Case "field"
          ::cType := ::oWorkArea:GetFieldByName(::Value):cType
-         EXIT
-      CASE "variable"
+         Exit
+      Case "variable"
          ::cType := ::super:GetType()
-         EXIT
-      CASE "value"
+         Exit
+      Case "value"
          IF hb_regexLike("\d+", ::Value)
             ::cType := "N"
          ELSEIF hb_regexLike("'.*'", ::Value)
@@ -602,14 +602,14 @@ METHOD SR_ValueExpression:GetType()
          ELSEIF AScan({".T.", ".F."}, Upper(::Value)) > 0
             ::cType := "L"
          ENDIF
-         EXIT
-      OTHERWISE
+         Exit
+      Otherwise
          ::cType := "U"
-      ENDSWITCH
+      EndSwitch
 #endif
    ENDIF
 
-RETURN ::cType
+Return ::cType
 
 //----------------------------------------------------------------------------//
 // CLASS SR_FunctionExpression FROM SR_Expression
@@ -634,7 +634,7 @@ METHOD SR_FunctionExpression:new(pContext, pClipperString, pFunctionName, aParam
    ::cFunctionName := Lower(pFunctionName)
    ::aParameters := aParameters
 
-RETURN SELF
+Return SELF
 
 //----------------------------------------------------------------------------//
 // CLASS SR_Parameter
@@ -658,7 +658,7 @@ METHOD SR_Parameter:new(pExpression, pIsByRef)
    ::oExpression := pExpression
    ::lIsByRef := pIsByRef
 
-RETURN SELF
+Return SELF
 
 //----------------------------------------------------------------------------//
 // CLASS SR_ComposedExpression FROM SR_Expression
@@ -691,13 +691,13 @@ METHOD SR_ComposedExpression:new(pContext, pClipperString, pOperand1, pOperator,
    ::oOperand2 := pOperand2
    ::oOperator := pOperator
 
-RETURN SELF
+Return SELF
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_ComposedExpression:GetType()
 
-   LOCAL cOperand1Type
+   Local cOperand1Type
 
    IF ::cType == NIL
       cOperand1Type := ::oOperand1:GetType()
@@ -708,15 +708,15 @@ METHOD SR_ComposedExpression:GetType()
       ENDIF
    ENDIF
 
-RETURN ::cType
+Return ::cType
 
 //----------------------------------------------------------------------------//
 // FUNCTIONS
 //----------------------------------------------------------------------------//
 
-PROCEDURE SR_Visualize(oExpression) // for debuging
+Procedure SR_Visualize(oExpression) // for debuging
 
-   LOCAL item
+   Local item
 
    alert(oExpression:className() + " - workarea: " + oExpression:cContext)
    IF oExpression:isKindOf("SR_ConditionBase")
@@ -735,18 +735,18 @@ PROCEDURE SR_Visualize(oExpression) // for debuging
    ELSEIF oExpression:isKindOf("SR_FunctionExpression")
       alert(oExpression:cFunctionName)
       alert(cstr(Len(oExpression:aParameters)) + " parameter(s) :")
-      FOR EACH item IN oExpression:aParameters
+      For Each item In oExpression:aParameters
          SR_Visualize(item:oExpression)
-      NEXT
+      Next
    ENDIF
 
-RETURN
+Return
 
 //----------------------------------------------------------------------------//
 
 FUNCTION SR_CollectAliases(oExpression, aAliases)
 
-   LOCAL item
+   Local item
 
    SR_aAddDistinct(aAliases, oExpression:cContext, {|x|Lower(x)})
    IF oExpression:isKindOf("SR_BooleanExpression")
@@ -755,21 +755,21 @@ FUNCTION SR_CollectAliases(oExpression, aAliases)
       SR_CollectAliases(oExpression:oOperand1, aAliases)
       SR_CollectAliases(oExpression:oOperand2, aAliases)
    ELSEIF oExpression:isKindOf("SR_FunctionExpression")
-      FOR EACH item IN oExpression:aParameters
+      For Each item In oExpression:aParameters
          SR_CollectAliases(item:oExpression, aAliases)
-      NEXT
+      Next
    ENDIF
 
-RETURN aAliases
+Return aAliases
 
 //----------------------------------------------------------------------------//
 
 FUNCTION SR_ConvertToCondition(oExpression)
 
    IF !oExpression:isKindOf("SR_ComposedExpression") .AND. oExpression:GetType() == "L"
-      RETURN SR_BooleanExpression():new(oExpression:cContext, oExpression:oClipperExpression:cValue, oExpression)
+      Return SR_BooleanExpression():new(oExpression:cContext, oExpression:oClipperExpression:cValue, oExpression)
    ENDIF
 
-RETURN NIL
+Return NIL
 
 //----------------------------------------------------------------------------//

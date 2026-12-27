@@ -47,9 +47,9 @@
 
 #include "msg.ch"
 
-STATIC s_nMessages := 32
+Static s_nMessages := 32
 
-STATIC s_aMsg1 := ;
+Static s_aMsg1 := ;
 { ;
    "Attempt to write to an empty table without a previous Append Blank",;
    "Undefined SQL datatype: ",;
@@ -85,7 +85,7 @@ STATIC s_aMsg1 := ;
    "Table or View does not exist";
 }
 
-STATIC s_aMsg2 := ;
+Static s_aMsg2 := ;
 { ;
    "Tentativa de gravar um registro em tabela vazia sem antes adicionar uma linha",;
    "Tipo de dado SQL indefinido : ",;
@@ -121,7 +121,7 @@ STATIC s_aMsg2 := ;
    "Tabela ou View não existente";
 }
 
-STATIC s_aMsg3 := ;
+Static s_aMsg3 := ;
 { ;
    "Attempt to write to an empty table without a previous Append Blank",;
    "Undefined SQL datatype: ",;
@@ -157,7 +157,7 @@ STATIC s_aMsg3 := ;
    "Table or View does not exist";
 }
 
-STATIC s_aMsg4 := ;
+Static s_aMsg4 := ;
 { ;
    "Attempt to write to an empty table without a previous Append Blank",;
    "Undefined SQL datatype: ",;
@@ -193,7 +193,7 @@ STATIC s_aMsg4 := ;
    "Table or View does not exist";
 }
 
-STATIC s_aMsg5 := ;
+Static s_aMsg5 := ;
 { ;
    "Attempt to write to an empty table without a previous Append Blank",;
    "Undefined SQL datatype: ",;
@@ -229,7 +229,7 @@ STATIC s_aMsg5 := ;
    "Table or View does not exist";
 }
 
-STATIC s_aMsg6 := ;
+Static s_aMsg6 := ;
 { ;
    "Attempt to write to an empty table without a previous Append Blank",;
    "Undefined SQL datatype: ",;
@@ -265,7 +265,7 @@ STATIC s_aMsg6 := ;
    "Table or View does not exist";
 }
 
-STATIC s_aMsg7 := ;
+Static s_aMsg7 := ;
 { ;
    "Attempt to write to an empty table without a previous Append Blank",;
    "Undefined SQL datatype: ",;
@@ -301,10 +301,11 @@ STATIC s_aMsg7 := ;
    "Table or View does not exist";
 };
 
-STATIC s_aMsg
+Static s_aMsg
 
 //------------------------------------------------------------------------
-INIT PROCEDURE SR_Init2
+
+Init Procedure SR_Init2
 
   s_aMsg := { s_aMsg1, s_aMsg2, s_aMsg3, s_aMsg4, s_aMsg5, s_aMsg6, s_aMsg7 }
 
@@ -314,7 +315,7 @@ INIT PROCEDURE SR_Init2
   SR_SetSecondLang(LANG_EN_US)
   SR_SetRootLang(LANG_PT_BR)      // Root since I do it on Brazil
 
-RETURN
+Return
 
 //------------------------------------------------------------------------
 
@@ -322,16 +323,16 @@ FUNCTION SR_Msg(nMsg)
    Local nBaseLang := SR_SetBaseLang()
 
    If nMsg > 0 .AND. nMsg <= Len(s_aMsg[nBaseLang])
-      RETURN s_aMsg[nBaseLang, nMsg]
+      Return s_aMsg[nBaseLang, nMsg]
    EndIf
 
-RETURN ""
+Return ""
 
 //------------------------------------------------------------------------
 
 FUNCTION SR_GetErrMessageMax()
 
-RETURN s_nMessages
+Return s_nMessages
 
 //------------------------------------------------------------------------
 

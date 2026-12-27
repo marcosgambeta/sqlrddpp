@@ -106,7 +106,7 @@ METHOD SR_DirectRelation:new(pWorkarea1, pWorkarea2, pExpression)
 
    ::oClipperExpression := SR_ClipperExpression():new(::oWorkarea1:cAlias, pExpression, .T.)
 
-RETURN SELF
+Return SELF
 
 //----------------------------------------------------------------------------//
 // CLASS SR_RelationFactory
@@ -126,13 +126,13 @@ ENDCLASS
 
 METHOD SR_RelationFactory:new()
 
-   STATIC instance
+   Static instance
 
    IF instance == NIL
       instance := SELF
    ENDIF
 
-RETURN instance
+Return instance
 
 //----------------------------------------------------------------------------//
 // CLASS SR_RelationManager
@@ -167,13 +167,13 @@ ENDCLASS
 
 METHOD SR_RelationManager:new()
 
-   STATIC instance
+   Static instance
 
    IF instance == NIL
       instance := SELF
    ENDIF
 
-RETURN instance
+Return instance
 
 //----------------------------------------------------------------------------//
 
@@ -182,16 +182,16 @@ METHOD SR_RelationManager:Clear(cAlias)
    ::oInternDictionary:Clear()
    RemoveAll(::aDirectRelations, {|y|Lower(y:oWorkarea1:cAlias) == Lower(cAlias)})
 
-RETURN NIL
+Return NIL
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_RelationManager:AddRelation(oFactory, pAlias1, pAlias2, pExpression)
 
-   LOCAL cAlias1 := Upper(pAlias1)
-   LOCAL cAlias2 := Upper(pAlias2)
-   LOCAL n := AScan(::aDirectRelations, {|x|Upper(x:oWorkarea1:cAlias) == cAlias1 .AND. Upper(x:oWorkarea2:cAlias) == cAlias2})
-   LOCAL oNewRelation := oFactory:NewDirectRelation(cAlias1, cAlias2, pExpression)
+   Local cAlias1 := Upper(pAlias1)
+   Local cAlias2 := Upper(pAlias2)
+   Local n := AScan(::aDirectRelations, {|x|Upper(x:oWorkarea1:cAlias) == cAlias1 .AND. Upper(x:oWorkarea2:cAlias) == cAlias2})
+   Local oNewRelation := oFactory:NewDirectRelation(cAlias1, cAlias2, pExpression)
 
    IF n > 0
       ::aDirectRelations[n] := oNewRelation
@@ -200,17 +200,17 @@ METHOD SR_RelationManager:AddRelation(oFactory, pAlias1, pAlias2, pExpression)
    ENDIF
    ::oInternDictionary:Clear()
 
-RETURN NIL
+Return NIL
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_RelationManager:GetRelations(cAlias1, cAlias2)
 
-   LOCAL result := {}
-   LOCAL r
-   LOCAL i
-   LOCAL oDirectRelation
-   LOCAL dico2
+   Local result := {}
+   Local r
+   Local i
+   Local oDirectRelation
+   Local dico2
 
    cAlias1 := Upper(cAlias1)
    cAlias2 := Upper(cAlias2)
@@ -218,7 +218,7 @@ METHOD SR_RelationManager:GetRelations(cAlias1, cAlias2)
    IF ::oInternDictionary:lContainsKey(cAlias1) .AND. (dico2 := ::oInternDictionary:xValue(cAlias1)):lContainsKey(cAlias2)
       result := ::oInternDictionary:xValue(cAlias1):xValue(cAlias2)
    ELSE
-      FOR i := 1 TO Len(::aDirectRelations)
+      For i := 1 To Len(::aDirectRelations)
          oDirectRelation := ::aDirectRelations[i]
          IF cAlias1 == Upper(oDirectRelation:oWorkarea1:cAlias)
             IF cAlias2 == Upper(oDirectRelation:oWorkarea2:cAlias)
@@ -229,7 +229,7 @@ METHOD SR_RelationManager:GetRelations(cAlias1, cAlias2)
                SR_aAddRange(result, ::BuildRelations(r, oDirectRelation:oWorkarea2:cAlias, cAlias2))
             ENDIF
          ENDIF
-      NEXT i
+      Next i
       IF dico2 == NIL
          dico2 := SR_Dictionary():new()
          dico2:aadd(cAlias2, result)
@@ -239,29 +239,29 @@ METHOD SR_RelationManager:GetRelations(cAlias1, cAlias2)
       ENDIF
    ENDIF
 
-RETURN result
+Return result
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_RelationManager:BuildRelations(oIndirectRelation, cAlias1, cAlias2)
 
-   LOCAL result := {}
-   LOCAL r
-   LOCAL i
-   LOCAL j
-   LOCAL oDirectRelation
+   Local result := {}
+   Local r
+   Local i
+   Local j
+   Local oDirectRelation
 
    cAlias1 := Upper(cAlias1)
    cAlias2 := Upper(cAlias2)
 
-   FOR i := 1 TO Len(::aDirectRelations)
+   For i := 1 To Len(::aDirectRelations)
       oDirectRelation := ::aDirectRelations[i]
       IF cAlias1 == Upper(oDirectRelation:oWorkarea1:cAlias)
          oDirectRelation := ::aDirectRelations[i]
          r := SR_IndirectRelation():new()
-         FOR j := 1 TO Len(oIndirectRelation:aDirectRelations)
+         For j := 1 To Len(oIndirectRelation:aDirectRelations)
              AAdd(r:aDirectRelations, oIndirectRelation:aDirectRelations[j])
-         NEXT j
+         Next j
 
          AAdd(r:aDirectRelations, oDirectRelation)
 
@@ -271,9 +271,9 @@ METHOD SR_RelationManager:BuildRelations(oIndirectRelation, cAlias1, cAlias2)
             SR_aAddRange(result, ::BuildRelations(r, oDirectRelation:oWorkarea2:cAlias, cAlias2))
          ENDIF
       ENDIF
-   NEXT i
+   Next i
 
-RETURN result
+Return result
 
 //----------------------------------------------------------------------------//
 // CLASS SR_DbIndex
@@ -332,7 +332,7 @@ METHOD SR_DbIndex:new(pWorkarea, pName)
    ::_aInfos := SR_aWhere(pWorkarea:aIndex, {|x|x[10] == ::_cName})[1]
    ::oClipperExpression := SR_ClipperExpression():new(::oWorkarea:cAlias, ::_aInfos[4], ::lIsSynthetic)
 
-RETURN SELF
+Return SELF
 
 //----------------------------------------------------------------------------//
 
@@ -342,13 +342,13 @@ METHOD SR_DbIndex:lIsSynthetic()
       ::_lIsSynthetic := (::_aInfos[9] == "")
    ENDIF
 
-RETURN ::_lIsSynthetic
+Return ::_lIsSynthetic
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_DbIndex:aDbFields()
 
-   LOCAL i
+   Local i
 
    IF ::_aDbFields == NIL
       ::_aDbFields := {}
@@ -356,28 +356,28 @@ METHOD SR_DbIndex:aDbFields()
          // ::oClipperExpression:nLength will evaluate the index expression which is a bit slow. It would be nice to have access to the legnth of a synthetic index.
          AAdd(::_aDbFields, SR_DbField():new(HB_RegExAtX(".*\[(.*?)\]", ::_aInfos[1], .F.)[2, 1], "C", ::oClipperExpression:nLength)) //the way to get the name of the field that contains the synthetic index isn't very clean... We also suppose that the synthtic index has a fix length
       ELSE
-         FOR i := 1 TO Len(::_aInfos[3]) - 1 // not SR_RECNO
+         For i := 1 To Len(::_aInfos[3]) - 1 // not SR_RECNO
             AAdd(::_aDbFields, ::oWorkarea:GetFieldByName(::_aInfos[3][i][1]))
-         NEXT i
+         Next i
       ENDIF
    ENDIF
 
-RETURN ::_aDbFields
+Return ::_aDbFields
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_DbIndex:nLength()
 
-   LOCAL item
+   Local item
 
    IF ::_nLength == NIL
       ::_nLength := 0
-      FOR EACH item IN ::aDbFields
+      For Each item In ::aDbFields
          ::_nLength += item:nLength
-      NEXT
+      Next
    ENDIF
 
-RETURN ::_nLength
+Return ::_nLength
 
 //----------------------------------------------------------------------------//
 // CLASS SR_DbField
@@ -407,7 +407,7 @@ METHOD SR_DbField:new(pName, pType, pLength)
    ::cType := pType
    ::nLength := pLength
 
-RETURN SELF
+Return SELF
 
 //----------------------------------------------------------------------------//
 // CLASS SR_ClipperExpression
@@ -458,7 +458,7 @@ METHOD SR_ClipperExpression:new(pContext, pValue, pIgnoreRelations)
    ::cValue := pValue
    ::lIgnoreRelations := PCount() == 3 .AND. pIgnoreRelations
 
-RETURN SELF
+Return SELF
 
 //----------------------------------------------------------------------------//
 
@@ -468,16 +468,16 @@ METHOD SR_ClipperExpression:cEvaluation()
       ::_cEvaluation := cstr(::Evaluate(::lIgnoreRelations))
    ENDIF
 
-RETURN NIL
+Return NIL
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_ClipperExpression:Evaluate(lIgnoreRelations)
 
-   LOCAL nSeconds
-   LOCAL save_slct
-   LOCAL Result
-   LOCAL oErr
+   Local nSeconds
+   Local save_slct
+   Local Result
+   Local oErr
 
    // can be very slow with relations...
    nseconds := Seconds()
@@ -518,7 +518,7 @@ METHOD SR_ClipperExpression:Evaluate(lIgnoreRelations)
 
    HB_SYMBOL_UNUSED(nseconds)
 
-RETURN result
+Return result
 
 //----------------------------------------------------------------------------//
 
@@ -528,7 +528,7 @@ METHOD SR_ClipperExpression:cType()
       ::_cType := ValType(::cEvaluation())
    ENDIF
 
-RETURN ::_cType
+Return ::_cType
 
 //----------------------------------------------------------------------------//
 
@@ -538,7 +538,7 @@ METHOD SR_ClipperExpression:nLength()
       ::_nLength := Len(::cEvaluation())
    ENDIF
 
-RETURN ::_nLength
+Return ::_nLength
 
 //----------------------------------------------------------------------------//
 // FUNCTIONS
@@ -549,7 +549,7 @@ FUNCTION SR_NewDbSetRelation(cAlias, bRelation, cRelation, lScoped)
    DbSetRelation(cAlias, bRelation, cRelation, lScoped)
    SR_RelationManager():new():AddRelation(SR_EnchancedRelationFactory():new(), Alias(), cAlias, cRelation)
 
-RETURN NIL
+Return NIL
 
 //----------------------------------------------------------------------------//
 
@@ -558,7 +558,7 @@ FUNCTION SR_NewdbClearRelation()
    dbClearRelation()
    SR_RelationManager():new():Clear(Alias())
 
-RETURN NIL
+Return NIL
 
 //----------------------------------------------------------------------------//
 
@@ -567,14 +567,14 @@ FUNCTION SR_Newdbclearfilter()
    dbclearfilter()
    SR_oGetWorkarea(Alias()):cFilterExpression := ""
 
-RETURN NIL
+Return NIL
 
 //----------------------------------------------------------------------------//
 
 FUNCTION SR_oGetWorkarea(cAlias)
 
-   LOCAL result
-   LOCAL oErr
+   Local result
+   Local oErr
 
 #ifdef __XHARBOUR__
    TRY
@@ -592,22 +592,22 @@ FUNCTION SR_oGetWorkarea(cAlias)
    END SEQUENCE
 #endif
 
-RETURN result
+Return result
 
 //----------------------------------------------------------------------------//
 
-PROCEDURE SR_SelectFirstAreaNotInUse()
+Procedure SR_SelectFirstAreaNotInUse()
 
-   LOCAL nArea
+   Local nArea
 
-   FOR nArea := 1 TO 65534
+   For nArea := 1 To 65534
       IF Empty(Alias(nArea))
          DBSelectArea(nArea)
-         EXIT
+         Exit
       ENDIF
-   NEXT
+   Next
 
-RETURN
+Return
 
 //----------------------------------------------------------------------------//
 
@@ -626,7 +626,7 @@ FUNCTION ExtendWorkarea() // TODO: requires xhbcls.ch (to be deleted)
 
    OVERRIDE METHOD ParseForClause IN CLASS SR_WORKAREA WITH NewParseForClause
 
-RETURN NIL
+Return NIL
 #endif
 
 //----------------------------------------------------------------------------//
@@ -645,55 +645,55 @@ FUNCTION SR_ExtendWorkarea() // do not requires xhbcls.ch
 
    __clsModMsg(SR_WORKAREA():classH, "ParseForClause", @SR_NewParseForClause())
 
-RETURN NIL
+Return NIL
 
 //----------------------------------------------------------------------------//
 
 FUNCTION SR_GetIndexes(lOrdered)
 
-   LOCAL self := HB_QSelf()
-   LOCAL i
+   Local self := HB_QSelf()
+   Local i
 
    lOrdered := lOrdered == NIL .OR. lOrdered
    IF ::aIndexes == NIL
       ::aIndexes := {}
-      FOR i := 1 TO Len(::aIndex)
+      For i := 1 To Len(::aIndex)
          IF hb_regexLike("^\w+$", ::aIndex[i, 10])
             AAdd(::aIndexes, SR_DbIndex():new(self, ::aIndex[i, 10]))
          ENDIF
-      NEXT i
+      Next i
    ENDIF
    IF lOrdered // order can change with set order to => we could also redefine DbSetOrder() to sort aIndexes each time the order change.
       ASort(::aIndexes, {|x, y|&(::cAlias)->(OrdNumber(x:cName)) < &(::cAlias)->(OrdNumber(y:cName))})
    ENDIF
 
-RETURN ::aIndexes
+Return ::aIndexes
 
 //----------------------------------------------------------------------------//
 
 FUNCTION SR_GetControllingIndex()
 
-   LOCAL self := HB_QSelf()
-   LOCAL aIndexes := ::GetIndexes(.F.)
-   LOCAL nIndex := &(::cAlias)->(OrdNumber())
+   Local self := HB_QSelf()
+   Local aIndexes := ::GetIndexes(.F.)
+   Local nIndex := &(::cAlias)->(OrdNumber())
 
    IF nIndex == 0
-      RETURN NIL
+      Return NIL
    ENDIF
 
-RETURN aIndexes[nIndex]
+Return aIndexes[nIndex]
 
 //----------------------------------------------------------------------------//
 
 FUNCTION SR_GetFields()
 
-   LOCAL self := HB_QSelf()
-   LOCAL i
-   LOCAL save_slct
-   LOCAL nCount
-   LOCAL _aTypes
-   LOCAL _aNames
-   LOCAL _aLengths
+   Local self := HB_QSelf()
+   Local i
+   Local save_slct
+   Local nCount
+   Local _aTypes
+   Local _aNames
+   Local _aLengths
 
    IF ::aDbFields == NIL
       save_slct := Select()
@@ -704,31 +704,31 @@ FUNCTION SR_GetFields()
       _aLengths := Array(nCount)
       ::aDbFields := Array(nCount)
       AFields(_aNames, _aTypes, _aLengths)
-      FOR i := 1 TO nCount
+      For i := 1 To nCount
          ::aDbFields[i] := SR_DbField():new(_aNames[i], _aTypes[i], _aLengths[i])
-      NEXT i
+      Next i
       Select(save_slct)
    ENDIF
 
-RETURN ::aDbFields
+Return ::aDbFields
 
 //----------------------------------------------------------------------------//
 
 FUNCTION SR_GetFieldByName(cName)
 
-   LOCAL self := HB_QSelf()
+   Local self := HB_QSelf()
 
-RETURN SR_xFirst(::GetFields(), {|x|Lower(x:cName) == Lower(cName)})
+Return SR_xFirst(::GetFields(), {|x|Lower(x:cName) == Lower(cName)})
 
 //----------------------------------------------------------------------------//
 
 // should be implemented : GetTranslations() and lFixVariables
 FUNCTION SR_NewParseForClause(cFor, lFixVariables)
 
-   LOCAL self := HB_QSelf()
-   LOCAL oParser
-   LOCAL otranslator
-   LOCAL oCondition
+   Local self := HB_QSelf()
+   Local oParser
+   Local otranslator
+   Local oCondition
 
    ::cFilterExpression := cFor
 
@@ -737,6 +737,6 @@ FUNCTION SR_NewParseForClause(cFor, lFixVariables)
 
    oCondition := oParser:Parse(cFor)
 
-RETURN otranslator:Translate(oCondition)
+Return otranslator:Translate(oCondition)
 
 //----------------------------------------------------------------------------//

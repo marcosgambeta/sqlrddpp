@@ -103,19 +103,19 @@
 #define DUPL_IND_DETECT                .F.
 #define SQLRDD_LEARNING_REPETITIONS     5
 
-STATIC s_lUseXmlField := .F.
-STATIC s_lUseJSONField := .F.
+Static s_lUseXmlField := .F.
+Static s_lUseJSONField := .F.
 
-STATIC s_lGoTopOnFirstInteract := .T. // Get/Set implemented
-STATIC s_lUseDTHISTAuto := .F. // Get/Set implemented
-STATIC s_nLineCountResult := 0 // Get/Set implemented
-STATIC s_cGlobalOwner := "" // Get/Set implemented
-STATIC s_cMySqlMemoDataType := "MEDIUMBLOB" // Get/Set implemented
-STATIC s_cMySqlNumericDataType := "REAL" // Get/Set implemented
-STATIC s_lUseDBCatalogs := .F. // Get/Set implemented
-STATIC s_lAllowRelationsInIndx := .F. // Get/Set implemented
-STATIC s_nMininumVarchar2Size := 31
-STATIC s_lOracleSyntheticVirtual := .T. // Get/Set implemented
+Static s_lGoTopOnFirstInteract := .T. // Get/Set implemented
+Static s_lUseDTHISTAuto := .F. // Get/Set implemented
+Static s_nLineCountResult := 0 // Get/Set implemented
+Static s_cGlobalOwner := "" // Get/Set implemented
+Static s_cMySqlMemoDataType := "MEDIUMBLOB" // Get/Set implemented
+Static s_cMySqlNumericDataType := "REAL" // Get/Set implemented
+Static s_lUseDBCatalogs := .F. // Get/Set implemented
+Static s_lAllowRelationsInIndx := .F. // Get/Set implemented
+Static s_nMininumVarchar2Size := 31
+Static s_lOracleSyntheticVirtual := .T. // Get/Set implemented
 
 //----------------------------------------------------------------------------//
 
@@ -442,20 +442,20 @@ ENDCLASS
 
 //----------------------------------------------------------------------------//
 
-// PROCEDURE SR_WORKAREA:WA_ENDED
+// Procedure SR_WORKAREA:WA_ENDED
 //
 //    ? "Cleanup:", "WORKAREA", ::cFileName
 //
-// RETURN
+// Return
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_WORKAREA:sqlSetFilter(cFilter)
 
-   LOCAL cExpr
+   Local cExpr
 #ifdef NG_DEVELOPMENT
-   LOCAL oParser
-   LOCAL oTranslator
+   Local oParser
+   Local oTranslator
 #endif
 
    cExpr := ::ParseForClause(cFilter)
@@ -466,7 +466,7 @@ METHOD SR_WORKAREA:sqlSetFilter(cFilter)
       ::cFilter := cExpr
       ::Refresh()
       ::oSql:oSqlTransact:Commit()
-      RETURN SQL_SUCCESS
+      Return SQL_SUCCESS
    ENDIF
 
 #ifdef NG_DEVELOPMENT
@@ -479,13 +479,13 @@ METHOD SR_WORKAREA:sqlSetFilter(cFilter)
       ::cFilter := cExpr
       ::Refresh()
       ::oSql:oSqlTransact:Commit()
-      RETURN SQL_SUCCESS
+      Return SQL_SUCCESS
    ENDIF
 #endif
 
    ::oSql:oSqlTransact:Commit()
 
-RETURN SQL_ERROR
+Return SQL_ERROR
 
 //----------------------------------------------------------------------------//
 
@@ -494,33 +494,33 @@ METHOD SR_WORKAREA:sqlClearFilter()
    ::cFilter := ""
    ::Refresh()
 
-RETURN NIL
+Return NIL
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_WORKAREA:sqlFilterText()
 
    IF ::cFilter == NIL
-      RETURN ""
+      Return ""
    ENDIF
 
-RETURN ::cFilter
+Return ::cFilter
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_WORKAREA:GetSelectList()
 
-   LOCAL i
-   LOCAL nLen := Len(::aFields)
-   LOCAL cSelectList := " "
-   LOCAL nFeitos := 0
-   LOCAL aInd
+   Local i
+   Local nLen := Len(::aFields)
+   Local cSelectList := " "
+   Local nFeitos := 0
+   Local aInd
 
    IF ::lCollectingBehavior .OR. ::lAllColumnsSelected
       IF ISPOSTGRESQL() .AND. SR_getUseXmlField()
       ELSE
          AEval(::aFields, {|x, i|HB_SYMBOL_UNUSED(x), ::aFields[i, SR_FIELD_ENUM] := i})
-         RETURN " A.* "
+         Return " A.* "
       ENDIF
    ENDIF
 
@@ -533,12 +533,12 @@ METHOD SR_WORKAREA:GetSelectList()
 
    IF ::aInfo[SR_AINFO_INDEXORD] > 0
       aInd := ::aIndex[::aInfo[SR_AINFO_INDEXORD], SR_AINDEX_INDEX_FIELDS]
-      FOR i := 1 TO Len(aInd)
+      For i := 1 To Len(aInd)
          ::aSelectList[aInd[i, 2]] := 1
-      NEXT i
+      Next i
    ENDIF
 
-   FOR i := 1 TO nLen
+   For i := 1 To nLen
       IF ::aSelectList[i] == 1
          nFeitos++
          cSelectList += IIf(nFeitos > 1, ", A.", "A.") + SR_DBQUALIFY(::aNames[i], ::oSql:nSystemID)
@@ -550,7 +550,7 @@ METHOD SR_WORKAREA:GetSelectList()
       ELSE
          ::aFields[i, SR_FIELD_ENUM] := 0
       ENDIF
-   NEXT i
+   Next i
 
    IF nFeitos == nLen
       IF ISPOSTGRESQL() .AND. SR_getUseXmlField()
@@ -560,19 +560,19 @@ METHOD SR_WORKAREA:GetSelectList()
       ENDIF
    ENDIF
 
-RETURN cSelectList + " "
+Return cSelectList + " "
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_WORKAREA:sqlGetValue(nField)
 
-   LOCAL aRet := {NIL}
-   LOCAL lOldIndex
+   Local aRet := {NIL}
+   Local lOldIndex
 
    IF ::aInfo[SR_AINFO_DETECT1_COUNT] > SQLRDD_LEARNING_REPETITIONS
       ::lAllColumnsSelected := .T.
       ::sqlGoTo(::aInfo[SR_AINFO_RECNO], .T.)
-      RETURN ::aLocalBuffer[nField]
+      Return ::aLocalBuffer[nField]
    ENDIF
 
    IF ::oSql:Execute("SELECT " + SR_DBQUALIFY(::aNames[nField], ::oSql:nSystemID) + ;
@@ -599,26 +599,26 @@ METHOD SR_WORKAREA:sqlGetValue(nField)
 
    ENDIF
 
-RETURN aRet[1]
+Return aRet[1]
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_WORKAREA:sqlRecSize()
 
-   LOCAL i := 0
-   LOCAL aCol
+   Local i := 0
+   Local aCol
 
-   FOR EACH aCol IN ::aFields
+   For Each aCol In ::aFields
       i += aCol[3]
-   NEXT
+   Next
 
-RETURN i
+Return i
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_WORKAREA:SolveRestrictors()
 
-   lOCAL cRet := ""
+   Local cRet := ""
 
    IF !Empty(::cFor)
       cRet += "(" + ::cFor + ")"
@@ -668,15 +668,15 @@ METHOD SR_WORKAREA:SolveRestrictors()
    ENDIF
 #endif
 
-RETURN cRet
+Return cRet
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_WORKAREA:GetSyntheticVirtualExpr(aExpr, cAlias)
 
-   LOCAL cRet := ""
-   LOCAL cColName
-   LOCAL nPos
+   Local cRet := ""
+   Local cColName
+   Local nPos
 
    DEFAULT cAlias TO ""
 
@@ -684,35 +684,35 @@ METHOD SR_WORKAREA:GetSyntheticVirtualExpr(aExpr, cAlias)
       cAlias += "."
    ENDIF
 
-   FOR EACH cColName IN aExpr
+   For Each cColName In aExpr
       nPos := AScan(::aNames, {|x|x == Upper(cColName)})
       IF nPos <= 0
          ::RunTimeErr("31", SR_Msg(31) + cColName + " Table : " + ::cFileName)
-         EXIT
+         Exit
       ELSE
          IF !Empty(cRet)
             cRet += "||"
          ENDIF
-         SWITCH ::aFields[nPos, SR_FIELD_TYPE]
-         CASE "C"
+         Switch ::aFields[nPos, SR_FIELD_TYPE]
+         Case "C"
             cRet += "RPAD(NVL(" + cAlias + ::aFields[nPos, SR_FIELD_NAME] + ",' ')," + AllTrim(Str(::aFields[nPos, SR_FIELD_LEN], 5)) + ")"
-            EXIT
-         CASE "D"
+            Exit
+         Case "D"
             cRet += "TO_CHAR(" + cAlias + ::aFields[nPos, SR_FIELD_NAME] + ",'YYYYMMDD')"
-            EXIT
-         CASE "N"
+            Exit
+         Case "N"
             cRet += "SUBSTR(TO_CHAR(NVL(" + cAlias + ::aFields[nPos, SR_FIELD_NAME] + ",0),'" + ;
                replicate("9", ::aFields[nPos, SR_FIELD_LEN] - ::aFields[nPos, SR_FIELD_DEC] - 1 - IIf(::aFields[nPos, SR_FIELD_DEC] > 0, 1, 0)) + ;
                "0" + IIf(::aFields[nPos, SR_FIELD_DEC] > 0, "." + replicate("9", ::aFields[nPos, SR_FIELD_DEC]), "") + "'),2," + ;
                Str(::aFields[nPos, SR_FIELD_LEN]) + ")"
-            EXIT
+            Exit
          SR_OTHERWISE
             ::RunTimeErr("31", SR_Msg(31) + cColName + "(2) Table : " + ::cFileName)
-         ENDSWITCH
+         EndSwitch
       ENDIF
-   NEXT
+   Next
 
-RETURN cRet
+Return cRet
 
 //----------------------------------------------------------------------------//
 //
@@ -742,12 +742,12 @@ RETURN cRet
 
 METHOD SR_WORKAREA:CanOpenExpressionIndex()   // opening never depends on SR_GetExpressionIndex()
 
-   LOCAL cVers
-   LOCAL aVers
-   LOCAL nVers
+   Local cVers
+   Local aVers
+   Local nVers
 
    IF ISPOSTGRESQL()
-      RETURN .T.
+      Return .T.
    ENDIF
 
    IF ISMYSQL()
@@ -755,7 +755,7 @@ METHOD SR_WORKAREA:CanOpenExpressionIndex()   // opening never depends on SR_Get
       cVers := Upper(AllTrim(SR_Val2Char(::oSql:cSystemVers)))
 
       IF "MARIA" $ cVers .OR. "MARIA" $ Upper(SR_Val2Char(::oSql:cTargetDB))
-         RETURN .F.     // MariaDB server behind a MySQL driver
+         Return .F.     // MariaDB server behind a MySQL driver
       ENDIF
 
       // The native driver reports mysql_get_server_version() (80013 for
@@ -770,195 +770,195 @@ METHOD SR_WORKAREA:CanOpenExpressionIndex()   // opening never depends on SR_Get
          nVers := Val(cVers)
       ENDIF
 
-      RETURN nVers >= 80013      // MySQL functional indexes
+      Return nVers >= 80013      // MySQL functional indexes
 
    ENDIF
 
-RETURN .F.
+Return .F.
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_WORKAREA:CanUseExpressionIndex()    // creating new expression indexes
 
-RETURN ::CanOpenExpressionIndex() .AND. SR_GetExpressionIndex()
+Return ::CanOpenExpressionIndex() .AND. SR_GetExpressionIndex()
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_WORKAREA:ParseIndexComponents(cExpr)
 
-   LOCAL aParts := {}
-   LOCAL aComps := {}
-   LOCAL nDepth := 0
-   LOCAL cPart := ""
-   LOCAL c
-   LOCAL i
-   LOCAL uComp
+   Local aParts := {}
+   Local aComps := {}
+   Local nDepth := 0
+   Local cPart := ""
+   Local c
+   Local i
+   Local uComp
 
    IF Empty(cExpr)
-      RETURN NIL
+      Return NIL
    ENDIF
 
    // Split the key expression on "+" at parenthesis level zero
 
-   FOR i := 1 TO Len(cExpr)
+   For i := 1 To Len(cExpr)
       c := SubStr(cExpr, i, 1)
-      DO CASE
-      CASE c == "("
+      Do Case
+      Case c == "("
          nDepth++
          cPart += c
-      CASE c == ")"
+      Case c == ")"
          nDepth--
          cPart += c
-      CASE c == "+" .AND. nDepth == 0
+      Case c == "+" .AND. nDepth == 0
          AAdd(aParts, cPart)
          cPart := ""
-      OTHERWISE
+      Otherwise
          cPart += c
-      ENDCASE
-   NEXT i
+      EndCase
+   Next i
 
    IF !Empty(AllTrim(cPart))
       AAdd(aParts, cPart)
    ENDIF
 
    IF nDepth != 0 .OR. Len(aParts) == 0
-      RETURN NIL
+      Return NIL
    ENDIF
 
-   FOR i := 1 TO Len(aParts)
+   For i := 1 To Len(aParts)
 
       IF "->" $ aParts[i]   // relations are not supported in expression indexes
-         RETURN NIL
+         Return NIL
       ENDIF
 
       uComp := ::BuildIndexComponent(aParts[i])
 
       IF uComp == NIL
-         RETURN NIL
+         Return NIL
       ENDIF
 
       IF HB_IsChar(uComp) .AND. AScan(::aNames, {|x|x == uComp}) == 0
-         RETURN NIL     // unknown identifier, let the synthetic index handle it
+         Return NIL     // unknown identifier, let the synthetic index handle it
       ENDIF
 
       AAdd(aComps, uComp)
 
-   NEXT i
+   Next i
 
    // At least one component must be a real expression, otherwise the
    // regular column index path already handles the key
 
    IF AScan(aComps, {|x|HB_IsArray(x)}) == 0
-      RETURN NIL
+      Return NIL
    ENDIF
 
-RETURN aComps
+Return aComps
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_WORKAREA:BuildIndexComponent(cItem)
 
-   LOCAL cFunc
-   LOCAL cArgs
-   LOCAL aArgs
-   LOCAL cCol
-   LOCAL nPos
-   LOCAL nFldLen
-   LOCAL nStart
-   LOCAL nCount
-   LOCAL nZLen
-   LOCAL nZDec
-   LOCAL nParen
-   LOCAL cSql
-   LOCAL i
+   Local cFunc
+   Local cArgs
+   Local aArgs
+   Local cCol
+   Local nPos
+   Local nFldLen
+   Local nStart
+   Local nCount
+   Local nZLen
+   Local nZDec
+   Local nParen
+   Local cSql
+   Local i
 
    cItem := Upper(AllTrim(cItem))
    nParen := At("(", cItem)
 
    IF nParen == 0
-      RETURN cItem      // plain column name
+      Return cItem      // plain column name
    ENDIF
 
    IF Right(cItem, 1) != ")"
-      RETURN NIL
+      Return NIL
    ENDIF
 
    cFunc := AllTrim(Left(cItem, nParen - 1))
    cArgs := SubStr(cItem, nParen + 1, Len(cItem) - nParen - 1)
 
    IF "(" $ cArgs        // nested functions not supported
-      RETURN NIL
+      Return NIL
    ENDIF
 
    aArgs := HB_ATokens(cArgs, ",")
-   FOR i := 1 TO Len(aArgs)
+   For i := 1 To Len(aArgs)
       aArgs[i] := AllTrim(aArgs[i])
-   NEXT i
+   Next i
 
    // Functions that sort exactly like their column argument map to the
    // plain column, keeping the regular multi column index behavior
 
-   DO CASE
-   CASE cFunc == "STR" .OR. cFunc == "DTOS" .OR. cFunc == "TTOS"
+   Do Case
+   Case cFunc == "STR" .OR. cFunc == "DTOS" .OR. cFunc == "TTOS"
       IF Len(aArgs) >= 1 .AND. !Empty(aArgs[1])
-         RETURN aArgs[1]
+         Return aArgs[1]
       ENDIF
-      RETURN NIL
-   CASE cFunc == "RECNO"
-      RETURN ::cRecnoName
-   CASE cFunc == "DELETED"
+      Return NIL
+   Case cFunc == "RECNO"
+      Return ::cRecnoName
+   Case cFunc == "DELETED"
       IF ::hnDeleted > 0
-         RETURN ::cDeletedName
+         Return ::cDeletedName
       ENDIF
-      RETURN NIL
-   ENDCASE
+      Return NIL
+   EndCase
 
    IF Len(aArgs) < 1 .OR. Empty(aArgs[1])
-      RETURN NIL
+      Return NIL
    ENDIF
 
    cCol := aArgs[1]
    nPos := AScan(::aNames, {|x|x == cCol})
 
    IF nPos == 0
-      RETURN NIL
+      Return NIL
    ENDIF
 
    nFldLen := ::aFields[nPos, SR_FIELD_LEN]
 
-   DO CASE
-   CASE cFunc == "UPPER"
+   Do Case
+   Case cFunc == "UPPER"
 
       IF ::aFields[nPos, SR_FIELD_TYPE] != "C" .OR. Len(aArgs) != 1
-         RETURN NIL
+         Return NIL
       ENDIF
 
       cSql := "rtrim(upper(coalesce(A." + SR_DBQUALIFY(cCol, ::oSql:nSystemID) + ",'')))"
 
-      RETURN {cItem, nPos, cSql, "C", nFldLen, IdxBlkUpper()}
+      Return {cItem, nPos, cSql, "C", nFldLen, IdxBlkUpper()}
 
-   CASE cFunc == "SUBSTR" .OR. cFunc == "LEFT"
+   Case cFunc == "SUBSTR" .OR. cFunc == "LEFT"
 
       IF ::aFields[nPos, SR_FIELD_TYPE] != "C"
-         RETURN NIL
+         Return NIL
       ENDIF
 
       IF cFunc == "LEFT"
          IF Len(aArgs) != 2
-            RETURN NIL
+            Return NIL
          ENDIF
          nStart := 1
          nCount := Val(aArgs[2])
       ELSE
          IF Len(aArgs) < 2 .OR. Len(aArgs) > 3
-            RETURN NIL
+            Return NIL
          ENDIF
          nStart := Val(aArgs[2])
          nCount := IIf(Len(aArgs) == 3, Val(aArgs[3]), nFldLen - Val(aArgs[2]) + 1)
       ENDIF
 
       IF nStart < 1 .OR. nCount < 1
-         RETURN NIL
+         Return NIL
       ENDIF
 
       // MySQL rpad() requires the pad string
@@ -967,19 +967,19 @@ METHOD SR_WORKAREA:BuildIndexComponent(cItem)
               LTrim(Str(nFldLen)) + IIf(ISMYSQL(), ",' '", "") + ")," + ;
               LTrim(Str(nStart)) + "," + LTrim(Str(nCount)) + "))"
 
-      RETURN {cItem, nPos, cSql, "C", nCount, IdxBlkSubStr(nStart, nCount, nFldLen)}
+      Return {cItem, nPos, cSql, "C", nCount, IdxBlkSubStr(nStart, nCount, nFldLen)}
 
-   CASE cFunc == "STRZERO"
+   Case cFunc == "STRZERO"
 
       IF ::aFields[nPos, SR_FIELD_TYPE] != "N" .OR. Len(aArgs) < 2 .OR. Len(aArgs) > 3
-         RETURN NIL
+         Return NIL
       ENDIF
 
       nZLen := Val(aArgs[2])
       nZDec := IIf(Len(aArgs) == 3, Val(aArgs[3]), 0)
 
       IF nZLen < 1 .OR. nZDec < 0 .OR. nZDec > 30 .OR. (nZDec > 0 .AND. nZLen < nZDec + 2)
-         RETURN NIL
+         Return NIL
       ENDIF
 
       // Fixing the scale (round()::text on PostgreSQL, cast() to decimal on
@@ -994,131 +994,131 @@ METHOD SR_WORKAREA:BuildIndexComponent(cItem)
                  LTrim(Str(nZDec)) + ")::text," + LTrim(Str(nZLen)) + ",'0')"
       ENDIF
 
-      RETURN {cItem, nPos, cSql, "C", nZLen, IdxBlkStrZero(nZLen, nZDec)}
+      Return {cItem, nPos, cSql, "C", nZLen, IdxBlkStrZero(nZLen, nZDec)}
 
-   ENDCASE
+   EndCase
 
-RETURN NIL
-
-//----------------------------------------------------------------------------//
-
-STATIC FUNCTION IdxBlkUpper()
-
-RETURN {|u|RTrim(Upper(IIf(u == NIL, "", u)))}
+Return NIL
 
 //----------------------------------------------------------------------------//
 
-STATIC FUNCTION IdxBlkSubStr(nStart, nCount, nFldLen)
+Static Function IdxBlkUpper()
 
-RETURN {|u|RTrim(SubStr(PadR(IIf(u == NIL, "", u), nFldLen), nStart, nCount))}
-
-//----------------------------------------------------------------------------//
-
-STATIC FUNCTION IdxBlkStrZero(nZLen, nZDec)
-
-RETURN {|u|StrZero(Round(IIf(u == NIL, 0, u), nZDec), nZLen, nZDec)}
+Return {|u|RTrim(Upper(IIf(u == NIL, "", u)))}
 
 //----------------------------------------------------------------------------//
 
-STATIC FUNCTION IdxBlkPad(bXForm, nLen)   // pads the transformed value back to the component width (seek found check)
+Static Function IdxBlkSubStr(nStart, nCount, nFldLen)
 
-RETURN {|u|PadR(Eval(bXForm, u), nLen)}
+Return {|u|RTrim(SubStr(PadR(IIf(u == NIL, "", u), nFldLen), nStart, nCount))}
+
+//----------------------------------------------------------------------------//
+
+Static Function IdxBlkStrZero(nZLen, nZDec)
+
+Return {|u|StrZero(Round(IIf(u == NIL, 0, u), nZDec), nZLen, nZDec)}
+
+//----------------------------------------------------------------------------//
+
+Static Function IdxBlkPad(bXForm, nLen)   // pads the transformed value back to the component width (seek found check)
+
+Return {|u|PadR(Eval(bXForm, u), nLen)}
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_WORKAREA:IndexFieldSQL(aFld)
 
    IF Len(aFld) >= SR_IDXFLD_SQL .AND. aFld[SR_IDXFLD_SQL] != NIL
-      RETURN aFld[SR_IDXFLD_SQL]
+      Return aFld[SR_IDXFLD_SQL]
    ENDIF
 
-RETURN "A." + SR_DBQUALIFY(::aNames[aFld[SR_IDXFLD_POS]], ::oSql:nSystemID)
+Return "A." + SR_DBQUALIFY(::aNames[aFld[SR_IDXFLD_POS]], ::oSql:nSystemID)
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_WORKAREA:IndexFieldVal(aFld)
 
    IF Len(aFld) >= SR_IDXFLD_XFORM .AND. aFld[SR_IDXFLD_XFORM] != NIL
-      RETURN Eval(aFld[SR_IDXFLD_XFORM], ::aLocalBuffer[aFld[SR_IDXFLD_POS]])
+      Return Eval(aFld[SR_IDXFLD_XFORM], ::aLocalBuffer[aFld[SR_IDXFLD_POS]])
    ENDIF
 
-RETURN ::aLocalBuffer[aFld[SR_IDXFLD_POS]]
+Return ::aLocalBuffer[aFld[SR_IDXFLD_POS]]
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_WORKAREA:IndexFieldType(aFld)
 
    IF Len(aFld) >= SR_IDXFLD_TYPE .AND. aFld[SR_IDXFLD_TYPE] != NIL
-      RETURN aFld[SR_IDXFLD_TYPE]
+      Return aFld[SR_IDXFLD_TYPE]
    ENDIF
 
-RETURN ::aFields[aFld[SR_IDXFLD_POS], SR_FIELD_TYPE]
+Return ::aFields[aFld[SR_IDXFLD_POS], SR_FIELD_TYPE]
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_WORKAREA:IndexFieldLen(aFld)
 
    IF Len(aFld) >= SR_IDXFLD_LEN .AND. aFld[SR_IDXFLD_LEN] != NIL
-      RETURN aFld[SR_IDXFLD_LEN]
+      Return aFld[SR_IDXFLD_LEN]
    ENDIF
 
-RETURN ::aFields[aFld[SR_IDXFLD_POS], SR_FIELD_LEN]
+Return ::aFields[aFld[SR_IDXFLD_POS], SR_FIELD_LEN]
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_WORKAREA:IndexFieldDec(aFld)
 
    IF Len(aFld) >= SR_IDXFLD_SQL .AND. aFld[SR_IDXFLD_SQL] != NIL
-      RETURN 0
+      Return 0
    ENDIF
 
-RETURN ::aFields[aFld[SR_IDXFLD_POS], SR_FIELD_DEC]
+Return ::aFields[aFld[SR_IDXFLD_POS], SR_FIELD_DEC]
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_WORKAREA:IndexFieldNul(aFld)
 
    IF Len(aFld) >= SR_IDXFLD_SQL .AND. aFld[SR_IDXFLD_SQL] != NIL
-      RETURN .F.
+      Return .F.
    ENDIF
 
-RETURN ::aFields[aFld[SR_IDXFLD_POS], SR_FIELD_NULLABLE]
+Return ::aFields[aFld[SR_IDXFLD_POS], SR_FIELD_NULLABLE]
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_WORKAREA:HasExpressionOrder()
 
-   LOCAL aFld
+   Local aFld
 
    IF ::aInfo[SR_AINFO_INDEXORD] > 0 .AND. ::aInfo[SR_AINFO_INDEXORD] <= Len(::aIndex)
-      FOR EACH aFld IN ::aIndex[::aInfo[SR_AINFO_INDEXORD], SR_AINDEX_INDEX_FIELDS]
+      For Each aFld In ::aIndex[::aInfo[SR_AINFO_INDEXORD], SR_AINDEX_INDEX_FIELDS]
          IF Len(aFld) >= SR_IDXFLD_SQL .AND. aFld[SR_IDXFLD_SQL] != NIL
-            RETURN .T.
+            Return .T.
          ENDIF
-      NEXT
+      Next
    ENDIF
 
-RETURN .F.
+Return .F.
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_WORKAREA:LoadRegisteredTags()
 
-   LOCAL aInd
-   LOCAL cLast := "##"
-   LOCAL lCDXCompat := .F.
-   LOCAL aRet
-   LOCAL aThisIndex
-   LOCAL aCols
-   LOCAL i
-   LOCAL cind
-   LOCAL nPos
-   LOCAL cItem
+   Local aInd
+   Local cLast := "##"
+   Local lCDXCompat := .F.
+   Local aRet
+   Local aThisIndex
+   Local aCols
+   Local i
+   Local cind
+   Local nPos
+   Local cItem
 
    ASize(::aIndexMgmnt, 0)
    ::oSql:Exec("SELECT TABLE_,SIGNATURE_,IDXNAME_,IDXKEY_,IDXFOR_,IDXCOL_,TAG_,TAGNUM_ FROM " + SR_GetToolsOwner() + "SR_MGMNTINDEXES WHERE TABLE_ = '" + Upper(::cFileName) + "' ORDER BY IDXNAME_, TAGNUM_", .F., .T., @::aIndexMgmnt)
 
-   FOR EACH aInd IN ::aIndexMgmnt
+   For Each aInd In ::aIndexMgmnt
       ASize(aInd, SR_INDEXMAN_SIZE)
       IF SubStr(aInd[SR_INDEXMAN_IDXKEY], 4, 1) == "@"
          IF ISORACLE()
@@ -1149,17 +1149,17 @@ METHOD SR_WORKAREA:LoadRegisteredTags()
          lCDXCompat := .T.
       ENDIF
       cLast := aInd[SR_INDEXMAN_IDXNAME]
-   NEXT
+   Next
 
    IF SR_GetlUseDBCatalogs()
       aRet := {}
-      SWITCH ::oSql:nSystemID
-      CASE SQLRDD_RDBMS_IBMDB2
+      Switch ::oSql:nSystemID
+      Case SQLRDD_RDBMS_IBMDB2
          ::oSql:Exec("SELECT NAME, COLNAMES FROM SYSIBM.SYSINDEXES WHERE CREATOR != 'SYSIBM' AND TBNAME = '" + ::cFileName + "' ORDER BY 1", .F., .T., @aRet)
-         FOR EACH aInd IN aRet
+         For Each aInd In aRet
             aInd[1] := Upper(RTrim(aInd[1]))
             IF Right(aInd[1], 4) == "_UNQ"
-               LOOP
+               Loop
             ENDIF
             aCols := hb_atokens(AllTrim(aInd[2]), "+")
             ADel(aCols, 1)
@@ -1169,17 +1169,17 @@ METHOD SR_WORKAREA:LoadRegisteredTags()
             aThisIndex[SR_INDEXMAN_SIGNATURE] := "DBCATALOG"
             aThisIndex[SR_INDEXMAN_IDXNAME] := aInd[1]
             aThisIndex[SR_INDEXMAN_IDXKEY] := ""
-            FOR i := 1 TO Len(aCols)
+            For i := 1 To Len(aCols)
                IF AllTrim(aCols[i]) == ::cRecnoName .OR. AllTrim(aCols[i]) == "R_E_C_N_O_" .AND. Len(aCols) == 1
-                  EXIT
+                  Exit
                ENDIF
                aThisIndex[SR_INDEXMAN_IDXKEY] += IIf(i > 1, "," + Chr(34), Chr(34)) + AllTrim(aCols[i]) + Chr(34)
                IF AllTrim(aCols[i]) == ::cRecnoName .OR. AllTrim(aCols[i]) == "R_E_C_N_O_"
-                  EXIT
+                  Exit
                ENDIF
-            NEXT i
+            Next i
             IF Empty(aThisIndex[SR_INDEXMAN_IDXKEY])
-               EXIT
+               Exit
             ENDIF
             aThisIndex[SR_INDEXMAN_FOR_EXPRESS] := ""
             aThisIndex[SR_INDEXMAN_COLUMNS] := ""
@@ -1190,38 +1190,38 @@ METHOD SR_WORKAREA:LoadRegisteredTags()
             aThisIndex[SR_INDEXMAN_FOR_COLPOS] := 0
 
             AAdd(::aIndexMgmnt, aThisIndex)
-         NEXT
-         EXIT
-      CASE SQLRDD_RDBMS_MYSQL
-      CASE SQLRDD_RDBMS_MARIADB
+         Next
+         Exit
+      Case SQLRDD_RDBMS_MYSQL
+      Case SQLRDD_RDBMS_MARIADB
          aRet := {}
          ::oSql:Exec("show index from " + ::cFileName, .F., .T., @aRet)
 
          aCols := {}
-         FOR EACH aInd IN aRet
+         For Each aInd In aRet
             IF (npos := AScan(aCols, {|x|x[1] == aInd[3]})) == 0
                AAdd(aCols, {aInd[3], ""})
             ENDIF
             HB_SYMBOL_UNUSED(npos)
-         NEXT
+         Next
 
-         FOR EACH aInd IN aCols
+         For Each aInd In aCols
 
            clast := aInd[1]
            cind := ""
 
-           FOR EACH citem IN aret
+           For Each citem In aret
               IF citem[3] == clast
                  cind += AllTrim(citem[5]) + ","
               ENDIF
-           NEXT
+           Next
 
            cind := SubStr(cind, 1, Len(cind) - 1) // remove ","
            aInd[2] := Upper(cind)
 
-         NEXT
+         Next
 
-         FOR EACH aInd IN aCols
+         For Each aInd In aCols
 
             IF Asc(Right(AllTrim(aInd[2]), 1)) == 0
                aInd[2] := SubStr(aInd[2], 1, Len(AllTrim(aInd[2])) - 1)
@@ -1234,17 +1234,17 @@ METHOD SR_WORKAREA:LoadRegisteredTags()
             aThisIndex[SR_INDEXMAN_SIGNATURE] := "DBCATALOG"
             aThisIndex[SR_INDEXMAN_IDXNAME] := RTrim(aInd[1])
             aThisIndex[SR_INDEXMAN_IDXKEY] := ""
-            FOR i := 1 TO Len(aCols)
+            For i := 1 To Len(aCols)
                IF ( AllTrim(aCols[i]) == ::cRecnoName .OR. AllTrim(aCols[i]) == "R_E_C_N_O_") .AND. Len(aCols) == 1
-                  EXIT
+                  Exit
                ENDIF
                aThisIndex[SR_INDEXMAN_IDXKEY] += IIf(i > 1, "," + Chr(34), Chr(34)) + AllTrim(aCols[i]) + Chr(34)
                IF AllTrim(aCols[i]) == ::cRecnoName .OR. AllTrim(aCols[i]) == "R_E_C_N_O_"
-                  EXIT
+                  Exit
                ENDIF
-            NEXT i
+            Next i
             IF Empty(aThisIndex[SR_INDEXMAN_IDXKEY]) .AND. Len(::aIndexMgmnt) > 0
-               EXIT
+               Exit
             ENDIF
             IF !Empty(aThisIndex[SR_INDEXMAN_IDXKEY])
                aThisIndex[SR_INDEXMAN_FOR_EXPRESS] := ""
@@ -1256,44 +1256,44 @@ METHOD SR_WORKAREA:LoadRegisteredTags()
                aThisIndex[SR_INDEXMAN_FOR_COLPOS] := 0
                AAdd(::aIndexMgmnt, aThisIndex)
             ENDIF
-         NEXT
+         Next
 
-         EXIT
+         Exit
 
-      CASE SQLRDD_RDBMS_SYBASE
-         EXIT
+      Case SQLRDD_RDBMS_SYBASE
+         Exit
 
-      CASE SQLRDD_RDBMS_POSTGR
+      Case SQLRDD_RDBMS_POSTGR
          ::oSql:oSqlTransact:Exec("SELECT DISTINCT cls.oid, cls.relname as idxname FROM pg_index idx JOIN pg_class cls ON cls.oid=indexrelid JOIN pg_class tab ON tab.oid=indrelid WHERE tab.relname = '" + Lower(::cFileName) + "' order by idxname", .F., .T., @aRet)
          ::oSql:oSqlTransact:Commit()
-         FOR EACH aInd IN aRet
+         For Each aInd In aRet
             aThisIndex := Array(SR_INDEXMAN_SIZE)
             aThisIndex[SR_INDEXMAN_TABLE] := ::cFileName
             aThisIndex[SR_INDEXMAN_SIGNATURE] := "DBCATALOG"
             aThisIndex[SR_INDEXMAN_IDXNAME] := Upper(RTrim(aInd[2]))
 
             IF Right(aThisIndex[SR_INDEXMAN_IDXNAME], 4) == "_UNQ"
-               LOOP
+               Loop
             ENDIF
 
             aThisIndex[SR_INDEXMAN_IDXKEY] := ""
             aCols := {}
-            FOR i := 1 TO 20
+            For i := 1 To 20
                ::oSql:oSqlTransact:Exec("SELECT pg_get_indexdef(" + Str(aInd[1]) + "," + Str(i, 2) + ",true)", .F., .T., @aCols)
                ::oSql:oSqlTransact:Commit()
                IF Len(aCols) > 0 .AND. !Empty(aCols[1, 1])
                   aCols[1, 1] := Upper(AllTrim(aCols[1, 1]))
                   IF aCols[1, 1] == ::cRecnoName .OR. aCols[1, 1] == "R_E_C_N_O_" .AND. i == 1
-                     EXIT
+                     Exit
                   ENDIF
                   aThisIndex[SR_INDEXMAN_IDXKEY] += IIf(i > 1, "," + Chr(34), Chr(34)) + aCols[1, 1] + Chr(34)
                   IF aCols[1, 1] == ::cRecnoName .OR. aCols[1, 1] == "R_E_C_N_O_"
-                     EXIT
+                     Exit
                   ENDIF
                ELSE
-                  EXIT
+                  Exit
                ENDIF
-            NEXT i
+            Next i
             IF !Empty(aThisIndex[SR_INDEXMAN_IDXKEY])
                aThisIndex[SR_INDEXMAN_FOR_EXPRESS] := ""
                aThisIndex[SR_INDEXMAN_COLUMNS] := ""
@@ -1304,33 +1304,33 @@ METHOD SR_WORKAREA:LoadRegisteredTags()
                aThisIndex[SR_INDEXMAN_FOR_COLPOS] := 0
                AAdd(::aIndexMgmnt, aThisIndex)
             ENDIF
-         NEXT
-         EXIT
+         Next
+         Exit
 
-      CASE SQLRDD_RDBMS_ORACLE
+      Case SQLRDD_RDBMS_ORACLE
          ::oSql:Exec("select index_name, column_name, column_position from user_ind_columns where table_name = '" + ::cFileName + "' and index_name not like 'X_WA_Sys%' order by 1, 3", .F., .T., @aRet)
          IF Len(aRet) > 0
             cLast := aRet[1, 1]
             aCols := {}
-            FOR EACH aInd IN aRet
+            For Each aInd In aRet
                IF aInd[1] == cLast
                   AAdd(aCols, aInd[2])
-                  LOOP
+                  Loop
                ENDIF
                aThisIndex := Array(SR_INDEXMAN_SIZE)
                aThisIndex[SR_INDEXMAN_TABLE] := ::cFileName
                aThisIndex[SR_INDEXMAN_SIGNATURE] := "DBCATALOG"
                aThisIndex[SR_INDEXMAN_IDXNAME] := RTrim(cLast)
                aThisIndex[SR_INDEXMAN_IDXKEY] := ""
-               FOR i := 1 TO Len(aCols)
+               For i := 1 To Len(aCols)
                   IF AllTrim(aCols[i]) == ::cRecnoName .OR. AllTrim(aCols[i]) == "R_E_C_N_O_" .AND. Len(aCols) == 1
-                     EXIT
+                     Exit
                   ENDIF
                   aThisIndex[SR_INDEXMAN_IDXKEY] += IIf(i > 1, "," + Chr(34), Chr(34)) + AllTrim(aCols[i]) + Chr(34)
                   IF AllTrim(aCols[i]) == ::cRecnoName .OR. AllTrim(aCols[i]) == "R_E_C_N_O_"
-                     EXIT
+                     Exit
                   ENDIF
-               NEXT i
+               Next i
                IF !Empty(aThisIndex[SR_INDEXMAN_IDXKEY]) .AND. Right(RTrim(cLast), 4) != "_UNQ"
                   aThisIndex[SR_INDEXMAN_FOR_EXPRESS] := ""
                   aThisIndex[SR_INDEXMAN_COLUMNS] := ""
@@ -1343,22 +1343,22 @@ METHOD SR_WORKAREA:LoadRegisteredTags()
                ENDIF
                cLast := aInd[1]
                aCols := {aInd[2]}
-            NEXT
+            Next
 
             aThisIndex := Array(SR_INDEXMAN_SIZE)
             aThisIndex[SR_INDEXMAN_TABLE] := ::cFileName
             aThisIndex[SR_INDEXMAN_SIGNATURE] := "DBCATALOG"
             aThisIndex[SR_INDEXMAN_IDXNAME] := RTrim(cLast)
             aThisIndex[SR_INDEXMAN_IDXKEY] := ""
-            FOR i := 1 TO Len(aCols)
+            For i := 1 To Len(aCols)
                IF AllTrim(aCols[i]) == ::cRecnoName .OR. AllTrim(aCols[i]) == "R_E_C_N_O_" .AND. Len(aCols) == 1
-                  EXIT
+                  Exit
                ENDIF
                aThisIndex[SR_INDEXMAN_IDXKEY] += IIf(i > 1, "," + Chr(34), Chr(34)) + AllTrim(aCols[i]) + Chr(34)
                IF AllTrim(aCols[i]) == ::cRecnoName .OR. AllTrim(aCols[i]) == "R_E_C_N_O_"
-                  EXIT
+                  Exit
                ENDIF
-            NEXT i
+            Next i
             IF !Empty(aThisIndex[SR_INDEXMAN_IDXKEY]) .AND. Right(RTrim(cLast), 4) != "_UNQ"
                aThisIndex[SR_INDEXMAN_FOR_EXPRESS] := ""
                aThisIndex[SR_INDEXMAN_COLUMNS] := ""
@@ -1375,12 +1375,12 @@ METHOD SR_WORKAREA:LoadRegisteredTags()
             ENDIF
 
          ENDIF
-         EXIT
-      CASE SQLRDD_RDBMS_MSSQL7
-      CASE SQLRDD_RDBMS_AZURE
+         Exit
+      Case SQLRDD_RDBMS_MSSQL7
+      Case SQLRDD_RDBMS_AZURE
          ::oSql:Exec("sp_helpindex " + ::cFileName, .F., .T., @aRet)
 
-         FOR EACH aInd IN aRet
+         For Each aInd In aRet
             IF Asc(Right(AllTrim(aInd[3]), 1)) == 0
                aInd[3] := SubStr(aInd[3], 1, Len(AllTrim(aInd[3])) - 1)
             ENDIF
@@ -1391,17 +1391,17 @@ METHOD SR_WORKAREA:LoadRegisteredTags()
             aThisIndex[SR_INDEXMAN_SIGNATURE] := "DBCATALOG"
             aThisIndex[SR_INDEXMAN_IDXNAME] := RTrim(aInd[1])
             aThisIndex[SR_INDEXMAN_IDXKEY] := ""
-            FOR i := 1 TO Len(aCols)
+            For i := 1 To Len(aCols)
                IF (AllTrim(aCols[i]) == ::cRecnoName .OR. AllTrim(aCols[i]) == "R_E_C_N_O_") .AND. Len(aCols) == 1
-                  EXIT
+                  Exit
                ENDIF
                aThisIndex[SR_INDEXMAN_IDXKEY] += IIf(i > 1, "," + Chr(34), Chr(34)) + AllTrim(aCols[i]) + Chr(34)
                IF AllTrim(aCols[i]) == ::cRecnoName .OR. AllTrim(aCols[i]) == "R_E_C_N_O_"
-                  EXIT
+                  Exit
                ENDIF
-            NEXT i
+            Next i
             IF Empty(aThisIndex[SR_INDEXMAN_IDXKEY]) .AND. Len(::aIndexMgmnt) > 0
-               EXIT
+               Exit
             ENDIF
             IF       !Empty(aThisIndex[SR_INDEXMAN_IDXKEY]) ;
                .AND. Right(aThisIndex[SR_INDEXMAN_IDXNAME], 4) != "_UNQ" ;
@@ -1415,8 +1415,8 @@ METHOD SR_WORKAREA:LoadRegisteredTags()
                aThisIndex[SR_INDEXMAN_FOR_COLPOS] := 0
                AAdd(::aIndexMgmnt, aThisIndex)
             ENDIF
-         NEXT
-      ENDSWITCH
+         Next
+      EndSwitch
    ENDIF
 
    IF !lCDXCompat
@@ -1427,113 +1427,113 @@ METHOD SR_WORKAREA:LoadRegisteredTags()
 //   ::aConstrMgmnt := {}
 //   ::oSql:Exec("SELECT SOURCETABLE_ , SOURCECOLUMNS_, CONSTRTYPE_, TARGETTABLE_, TARGETCOLUMNS_, CONSTRNAME_ FROM " + SR_GetToolsOwner() + "SR_MGMNTCONSTRAINTS WHERE SOURCETABLE_ = '" + Upper(::cFileName) + "' ORDER BY CONSTRNAME_", .F., .T., @::aConstrMgmnt)
 
-RETURN NIL
+Return NIL
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_WORKAREA:SetColPK(cColName)
 
-   LOCAL nPos := AScan(::aNames, {|x|x == Upper(cColName)})
+   Local nPos := AScan(::aNames, {|x|x == Upper(cColName)})
 
    IF nPos > 0
       ::nPosCOlPK := nPos
       ::cColPK := Upper(cColName)
    ENDIF
 
-RETURN ::cColPK
+Return ::cColPK
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_WORKAREA:DisableHistoric()
 
-   LOCAL i
+   Local i
 
    ::lHistEnable := .F.
-   FOR i := 1 TO Len(::aIndex)
+   For i := 1 To Len(::aIndex)
       ::aIndex[i, SR_AINDEX_ORDER_SKIP_UP] := NIL
       ::aIndex[i, SR_AINDEX_ORDER_SKIP_DOWN] := NIL
-   NEXT i
+   Next i
 
-RETURN NIL
+Return NIL
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_WORKAREA:EnableHistoric()
 
-   LOCAL i
+   Local i
 
    ::lHistEnable := .T.
-   FOR i := 1 TO Len(::aIndex)
+   For i := 1 To Len(::aIndex)
       ::aIndex[i, SR_AINDEX_ORDER_SKIP_UP] := NIL
       ::aIndex[i, SR_AINDEX_ORDER_SKIP_DOWN] := NIL
-   NEXT i
+   Next i
 
-RETURN NIL
+Return NIL
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_WORKAREA:GetNextRecordNumber()
 
-   LOCAL nRet
-   LOCAL aRet
+   Local nRet
+   Local aRet
 
    IF ::lQuickAppend
-      RETURN ::aInfo[SR_AINFO_RCOUNT] + 1
+      Return ::aInfo[SR_AINFO_RCOUNT] + 1
    ENDIF
 
    IF !::oSql:lUseSequences .OR. !::lUseSequences
       nRet := Eval(SR_GetNextRecordBlock(), Self)
    ELSE
-      SWITCH ::oSql:nSystemID
-      CASE SQLRDD_RDBMS_INGRES
+      Switch ::oSql:nSystemID
+      Case SQLRDD_RDBMS_INGRES
          aRet := {}
          ::oSql:Exec("SELECT SQ_" + ::cFileName + ".nextval", .F., .T., @aRet)
          IF Len(aRet) > 0
             nRet := aRet[1, 1]
          ENDIF
-         EXIT
-      CASE SQLRDD_RDBMS_FIREBR
+         Exit
+      Case SQLRDD_RDBMS_FIREBR
          aRet := {}
          ::oSql:Exec("SELECT gen_id(" + ::cFileName + ",1) FROM RDB$DATABASE", .F., .T., @aRet)
          IF Len(aRet) > 0
             nRet := aRet[1, 1]
          ENDIF
-         EXIT
+         Exit
       SR_OTHERWISE
          nRet := ::aInfo[SR_AINFO_RCOUNT] + 1
-      ENDSWITCH
+      EndSwitch
    ENDIF
 
-RETURN nRet
+Return nRet
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_WORKAREA:ParseIndexColInfo(cSQL)
 
-   LOCAL i
-   LOCAL nLen
-   LOCAL aQuot
-   LOCAL cOut := ""
-   LOCAL nIndexCol
-   LOCAL cFieldName
-   LOCAL cType
-   LOCAL lNull
+   Local i
+   Local nLen
+   Local aQuot
+   Local cOut := ""
+   Local nIndexCol
+   Local cFieldName
+   Local cType
+   Local lNull
 
    IF ::aInfo[SR_AINFO_INDEXORD] == 0
-      RETURN cSQL
+      Return cSQL
    ENDIF
 
    nLen := Len(::aIndex[::aInfo[SR_AINFO_INDEXORD], SR_AINDEX_INDEX_FIELDS])
    aQuot := Array(nLen)
 
-   FOR i := 1 TO nLen
+   For i := 1 To nLen
       aQuot[i] := ::QuotedNull(::aLocalBuffer[::aIndex[::aInfo[SR_AINFO_INDEXORD], SR_AINDEX_INDEX_FIELDS, i, 2]], .T., , , , ::aFields[::aIndex[::aInfo[SR_AINFO_INDEXORD], SR_AINDEX_INDEX_FIELDS, i, 2], SR_FIELD_NULLABLE])
-   NEXT i
+   Next i
 
    nLen := Len(cSql)
    cOut := Left(cSql, 11)
 
-   FOR i := 12 TO nLen
+   For i := 12 To nLen
       IF SubStr(cSql, i, 1) == "@"
 
          nIndexCol := Val(SubStr(cSql, i + 2, 1)) + 1  // This is ZERO-base
@@ -1546,123 +1546,123 @@ METHOD SR_WORKAREA:ParseIndexColInfo(cSQL)
 
                cFieldName := "A." + SR_DBQUALIFY(::aNames[::aIndex[::aInfo[SR_AINFO_INDEXORD], SR_AINDEX_INDEX_FIELDS, nIndexCol, 2]], ::oSql:nSystemID)
 
-               SWITCH SubStr(cSql, i + 1, 1)
-               CASE "1"  // >
+               Switch SubStr(cSql, i + 1, 1)
+               Case "1"  // >
                   cOut := ShiftLeftAddParentesis(cOut) + " IS NOT NULL AND " + cFieldName + " > 0 )"
-                  EXIT
-               CASE "2"  // =
+                  Exit
+               Case "2"  // =
                   cOut := ShiftLeftAddParentesis(cOut) + " IS NULL OR " + cFieldName + " = 0 )"
-                  EXIT
-               CASE "3"  // >=
+                  Exit
+               Case "3"  // >=
                   cOut := ShiftLeftAddParentesis(cOut) + " IS NULL OR " + cFieldName + " >= 0 )"
-                  EXIT
-               CASE "4"  // <
+                  Exit
+               Case "4"  // <
                   cOut := ShiftLeftAddParentesis(cOut) + " IS NOT NULL AND " + cFieldName + " < 0 )"
-                  EXIT
-               CASE "6"  // <=
+                  Exit
+               Case "6"  // <=
                   cOut := ShiftLeftAddParentesis(cOut) + " IS NULL OR " + cFieldName + " < 0 )"
-               ENDSWITCH
+               EndSwitch
             ELSE
-               SWITCH SubStr(cSql, i + 1, 1)
-               CASE "1"  // >
+               Switch SubStr(cSql, i + 1, 1)
+               Case "1"  // >
                   cOut += "IS NOT NULL"
-                  EXIT
-               CASE "2"  // =
+                  Exit
+               Case "2"  // =
                   cOut += "IS NULL"
-                  EXIT
-               CASE "3"  // >=
+                  Exit
+               Case "3"  // >=
                   cOut := ShiftLeft(cOut) + " 1 = 1 "
-                  EXIT
-               CASE "4"  // <
+                  Exit
+               Case "4"  // <
                   cOut := ShiftLeft(cOut) + " 1 = 0 "
-                  EXIT
-               CASE "6"  // <=
+                  Exit
+               Case "6"  // <=
                   cOut += " IS NULL"
-               ENDSWITCH
+               EndSwitch
             ENDIF
          ELSE
             lNull := ::aFields[::aIndex[::aInfo[SR_AINFO_INDEXORD], SR_AINDEX_INDEX_FIELDS, nIndexCol, 2], SR_FIELD_NULLABLE]
 
-            SWITCH SubStr(cSql, i + 1, 1)
-            CASE "1"  // >
+            Switch SubStr(cSql, i + 1, 1)
+            Case "1"  // >
                cOut += " > " + aQuot[nIndexCol]
-               EXIT
-            CASE "2"  // =
+               Exit
+            Case "2"  // =
                cOut += " = " + aQuot[nIndexCol]
-               EXIT
-            CASE "3"  // >=
+               Exit
+            Case "3"  // >=
                cOut += " >= " + aQuot[nIndexCol]
-               EXIT
-            CASE "4"  // <
+               Exit
+            Case "4"  // <
                IF lNull
                   cFieldName := "A." + SR_DBQUALIFY(::aNames[::aIndex[::aInfo[SR_AINFO_INDEXORD], SR_AINDEX_INDEX_FIELDS, nIndexCol, 2]], ::oSql:nSystemID)
                   cOut := ShiftLeftAddParentesis(cOut) + " < " + aQuot[nIndexCol] + " OR " + cFieldName + " IS NULL )"
                ELSE
                   cOut += " < " + aQuot[nIndexCol]
                ENDIF
-               EXIT
-            CASE "6"  // <=
+               Exit
+            Case "6"  // <=
                IF lNull
                   cFieldName := "A." + SR_DBQUALIFY(::aNames[::aIndex[::aInfo[SR_AINFO_INDEXORD], SR_AINDEX_INDEX_FIELDS, nIndexCol, 2]], ::oSql:nSystemID)
                   cOut := ShiftLeftAddParentesis(cOut) + " <= " + aQuot[nIndexCol] + " OR " + cFieldName + " IS NULL )"
                ELSE
                   cOut += " <= " + aQuot[nIndexCol]
                ENDIF
-            ENDSWITCH
+            EndSwitch
          ENDIF
          i += 2
       ELSE
          cOut += SubStr(cSql, i, 1)
       ENDIF
-   NEXT i
+   Next i
 
-RETURN cOut
+Return cOut
 
 //----------------------------------------------------------------------------//
 
-STATIC FUNCTION ShiftLeft(cSql)
+Static Function ShiftLeft(cSql)
 
-   LOCAL i := Len(cSql)
+   Local i := Len(cSql)
 
-   DO WHILE SubStr(cSql, i, 1) == " "
+   Do While SubStr(cSql, i, 1) == " "
       i--
-   ENDDO
-   DO WHILE SubStr(cSql, i, 1) != " "
+   EndDo
+   Do While SubStr(cSql, i, 1) != " "
       i--
-   ENDDO
+   EndDo
    cSql := SubStr(cSql, 1, i)
 
-RETURN cSql
+Return cSql
 
 //----------------------------------------------------------------------------//
 
-STATIC FUNCTION ShiftLeftAddParentesis(cSql)
+Static Function ShiftLeftAddParentesis(cSql)
 
-   LOCAL i := Len(cSql)
+   Local i := Len(cSql)
 
-   DO WHILE SubStr(cSql, i, 1) == " "
+   Do While SubStr(cSql, i, 1) == " "
       i--
-   ENDDO
-   DO WHILE SubStr(cSql, i, 1) != " "
+   EndDo
+   Do While SubStr(cSql, i, 1) != " "
       i--
-   ENDDO
+   EndDo
    cSql := SubStr(cSql, 1, i) + "(" + SubStr(cSql, i)
    i := Len(cSql)
-   DO WHILE SubStr(cSql, i, 1) == " "
+   Do While SubStr(cSql, i, 1) == " "
       i--
-   ENDDO
+   EndDo
 
-RETURN cSql
+Return cSql
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_WORKAREA:sqlKeyCount(lFilters)
 
-   LOCAL nRet := 0
-   LOCAL aRet := {}
-   LOCAL lDeleteds
-   LOCAL cSql
-   LOCAL cRet := ""
+   Local nRet := 0
+   Local aRet := {}
+   Local lDeleteds
+   Local cSql
+   Local cRet := ""
 
    HB_SYMBOL_UNUSED(cRet)
 
@@ -1697,7 +1697,7 @@ METHOD SR_WORKAREA:sqlKeyCount(lFilters)
       nRet := Len(::aCache)
    ENDIF
 
-RETURN nRet
+Return nRet
 
 //----------------------------------------------------------------------------//
 
@@ -1745,30 +1745,30 @@ METHOD SR_WORKAREA:IncludeAllMethods()
 
    SR_Serialize1()
 
-RETURN NIL
+Return NIL
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_WORKAREA:LockTable(lCheck4ExcLock, lFLock)
 
-   LOCAL lRet := .T.
-   LOCAL i
+   Local lRet := .T.
+   Local i
 
    IF AScan(::aExclusive, {|x|x[2] == ::cFileName}) > 0 // Table already exclusive by this application instance
-      RETURN .T.
+      Return .T.
    ENDIF
 
    DEFAULT lCheck4ExcLock TO .T.
    DEFAULT lFLock TO .F.
 
-   SWITCH ::oSql:nSystemID
+   Switch ::oSql:nSystemID
 
-   CASE SQLRDD_RDBMS_MSSQL7
-   CASE SQLRDD_RDBMS_ORACLE
-   CASE SQLRDD_RDBMS_POSTGR
-   CASE SQLRDD_RDBMS_AZURE
+   Case SQLRDD_RDBMS_MSSQL7
+   Case SQLRDD_RDBMS_ORACLE
+   Case SQLRDD_RDBMS_POSTGR
+   Case SQLRDD_RDBMS_AZURE
 
-      FOR i := 1 TO SR_LOCKTABLE_TRIES
+      For i := 1 To SR_LOCKTABLE_TRIES
 
          IF lCheck4ExcLock
 
@@ -1801,44 +1801,44 @@ METHOD SR_WORKAREA:LockTable(lCheck4ExcLock, lFLock)
          ENDIF
 
          IF lRet
-            EXIT
+            Exit
          ENDIF
 
          Inkey(0.5) // wait .5 seconds before trying again
-      NEXT i
+      Next i
 
-   ENDSWITCH
+   EndSwitch
 
    IF !lCheck4ExcLock .AND. lRet
       ::lTableLocked := .T.
       AAdd(::aExclusive, {::nThisArea, ::cFileName})
    ENDIF
 
-RETURN lRet
+Return lRet
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_WORKAREA:UnlockTable(lClosing)
 
-   LOCAL nPos
+   Local nPos
 
    IF AScan(::aExclusive, {|x|x[1] == ::nThisArea}) == 0
-      RETURN .T.
+      Return .T.
    ENDIF
 
    DEFAULT lClosing TO .F.
 
    IF !lClosing .AND. !::aInfo[SR_AINFO_SHARED]
-      RETURN .F. // USE EXCLUSIVE cannot be released until file is closed
+      Return .F. // USE EXCLUSIVE cannot be released until file is closed
    ENDIF
 
-   SWITCH ::oSql:nSystemID
-   CASE SQLRDD_RDBMS_MSSQL7
-   CASE SQLRDD_RDBMS_ORACLE
-   CASE SQLRDD_RDBMS_POSTGR
-   CASE SQLRDD_RDBMS_AZURE
+   Switch ::oSql:nSystemID
+   Case SQLRDD_RDBMS_MSSQL7
+   Case SQLRDD_RDBMS_ORACLE
+   Case SQLRDD_RDBMS_POSTGR
+   Case SQLRDD_RDBMS_AZURE
       SR_ReleaseLocks({SR_EXCLUSIVE_TABLE_LOCK_SIGN + Upper(::cFileName), SR_FLOCK_TABLE_LOCK_SIGN + Upper(::cFileName)}, ::oSql)
-   ENDSWITCH
+   EndSwitch
 
    ::lTableLocked := .F.
    nPos := AScan(::aExclusive, {|x|x[1] == ::nThisArea})
@@ -1848,43 +1848,43 @@ METHOD SR_WORKAREA:UnlockTable(lClosing)
       ASize(::aExclusive, Len(::aExclusive) - 1)
    ENDIF
 
-RETURN .T.
+Return .T.
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_WORKAREA:SetQuickAppend(l)
 
-   LOCAL lOld := ::lQuickAppend
+   Local lOld := ::lQuickAppend
 
    ::lQuickAppend := l
 
-RETURN lOld
+Return lOld
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_WORKAREA:LineCount(lMsg)
 
-   LOCAL nRet := 0
-   LOCAL aRet := {}
+   Local nRet := 0
+   Local aRet := {}
 
    DEFAULT lMsg TO .T.
 
    IF ::lISAM
 
       IF SR_GetnLineCountResult() == 0
-         SWITCH ::oSql:nSystemID
-         CASE SQLRDD_RDBMS_POSTGR
+         Switch ::oSql:nSystemID
+         Case SQLRDD_RDBMS_POSTGR
             ::oSql:Exec("SELECT " + SR_DBQUALIFY(::cRecnoName, SQLRDD_RDBMS_POSTGR) + " FROM " + ::cQualifiedTableName + " ORDER BY " + SR_DBQUALIFY(::cRecnoName, ::oSql:nSystemID) + " DESC LIMIT 1" + IIf(::oSql:lComments, " /* Counting Records */", ""), lMsg, .T., @aRet)
-            EXIT
-         CASE SQLRDD_RDBMS_FIREBR
+            Exit
+         Case SQLRDD_RDBMS_FIREBR
             ::oSql:Exec("SELECT gen_id(" + ::cFileName + ",0) FROM RDB$DATABASE", .F., .T., @aRet)
-            EXIT
-         CASE SQLRDD_RDBMS_CACHE
+            Exit
+         Case SQLRDD_RDBMS_CACHE
             ::oSql:Exec("SELECT TOP 1 " + SR_DBQUALIFY(::cRecnoName, SQLRDD_RDBMS_CACHE) + " FROM " + ::cOwner + ::cFileName + " ORDER BY " + SR_DBQUALIFY(::cRecnoName, ::oSql:nSystemID) + " DESC", lMsg, .T., @aRet)
-            EXIT
+            Exit
          SR_OTHERWISE
            ::oSql:Exec("SELECT MAX( " + SR_DBQUALIFY(::cRecnoName, ::oSql:nSystemID) + " ) FROM " + ::cQualifiedTableName + IIf(::oSql:lComments, " /* Counting Records */", ""), lMsg, .T., @aRet)
-         ENDSWITCH
+         EndSwitch
 
          IF Len(aRet) > 0 .AND. !HB_IsNumeric(aRet[1, 1])
             ::oSql:Exec("SELECT COUNT( " + SR_DBQUALIFY(::cRecnoName, ::oSql:nSystemID) + " ) FROM " + ::cQualifiedTableName + IIf(::oSql:lComments, " /* Counting Records */", ""), lMsg, .T., @aRet)
@@ -1912,30 +1912,30 @@ METHOD SR_WORKAREA:LineCount(lMsg)
       ::aInfo[SR_AINFO_EOF] := .T.
    ENDIF
 
-RETURN nRet
+Return nRet
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_WORKAREA:sqlOpenAllIndexes()
 
-   LOCAL i
-   LOCAL aCols
-   LOCAL cOrdName
-   LOCAL nPos
-   LOCAL nInd
-   LOCAL cXBase
-   LOCAL cCol
-   LOCAL nPosAt
-   LOCAL cSqlA
-   LOCAL cSqlD
-   LOCAL cColumns
-   LOCAL lSyntheticVirtual := .F.
-   LOCAL cPhysicalVIndexName
-   LOCAL uComp
+   Local i
+   Local aCols
+   Local cOrdName
+   Local nPos
+   Local nInd
+   Local cXBase
+   Local cCol
+   Local nPosAt
+   Local cSqlA
+   Local cSqlD
+   Local cColumns
+   Local lSyntheticVirtual := .F.
+   Local cPhysicalVIndexName
+   Local uComp
 
    ASize(::aIndex, Len(::aIndexMgmnt))
 
-   FOR nInd := 1 TO Len(::aIndexMgmnt)
+   For nInd := 1 To Len(::aIndexMgmnt)
 
       IF !Empty(::aIndexMgmnt[nInd, SR_INDEXMAN_COLUMNS])
          aCols := {"INDKEY_" + AllTrim(::aIndexMgmnt[nInd, SR_INDEXMAN_COLUMNS])}
@@ -1964,7 +1964,7 @@ METHOD SR_WORKAREA:sqlOpenAllIndexes()
       ::aIndex[nInd] := {"", "", {}, "", "", "", NIL, NIL, cOrdName, cColumns, , , , , , 0, SubStr(::aIndexMgmnt[nInd, SR_INDEXMAN_SIGNATURE], 19, 1) == "D", cPhysicalVIndexName, , , ::aIndexMgmnt[nInd, SR_INDEXMAN_IDXNAME]}
       ::aIndex[nInd, SR_AINDEX_INDEX_FIELDS] := Array(Len(aCols))
 
-      FOR i := 1 TO Len(aCols)
+      For i := 1 To Len(aCols)
 
          IF HB_IsChar(aCols[i]) .AND. "(" $ aCols[i]
 
@@ -1974,7 +1974,7 @@ METHOD SR_WORKAREA:sqlOpenAllIndexes()
                ::RunTimeErr("18", SR_Msg(18) + aCols[i] + " Table : " + ::cFileName + ;
                   " (index uses a PostgreSQL expression key;" + ;
                   " it can only be opened on a PostgreSQL connection)")
-               RETURN 0    // error exit
+               Return 0    // error exit
             ENDIF
 
             uComp := ::BuildIndexComponent(aCols[i])
@@ -1989,12 +1989,12 @@ METHOD SR_WORKAREA:sqlOpenAllIndexes()
                ENDIF
                cXBase += uComp[SR_IDXFLD_NAME] + " + "
                ::aIndex[nInd, SR_AINDEX_INDEX_FIELDS, i] := uComp
-               LOOP
+               Loop
             ELSEIF HB_IsChar(uComp)
                aCols[i] := uComp       // STR()/DTOS() map to the plain column
             ELSE
                ::RunTimeErr("18", SR_Msg(18) + aCols[i] + " Table : " + ::cFileName)
-               RETURN 0    // error exit
+               Return 0    // error exit
             ENDIF
 
          ENDIF
@@ -2007,16 +2007,16 @@ METHOD SR_WORKAREA:sqlOpenAllIndexes()
             cCol := SubStr(aCols[i], 1, nPosAt)
          ENDIF
 
-         SWITCH ::oSql:nSystemID
-         CASE SQLRDD_RDBMS_ORACLE
-         CASE SQLRDD_RDBMS_FIREBR
-         CASE SQLRDD_RDBMS_FIREBR3
-         CASE SQLRDD_RDBMS_FIREBR4
-         CASE SQLRDD_RDBMS_FIREBR5
+         Switch ::oSql:nSystemID
+         Case SQLRDD_RDBMS_ORACLE
+         Case SQLRDD_RDBMS_FIREBR
+         Case SQLRDD_RDBMS_FIREBR3
+         Case SQLRDD_RDBMS_FIREBR4
+         Case SQLRDD_RDBMS_FIREBR5
             cSqlA += " A." + SR_DBQUALIFY(cCol, ::oSql:nSystemID) + " NULLS FIRST,"
             cSqlD += " A." + SR_DBQUALIFY(cCol, ::oSql:nSystemID) + " DESC NULLS LAST,"
-            EXIT
-         CASE SQLRDD_RDBMS_IBMDB2
+            Exit
+         Case SQLRDD_RDBMS_IBMDB2
             IF "08.0" $ ::oSql:cSystemVers .AND. (!"08.00" $ ::oSql:cSystemVers)
                cSqlA += " A." + SR_DBQUALIFY(cCol, ::oSql:nSystemID) + " NULLS FIRST,"
                cSqlD += " A." + SR_DBQUALIFY(cCol, ::oSql:nSystemID) + " DESC NULLS LAST,"
@@ -2024,8 +2024,8 @@ METHOD SR_WORKAREA:sqlOpenAllIndexes()
                cSqlA += " A." + SR_DBQUALIFY(cCol, ::oSql:nSystemID) + ","
                cSqlD += " A." + SR_DBQUALIFY(cCol, ::oSql:nSystemID) + " DESC,"
             ENDIF
-            EXIT
-         CASE SQLRDD_RDBMS_POSTGR
+            Exit
+         Case SQLRDD_RDBMS_POSTGR
             IF ::osql:lPostgresql8
                cSqlA += " A." + SR_DBQUALIFY(cCol, ::oSql:nSystemID) + " NULLS FIRST,"
                cSqlD += " A." + SR_DBQUALIFY(cCol, ::oSql:nSystemID) + " DESC NULLS LAST,"
@@ -2033,44 +2033,44 @@ METHOD SR_WORKAREA:sqlOpenAllIndexes()
                cSqlA += " A." + SR_DBQUALIFY(cCol, ::oSql:nSystemID) + ","
                cSqlD += " A." + SR_DBQUALIFY(cCol, ::oSql:nSystemID) + " DESC,"
             ENDIF
-            EXIT
+            Exit
          SR_OTHERWISE
             cSqlA += " A." + SR_DBQUALIFY(cCol, ::oSql:nSystemID) + ","
             cSqlD += " A." + SR_DBQUALIFY(cCol, ::oSql:nSystemID) + " DESC,"
-         ENDSWITCH
+         EndSwitch
 
          IF (nPos := AScan(::aNames, {|x|x == cCol})) != 0
             IF ::aNames[nPos] != ::cRecnoName
                ::aIndex[nInd, SR_AINDEX_SYNTH_INDEX_COL_POS] := nPos
-               SWITCH ::aFields[nPos, SR_FIELD_TYPE]
-               CASE "C"
+               Switch ::aFields[nPos, SR_FIELD_TYPE]
+               Case "C"
                   IF ::aNames[nPos] == ::cDeletedName
                      cXBase += "Deleted() + "
                   ELSE
                      cXBase += ::aNames[nPos] + " + "
                   ENDIF
-                  EXIT
-               CASE "D"
+                  Exit
+               Case "D"
                   cXBase += "DTOS(" + ::aNames[nPos] + ") + "
-                  EXIT
-               CASE "T"
+                  Exit
+               Case "T"
                   cXBase += "TTOS(" + ::aNames[nPos] + ") + " // TODO: TTOS -> HB_TTOS
-                  EXIT
-               CASE "N"
+                  Exit
+               Case "N"
                   cXBase += "STR(" + ::aNames[nPos] + ", " + AllTrim(Str(::aFields[nPos, SR_FIELD_LEN])) + ", " + AllTrim(Str(::aFields[nPos, SR_FIELD_DEC])) + ") + "
-                  EXIT
-               CASE "L"
+                  Exit
+               Case "L"
                   cXBase += "Sr_cdbvalue("+ ::aNames[nPos] + ")" + " + "
-               ENDSWITCH
+               EndSwitch
             ENDIF
          ELSE
             ::RunTimeErr("18", SR_Msg(18) + cCol + " Table : " + ::cFileName)
-            RETURN 0       // error exit
+            Return 0       // error exit
          ENDIF
 
          ::aIndex[nInd, SR_AINDEX_INDEX_FIELDS, i] := {aCols[i], nPos}
 
-      NEXT i
+      Next i
 
       cXBase := Left(cXBase, Len(cXBase) - 2)
       cSqlA := Left(cSqlA, Len(cSqlA) - 1) + " "
@@ -2103,15 +2103,15 @@ METHOD SR_WORKAREA:sqlOpenAllIndexes()
          ::aIndex[nInd, SR_AINDEX_VIRTUAL_INDEX_EXPR] := ::GetSyntheticVirtualExpr(aCols, "A")
       ENDIF
 
-   NEXT nInd
+   Next nInd
 
    ::lStable := .F.
 
    IF Len(::aIndexMgmnt) > 0
-      RETURN ::sqlOrderListFocus(1)
+      Return ::sqlOrderListFocus(1)
    ENDIF
 
-RETURN 0
+Return 0
 
 //----------------------------------------------------------------------------//
 
@@ -2124,29 +2124,29 @@ METHOD SR_WORKAREA:OrderBy(nOrder, lAscend, lRec)
 
    IF lRec
       IF nOrder == 0 .OR. nOrder > Len(::aIndex)
-         RETURN " ORDER BY A." + SR_DBQUALIFY(::cRecnoName, ::oSql:nSystemID) + IIf(lAscend, " ", " DESC ")
+         Return " ORDER BY A." + SR_DBQUALIFY(::cRecnoName, ::oSql:nSystemID) + IIf(lAscend, " ", " DESC ")
       ENDIF
-      RETURN ::aIndex[nOrder, IIf(lAscend, SR_AINDEX_ORDER_ASCEND, SR_AINDEX_ORDER_DESEND)]
+      Return ::aIndex[nOrder, IIf(lAscend, SR_AINDEX_ORDER_ASCEND, SR_AINDEX_ORDER_DESEND)]
    ELSE
       IF nOrder == 0 .OR. nOrder > Len(::aIndex)
-         RETURN " "
+         Return " "
       ENDIF
-      RETURN StrTran(::aIndex[nOrder, IIf(lAscend, SR_AINDEX_ORDER_ASCEND, SR_AINDEX_ORDER_DESEND)], ", A." + SR_DBQUALIFY(::cRecnoName, ::oSql:nSystemID), "")
+      Return StrTran(::aIndex[nOrder, IIf(lAscend, SR_AINDEX_ORDER_ASCEND, SR_AINDEX_ORDER_DESEND)], ", A." + SR_DBQUALIFY(::cRecnoName, ::oSql:nSystemID), "")
    ENDIF
 
-RETURN NIL
+Return NIL
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_WORKAREA:FirstFetch(nDirection)
 
-   LOCAL uRecord
-   LOCAL nFecth
-   LOCAL nBlockPos := 0
-   LOCAL nPos
-   LOCAL nOldBg
-   LOCAL nOldEnd
-   LOCAL lCacheIsEmpty
+   Local uRecord
+   Local nFecth
+   Local nBlockPos := 0
+   Local nPos
+   Local nOldBg
+   Local nOldEnd
+   Local lCacheIsEmpty
 
    HB_SYMBOL_UNUSED(nBlockPos)
 
@@ -2159,9 +2159,9 @@ METHOD SR_WORKAREA:FirstFetch(nDirection)
       ::nCurrentFetch := Max(::nCurrentFetch, 50)
    ENDIF
 
-   SWITCH ::oSql:nRetCode
+   Switch ::oSql:nRetCode
 
-   CASE SQL_SUCCESS
+   Case SQL_SUCCESS
       ::lNoData := .F.
       ::aInfo[SR_AINFO_EOF] := .F.
       ::aInfo[SR_AINFO_BOF] := .F.
@@ -2296,7 +2296,7 @@ METHOD SR_WORKAREA:FirstFetch(nDirection)
       ENDIF
 
       IF nDirection == SR_ORD_DIR_FWD .OR. nDirection == SR_ORD_DIR_BWD
-         FOR nFecth := 1 to ::nCurrentFetch // TODO: nFecth -> nFetch
+         For nFecth := 1 to ::nCurrentFetch // TODO: nFecth -> nFetch
             ::oSql:nRetCode := ::oSql:Fetch(NIL, .F., ::aFields)
             IF ::oSql:nRetCode != SQL_SUCCESS
                IF ::oSql:nRetCode == SQL_ERROR
@@ -2312,7 +2312,7 @@ METHOD SR_WORKAREA:FirstFetch(nDirection)
                   ::aInfo[SR_AINFO_NCACHEBEGIN] := nPos
                ENDIF
 
-               EXIT
+               Exit
             ENDIF
             IF nDirection == SR_ORD_DIR_FWD
                nPos ++
@@ -2331,14 +2331,14 @@ METHOD SR_WORKAREA:FirstFetch(nDirection)
             IF ::lFetchAll
                AAdd(::aFetch, uRecord)
             ENDIF
-         NEXT nFecth
+         Next nFecth
       ENDIF
       IF ::aCache[::aInfo[SR_AINFO_NPOSCACHE]] != NIL
          ::GetBuffer()     // Loads current cache position to record buffer
       ENDIF
-      EXIT
+      Exit
 
-   CASE SQL_NO_DATA_FOUND
+   Case SQL_NO_DATA_FOUND
       ::lNoData := .T.
       IF nDirection == SR_ORD_DIR_BWD
          ::aInfo[SR_AINFO_BOF] := .T.
@@ -2349,7 +2349,7 @@ METHOD SR_WORKAREA:FirstFetch(nDirection)
       ELSE
          ::GetBuffer(.T.)         // Clean Buffer
       ENDIF
-      EXIT
+      Exit
 
    SR_OTHERWISE
       ::lNoData := .T.
@@ -2357,28 +2357,28 @@ METHOD SR_WORKAREA:FirstFetch(nDirection)
       ::RunTimeErr("999", "[Fetch Failure/First][" + AllTrim(Str(::oSql:nRetCode)) + "] " + ::oSql:LastError() + SR_CRLF + SR_CRLF + ;
          "Last command sent to database : " + SR_CRLF + ::cLastComm)
 
-   ENDSWITCH
+   EndSwitch
 
-RETURN NIL
+Return NIL
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_WORKAREA:Stabilize()
 
-   LOCAL nLen
-   LOCAL nPos
-   LOCAL nRec
-   LOCAL aPos
-   LOCAL i
-   LOCAL aXF
-   LOCAL aFld
-   LOCAL lXF
-   LOCAL nLast := 0
+   Local nLen
+   Local nPos
+   Local nRec
+   Local aPos
+   Local i
+   Local aXF
+   Local aFld
+   Local lXF
+   Local nLast := 0
 
    HB_SYMBOL_UNUSED(nLast)
 
    IF ::lStable .OR. ::aInfo[SR_AINFO_INDEXORD] == 0 .OR. Len(::aIndex) == 0 .AND. Len(::aCache) > 0
-      RETURN NIL
+      Return NIL
    ENDIF
 
    // Stabilize means re-order the workarea cache
@@ -2388,28 +2388,28 @@ METHOD SR_WORKAREA:Stabilize()
 
    aXF := Array(nLen)
    lXF := .F.
-   FOR i := 1 TO nLen
+   For i := 1 To nLen
       aFld := ::aIndex[::aInfo[SR_AINFO_INDEXORD], SR_AINDEX_INDEX_FIELDS, i]
       IF Len(aFld) >= SR_IDXFLD_XFORM .AND. aFld[SR_IDXFLD_XFORM] != NIL
          aXF[i] := aFld[SR_IDXFLD_XFORM]
          lXF := .T.
       ENDIF
-   NEXT i
+   Next i
 
    IF lXF              // Expression index: sort cache in the transformed domain
       aPos := Array(nLen)
-      FOR i := 1 TO nLen
+      For i := 1 To nLen
          aPos[i] := ::aIndex[::aInfo[SR_AINFO_INDEXORD], SR_AINDEX_INDEX_FIELDS, i, 2]
-      NEXT i
+      Next i
       ASort(::aCache, , , {|x, y|aOrdX(x, y, aPos, aXF)})
    ELSEIF nLen == 1      // One field index is easy and fast !
       nPos := ::aIndex[::aInfo[SR_AINFO_INDEXORD], SR_AINDEX_INDEX_FIELDS, 1, 2]
       ASort(::aCache, , , {|x, y|x[nPos] < y[nPos]})
    ELSE
       aPos := Array(nLen)
-      FOR i := 1 TO nLen
+      For i := 1 To nLen
          aPos[i] := ::aIndex[::aInfo[SR_AINFO_INDEXORD], SR_AINDEX_INDEX_FIELDS, i, 2]
-      NEXT i
+      Next i
       ASort(::aCache, , , {|x, y|aOrd(x, y, aPos)})
    ENDIF
 
@@ -2428,13 +2428,13 @@ METHOD SR_WORKAREA:Stabilize()
 
    ::lNoData := .F.
 
-RETURN NIL
+Return NIL
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_WORKAREA:Normalize(nDirection)
 
-   LOCAL nRet := 1
+   Local nRet := 1
 
    // Returns : 0 - Nothing, 1 Ok, 2 GoOut()
 
@@ -2442,59 +2442,59 @@ METHOD SR_WORKAREA:Normalize(nDirection)
 
    // Can the actual record pass the filters ?_
 
-   DO WHILE !(Eval(::bScope, ::aLocalBuffer) .AND. Eval(::bFilter, ::aLocalBuffer))
+   Do While !(Eval(::bScope, ::aLocalBuffer) .AND. Eval(::bFilter, ::aLocalBuffer))
       nRet := ::SkipRawCache(nDirection)
       IF nRet != 1
          // EOF or BOF
-         EXIT
+         Exit
       ENDIF
-   ENDDO
+   EndDo
 
-   DO CASE
-   CASE nDirection < 0 .AND. nRet == 0      // BOF
+   Do Case
+   Case nDirection < 0 .AND. nRet == 0      // BOF
       nDirection := 1
-      DO WHILE !(Eval(::bScope, ::aLocalBuffer) .AND. Eval(::bFilter, ::aLocalBuffer))
+      Do While !(Eval(::bScope, ::aLocalBuffer) .AND. Eval(::bFilter, ::aLocalBuffer))
          nRet := ::SkipRawCache(nDirection)
          IF nRet != 1
             ::GetBuffer(.T.)
-            EXIT
+            Exit
          ENDIF
-      ENDDO
+      EndDo
       ::aInfo[SR_AINFO_BOF] := .T.
-   ENDCASE
+   EndCase
 
-RETURN nRet
+Return nRet
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_WORKAREA:SkipRawCache(nToSkip)
 
-   LOCAL nRet := 0
+   Local nRet := 0
 
    HB_SYMBOL_UNUSED(nRet)
 
    DEFAULT nToSkip TO 1
 
-   DO CASE
-   CASE ::aInfo[SR_AINFO_NPOSCACHE] + nToSkip > 0 .AND. ::aInfo[SR_AINFO_NPOSCACHE] + nToSkip <= Len(::aCache) .AND. nToSkip != 0
+   Do Case
+   Case ::aInfo[SR_AINFO_NPOSCACHE] + nToSkip > 0 .AND. ::aInfo[SR_AINFO_NPOSCACHE] + nToSkip <= Len(::aCache) .AND. nToSkip != 0
       ::GetBuffer(.F., ::aInfo[SR_AINFO_NPOSCACHE] + nToSkip)
-      RETURN 1
-   CASE ::aInfo[SR_AINFO_NPOSCACHE] + nToSkip < 1
+      Return 1
+   Case ::aInfo[SR_AINFO_NPOSCACHE] + nToSkip < 1
       ::GetBuffer(.F., 1)
-      RETURN 0
-   CASE ::aInfo[SR_AINFO_NPOSCACHE] + nToSkip > Len(::aCache)
+      Return 0
+   Case ::aInfo[SR_AINFO_NPOSCACHE] + nToSkip > Len(::aCache)
       ::aInfo[SR_AINFO_BOF] := .F.
       ::GetBuffer(.T.)
-   ENDCASE
+   EndCase
 
-RETURN 0
+Return 0
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_WORKAREA:RuntimeErr(cOperation, cErr, nOSCode, nGenCode, SubCode)
 
-   LOCAL oErr := ErrorNew()
-   LOCAL cDescr
+   Local oErr := ErrorNew()
+   Local cDescr
 
    DEFAULT cOperation TO RddName()  // ::ClassName()
    DEFAULT nOSCode TO 0
@@ -2527,13 +2527,13 @@ METHOD SR_WORKAREA:RuntimeErr(cOperation, cErr, nOSCode, nGenCode, SubCode)
 
    _SR_Throw(oErr)
 
-RETURN NIL
+Return NIL
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_WORKAREA:CheckCache(oWorkArea)
 
-   LOCAL nRecno := ::aLocalBuffer[::hnRecno]
+   Local nRecno := ::aLocalBuffer[::hnRecno]
 
    HB_SYMBOL_UNUSED(nRecno)
 
@@ -2550,20 +2550,20 @@ METHOD SR_WORKAREA:CheckCache(oWorkArea)
    oWorkArea:aInfo[SR_AINFO_EOF_AT] := 0
    oWorkArea:aInfo[SR_AINFO_BOF_AT] := 0
 
-RETURN NIL
+Return NIL
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_WORKAREA:WhereEqual()
 
-RETURN " WHERE " + SR_DBQUALIFY(::cRecnoName, ::oSql:nSystemID) + " = " + ::Quoted(::aInfo[SR_AINFO_RECNO])
+Return " WHERE " + SR_DBQUALIFY(::cRecnoName, ::oSql:nSystemID) + " = " + ::Quoted(::aInfo[SR_AINFO_RECNO])
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_WORKAREA:Quoted(uData, trim, nLen, nDec, nTargetDB, lSynthetic)
 
-   LOCAL cType := ValType(uData)
-   LOCAL cRet
+   Local cType := ValType(uData)
+   Local cRet
 
    DEFAULT trim TO .F.
    DEFAULT nTargetDB TO ::oSql:cTargetDB
@@ -2579,111 +2579,111 @@ METHOD SR_WORKAREA:Quoted(uData, trim, nLen, nDec, nTargetDB, lSynthetic)
 
    IF Empty(uData) .AND. ISPOSTGRESQL() .AND. cType == "D"
       IF lSynthetic
-         RETURN "        "
+         Return "        "
       ELSE
          // uData := SToD("17550101") // Lowest date allowed by MSSQL Server
-         RETURN "NULL"
+         Return "NULL"
       ENDIF
    ENDIF
 
-   SWITCH cType
+   Switch cType
 
-   CASE "C"
-   CASE "M"
+   Case "C"
+   Case "M"
       IF ISPOSTGRESQL() .AND. !trim
-         RETURN "E'" + RTrim(SR_ESCAPESTRING(uData, ::oSql:nSystemID)) + "'"
+         Return "E'" + RTrim(SR_ESCAPESTRING(uData, ::oSql:nSystemID)) + "'"
       ELSEIF !trim
-         RETURN "'" + SR_ESCAPESTRING(uData, ::oSql:nSystemID) + "'"
+         Return "'" + SR_ESCAPESTRING(uData, ::oSql:nSystemID) + "'"
       ELSEIF ISPOSTGRESQL() .AND. trim
-         RETURN "E'" + RTrim(SR_ESCAPESTRING(uData, ::oSql:nSystemID)) + "'"
+         Return "E'" + RTrim(SR_ESCAPESTRING(uData, ::oSql:nSystemID)) + "'"
       ELSEIF trim
-         RETURN "'" + RTrim(SR_ESCAPESTRING(uData, ::oSql:nSystemID)) + "'"
+         Return "'" + RTrim(SR_ESCAPESTRING(uData, ::oSql:nSystemID)) + "'"
       ENDIF
-      EXIT
+      Exit
 
-   CASE "D"
-      SWITCH ::oSql:nSystemID
-      CASE SQLRDD_RDBMS_ORACLE
-         RETURN "TO_DATE('" + RTrim(DToS(uData)) + "','YYYYMMDD')"
-      CASE SQLRDD_RDBMS_INFORM
-         RETURN "'" + SR_dtoUS(uData) + "'"
-      CASE SQLRDD_RDBMS_SQLBAS
-         RETURN "'" + SR_dtosdot(uData) + "'"
-      CASE SQLRDD_RDBMS_IBMDB2
-      CASE SQLRDD_RDBMS_ADABAS
-         RETURN "'" + Transform(DToS(uData), "@R 9999-99-99") + "'"
-      CASE SQLRDD_RDBMS_FIREBR
-      CASE SQLRDD_RDBMS_FIREBR3
-      CASE SQLRDD_RDBMS_FIREBR4
-      CASE SQLRDD_RDBMS_FIREBR5
-         RETURN "'" + Transform(DToS(uData), "@R 9999/99/99") + "'"
-      CASE SQLRDD_RDBMS_INGRES
-         RETURN "'" + SR_dtoDot(uData) + "'"
-      CASE SQLRDD_RDBMS_CACHE
-         RETURN "{d '" + Transform(DToS(IIf(Year(uData) < 1850, SToD("18500101"), uData)), "@R 9999-99-99") + "'}"
+   Case "D"
+      Switch ::oSql:nSystemID
+      Case SQLRDD_RDBMS_ORACLE
+         Return "TO_DATE('" + RTrim(DToS(uData)) + "','YYYYMMDD')"
+      Case SQLRDD_RDBMS_INFORM
+         Return "'" + SR_dtoUS(uData) + "'"
+      Case SQLRDD_RDBMS_SQLBAS
+         Return "'" + SR_dtosdot(uData) + "'"
+      Case SQLRDD_RDBMS_IBMDB2
+      Case SQLRDD_RDBMS_ADABAS
+         Return "'" + Transform(DToS(uData), "@R 9999-99-99") + "'"
+      Case SQLRDD_RDBMS_FIREBR
+      Case SQLRDD_RDBMS_FIREBR3
+      Case SQLRDD_RDBMS_FIREBR4
+      Case SQLRDD_RDBMS_FIREBR5
+         Return "'" + Transform(DToS(uData), "@R 9999/99/99") + "'"
+      Case SQLRDD_RDBMS_INGRES
+         Return "'" + SR_dtoDot(uData) + "'"
+      Case SQLRDD_RDBMS_CACHE
+         Return "{d '" + Transform(DToS(IIf(Year(uData) < 1850, SToD("18500101"), uData)), "@R 9999-99-99") + "'}"
       SR_OTHERWISE
-         RETURN "'" + DToS(uData) + "'"
-      ENDSWITCH
+         Return "'" + DToS(uData) + "'"
+      EndSwitch
 
-   CASE "T"
-      SWITCH ::oSql:nSystemID
-      CASE SQLRDD_RDBMS_POSTGR
-      CASE SQLRDD_RDBMS_MYSQL
-      CASE SQLRDD_RDBMS_MARIADB
+   Case "T"
+      Switch ::oSql:nSystemID
+      Case SQLRDD_RDBMS_POSTGR
+      Case SQLRDD_RDBMS_MYSQL
+      Case SQLRDD_RDBMS_MARIADB
          IF nLen == 4
-            RETURN "'" + HB_TSTOSTR(udata, .T.) + "'"
+            Return "'" + HB_TSTOSTR(udata, .T.) + "'"
          ENDIF
-         //RETURN "'" + Transform(hb_ttos(uData), '@R 9999-99-99 99:99:99') + "'"
-         RETURN "'" + HB_TSTOSTR(uData) + "'"
-      CASE SQLRDD_RDBMS_ORACLE
-         RETURN " TIMESTAMP '" + Transform(hb_ttos(uData), "@R 9999-99-99 99:99:99") + "'"
+         //Return "'" + Transform(hb_ttos(uData), '@R 9999-99-99 99:99:99') + "'"
+         Return "'" + HB_TSTOSTR(uData) + "'"
+      Case SQLRDD_RDBMS_ORACLE
+         Return " TIMESTAMP '" + Transform(hb_ttos(uData), "@R 9999-99-99 99:99:99") + "'"
       SR_OTHERWISE
          cRet := SR_STRTOHEX(HB_Serialize(uData))
-         RETURN ::Quoted(SR_SQL_SERIALIZED_SIGNATURE + Str(Len(cRet), 10) + cRet, trim, nLen, nDec, nTargetDB)
-      ENDSWITCH
+         Return ::Quoted(SR_SQL_SERIALIZED_SIGNATURE + Str(Len(cRet), 10) + cRet, trim, nLen, nDec, nTargetDB)
+      EndSwitch
 
-   CASE "N"
+   Case "N"
       IF nLen == NIL
-         RETURN LTrim(Str(uData))
+         Return LTrim(Str(uData))
       ELSEIF nLen != NIL
-         RETURN LTrim(Str(uData, nLen, nDec))
+         Return LTrim(Str(uData, nLen, nDec))
       ENDIF
 
-   CASE "L"
-      SWITCH ::oSql:nSystemID
-      CASE SQLRDD_RDBMS_POSTGR
-      CASE SQLRDD_RDBMS_FIREBR3
-      CASE SQLRDD_RDBMS_FIREBR4
-      CASE SQLRDD_RDBMS_FIREBR5
-         RETURN IIf(uData, "true", "false")
-      CASE SQLRDD_RDBMS_INFORM
-         RETURN IIf(uData, "'t'", "'f'")
+   Case "L"
+      Switch ::oSql:nSystemID
+      Case SQLRDD_RDBMS_POSTGR
+      Case SQLRDD_RDBMS_FIREBR3
+      Case SQLRDD_RDBMS_FIREBR4
+      Case SQLRDD_RDBMS_FIREBR5
+         Return IIf(uData, "true", "false")
+      Case SQLRDD_RDBMS_INFORM
+         Return IIf(uData, "'t'", "'f'")
       //CASE SQLRDD_RDBMS_CUBRID
-      //   RETURN IIf(uData, "B'1'", "B'0'")
+      //   Return IIf(uData, "B'1'", "B'0'")
       SR_OTHERWISE
-         RETURN IIf(uData, "1", "0")
-      ENDSWITCH
+         Return IIf(uData, "1", "0")
+      EndSwitch
 
    SR_OTHERWISE
 
       IF HB_IsArray(uData) .AND. SR_SetSerializeArrayAsJson()
          cRet := hb_jsonencode(uData,.F.)
-         RETURN ::Quoted(cRet, trim, nLen, nDec, nTargetDB)
+         Return ::Quoted(cRet, trim, nLen, nDec, nTargetDB)
       ENDIF
       cRet := SR_STRTOHEX(HB_Serialize(uData))
-      RETURN ::Quoted(SR_SQL_SERIALIZED_SIGNATURE + Str(Len(cRet), 10) + cRet, trim, nLen, nDec, nTargetDB)
+      Return ::Quoted(SR_SQL_SERIALIZED_SIGNATURE + Str(Len(cRet), 10) + cRet, trim, nLen, nDec, nTargetDB)
 
-   ENDSWITCH
+   EndSwitch
 
-RETURN ""
+Return ""
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_WORKAREA:QuotedNull(uData, trim, nLen, nDec, nTargetDB, lNull, lMemo)
 
-   LOCAL cType := ValType(uData)
-   LOCAL cRet
-   LOCAL cOldSet := SET(_SET_DATEFORMAT)
+   Local cType := ValType(uData)
+   Local cRet
+   Local cOldSet := SET(_SET_DATEFORMAT)
 
    DEFAULT trim TO .F.
    DEFAULT nTargetDB TO ::oSql:nSystemID
@@ -2692,28 +2692,28 @@ METHOD SR_WORKAREA:QuotedNull(uData, trim, nLen, nDec, nTargetDB, lNull, lMemo)
 
    IF Empty(uData) .AND. (!cType $ "AOH") .AND. ((nTargetDB == SQLRDD_RDBMS_POSTGR .AND. cType $ "DCMNT" .AND. cType != "L") .OR. (nTargetDB != SQLRDD_RDBMS_POSTGR .AND. cType != "L"))
       IF lNull
-         RETURN "NULL"
+         Return "NULL"
       ELSE
-         SWITCH cType
-         CASE "D"
-         CASE "T"
-            RETURN "NULL"
-         CASE "C"
-         CASE "M"
+         Switch cType
+         Case "D"
+         Case "T"
+            Return "NULL"
+         Case "C"
+         Case "M"
             IF ::nTCCompat > 0
-               RETURN "'" + uData + "'"
+               Return "'" + uData + "'"
             ENDIF
             IF nTargetDB == SQLRDD_RDBMS_POSTGR
                IF SR_SETPGSOLDBEHAVIOR()
-                  RETURN "''"
+                  Return "''"
                ELSE
-                  RETURN "' '"
+                  Return "' '"
                ENDIF
             ENDIF
-            RETURN "' '"
-         CASE "N"
-            RETURN "0"
-         ENDSWITCH
+            Return "' '"
+         Case "N"
+            Return "0"
+         EndSwitch
       ENDIF
    ENDIF
 
@@ -2726,103 +2726,103 @@ METHOD SR_WORKAREA:QuotedNull(uData, trim, nLen, nDec, nTargetDB, lNull, lMemo)
       ENDIF
    ENDIF
 
-   SWITCH cType
+   Switch cType
 
-   CASE "C"
-   CASE "M"
+   Case "C"
+   Case "M"
       IF nTargetDB == SQLRDD_RDBMS_POSTGR .AND. !trim
-         RETURN "E'" + SR_ESCAPESTRING(uData, nTargetDB) + "'"
+         Return "E'" + SR_ESCAPESTRING(uData, nTargetDB) + "'"
       ELSEIF !trim
-         RETURN "'" + SR_ESCAPESTRING(uData, nTargetDB) + "'"
+         Return "'" + SR_ESCAPESTRING(uData, nTargetDB) + "'"
       ELSEIF nTargetDB == SQLRDD_RDBMS_POSTGR .AND. trim
-         RETURN "E'" + RTrim(SR_ESCAPESTRING(uData, nTargetDB)) + "'"
+         Return "E'" + RTrim(SR_ESCAPESTRING(uData, nTargetDB)) + "'"
       ELSEIF trim
-         RETURN "'" + RTrim(SR_ESCAPESTRING(uData, nTargetDB)) + "'"
+         Return "'" + RTrim(SR_ESCAPESTRING(uData, nTargetDB)) + "'"
       ENDIF
 
-   CASE "D"
+   Case "D"
       IF !lMemo
-         SWITCH nTargetDB
-         CASE SQLRDD_RDBMS_ORACLE
-            RETURN "TO_DATE('" + RTrim(DToS(uData)) + "','YYYYMMDD')"
-         CASE SQLRDD_RDBMS_INFORM
-            RETURN "'" + SR_dtoUS(uData) + "'"
-         CASE SQLRDD_RDBMS_SQLBAS
-            RETURN "'" + SR_dtosDot(uData) + "'"
-         CASE SQLRDD_RDBMS_IBMDB2
-         CASE SQLRDD_RDBMS_ADABAS
-            RETURN "'" + Transform(DToS(uData), "@R 9999-99-99") + "'"
-         CASE SQLRDD_RDBMS_FIREBR
-         CASE SQLRDD_RDBMS_FIREBR3
-         CASE SQLRDD_RDBMS_FIREBR4
-         CASE SQLRDD_RDBMS_FIREBR5
-            RETURN "'" + Transform(DToS(uData), "@R 9999-99-99") + "'"
-         CASE SQLRDD_RDBMS_INGRES
-            RETURN "'" + SR_dtoDot(uData) + "'"
-         CASE SQLRDD_RDBMS_CACHE
-            RETURN "{d '" + Transform(DToS(IIf(Year(uData) < 1850, SToD("18500101"), uData)), "@R 9999-99-99") + "'}"
+         Switch nTargetDB
+         Case SQLRDD_RDBMS_ORACLE
+            Return "TO_DATE('" + RTrim(DToS(uData)) + "','YYYYMMDD')"
+         Case SQLRDD_RDBMS_INFORM
+            Return "'" + SR_dtoUS(uData) + "'"
+         Case SQLRDD_RDBMS_SQLBAS
+            Return "'" + SR_dtosDot(uData) + "'"
+         Case SQLRDD_RDBMS_IBMDB2
+         Case SQLRDD_RDBMS_ADABAS
+            Return "'" + Transform(DToS(uData), "@R 9999-99-99") + "'"
+         Case SQLRDD_RDBMS_FIREBR
+         Case SQLRDD_RDBMS_FIREBR3
+         Case SQLRDD_RDBMS_FIREBR4
+         Case SQLRDD_RDBMS_FIREBR5
+            Return "'" + Transform(DToS(uData), "@R 9999-99-99") + "'"
+         Case SQLRDD_RDBMS_INGRES
+            Return "'" + SR_dtoDot(uData) + "'"
+         Case SQLRDD_RDBMS_CACHE
+            Return "{d '" + Transform(DToS(IIf(Year(uData) < 1850, SToD("18500101"), uData)), "@R 9999-99-99") + "'}"
          SR_OTHERWISE
-            RETURN "'" + DToS(uData) + "'"
-         ENDSWITCH
+            Return "'" + DToS(uData) + "'"
+         EndSwitch
       ENDIF
       cRet := SR_STRTOHEX(HB_Serialize(uData))
-      RETURN ::Quoted(SR_SQL_SERIALIZED_SIGNATURE + Str(Len(cRet), 10) + cRet, .F., , , nTargetDB)
+      Return ::Quoted(SR_SQL_SERIALIZED_SIGNATURE + Str(Len(cRet), 10) + cRet, .F., , , nTargetDB)
 
-   CASE "T"
+   Case "T"
       IF Empty(uData)
-         RETURN "NULL"
+         Return "NULL"
       ENDIF
-      SWITCH ::oSql:nSystemID
-      CASE SQLRDD_RDBMS_POSTGR
-      CASE SQLRDD_RDBMS_MYSQL
-      CASE SQLRDD_RDBMS_MARIADB
+      Switch ::oSql:nSystemID
+      Case SQLRDD_RDBMS_POSTGR
+      Case SQLRDD_RDBMS_MYSQL
+      Case SQLRDD_RDBMS_MARIADB
          IF nLen == 4
-            RETURN "'" + HB_TSTOSTR(udata, .T.) + "'"
+            Return "'" + HB_TSTOSTR(udata, .T.) + "'"
          ENDIF
-         //RETURN "'" + Transform(hb_ttos(uData), '@R 9999-99-99 99:99:99') + "'"
-         RETURN "'" + HB_TSTOSTR(uData) + "'"
-      CASE SQLRDD_RDBMS_ORACLE
-         RETURN " TIMESTAMP '" + Transform(hb_ttos(uData), "@R 9999-99-99 99:99:99") + "'"
+         //Return "'" + Transform(hb_ttos(uData), '@R 9999-99-99 99:99:99') + "'"
+         Return "'" + HB_TSTOSTR(uData) + "'"
+      Case SQLRDD_RDBMS_ORACLE
+         Return " TIMESTAMP '" + Transform(hb_ttos(uData), "@R 9999-99-99 99:99:99") + "'"
       SR_OTHERWISE
          Set(_SET_DATEFORMAT, "yyyy-mm-dd")
          cRet := hb_ttoc(uData)
          Set(_SET_DATEFORMAT, cOldSet)
-         RETURN "'" + cRet + "'"
-      ENDSWITCH
+         Return "'" + cRet + "'"
+      EndSwitch
 
-   CASE "N"
+   Case "N"
       IF nLen != NIL .AND. !lMemo
-         RETURN LTrim(Str(uData, nLen + 1, nDec))
+         Return LTrim(Str(uData, nLen + 1, nDec))
       ELSEIF !lMemo
-         RETURN LTrim(Str(uData))
+         Return LTrim(Str(uData))
       ENDIF
       cRet := SR_STRTOHEX(HB_Serialize(uData))
-      RETURN ::Quoted(SR_SQL_SERIALIZED_SIGNATURE + Str(Len(cRet), 10) + cRet, .F., , , nTargetDB)
+      Return ::Quoted(SR_SQL_SERIALIZED_SIGNATURE + Str(Len(cRet), 10) + cRet, .F., , , nTargetDB)
 
-   CASE "L"
+   Case "L"
       IF (nTargetDB == SQLRDD_RDBMS_POSTGR .OR. nTargetDB == SQLRDD_RDBMS_FIREBR3 .OR. nTargetDB == SQLRDD_RDBMS_FIREBR4 .OR. nTargetDB == SQLRDD_RDBMS_FIREBR5) .AND. !lMemo
-         RETURN IIf(uData, "true", "false")
+         Return IIf(uData, "true", "false")
       ELSEIF nTargetDB == SQLRDD_RDBMS_INFORM
-         RETURN IIf(uData, "'t'", "'f'")
+         Return IIf(uData, "'t'", "'f'")
       //ELSEIF nTargetDB == SQLRDD_RDBMS_CUBRID
-      //   RETURN IIf(uData, "B'1'", "B'0'")
+      //   Return IIf(uData, "B'1'", "B'0'")
       ELSEIF !lMemo
-         RETURN IIf(uData, "1", "0")
+         Return IIf(uData, "1", "0")
       ENDIF
       cRet := SR_STRTOHEX(HB_Serialize(uData))
-      RETURN ::Quoted(SR_SQL_SERIALIZED_SIGNATURE + Str(Len(cRet), 10) + cRet, .F., , , nTargetDB)
+      Return ::Quoted(SR_SQL_SERIALIZED_SIGNATURE + Str(Len(cRet), 10) + cRet, .F., , , nTargetDB)
 
    SR_OTHERWISE
       IF HB_IsArray(uData) .AND. SR_SetSerializeArrayAsJson()
          cRet := hb_jsonencode(uData, .F.)
-         RETURN ::Quoted(cRet, .F., , , nTargetDB)
+         Return ::Quoted(cRet, .F., , , nTargetDB)
       ENDIF
       cRet := SR_STRTOHEX(HB_Serialize(uData))
-      RETURN ::Quoted(SR_SQL_SERIALIZED_SIGNATURE + Str(Len(cRet), 10) + cRet, .F., , , nTargetDB)
+      Return ::Quoted(SR_SQL_SERIALIZED_SIGNATURE + Str(Len(cRet), 10) + cRet, .F., , , nTargetDB)
 
-   ENDSWITCH
+   EndSwitch
 
-RETURN ""
+Return ""
 
 //----------------------------------------------------------------------------//
 
@@ -2832,12 +2832,12 @@ METHOD SR_WORKAREA:HistExpression(n, cAlias)
    //             |- 1 -> record last version
    //             +- 2 -> record first version
 
-   LOCAL cRet := ""
-   LOCAL cAl1
-   LOCAL cAl2
+   Local cRet := ""
+   Local cAl1
+   Local cAl2
 
    IF !::lHistoric .OR. !::lHistEnable
-      RETURN ""
+      Return ""
    ENDIF
 
    IF ::nCnt == NIL
@@ -2872,32 +2872,32 @@ METHOD SR_WORKAREA:HistExpression(n, cAlias)
 
    cRet += "))"
 
-RETURN cRet
+Return cRet
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_WORKAREA:WriteBuffer(lInsert, aBuffer)
 
-   LOCAL cRet := ""
-   LOCAL cVal := ""
-   LOCAL lFirst := .T.
-   LOCAL cWh
-   LOCAL aRet
-   LOCAL nLen
-   LOCAL nDec
-   LOCAL lNull
-   LOCAL lMemo
-   LOCAL i
-   LOCAL nInd
-   LOCAL cKey
-   LOCAL nRet
-   LOCAL nThisField
-   LOCAL cIdent := ""
-   LOCAL lML
-   LOCAL lMustUPD := .F.
-   LOCAL aMemos := {}
-   LOCAL cMemo
-   LOCAL oXml
+   Local cRet := ""
+   Local cVal := ""
+   Local lFirst := .T.
+   Local cWh
+   Local aRet
+   Local nLen
+   Local nDec
+   Local lNull
+   Local lMemo
+   Local i
+   Local nInd
+   Local cKey
+   Local nRet
+   Local nThisField
+   Local cIdent := ""
+   Local lML
+   Local lMustUPD := .F.
+   Local aMemos := {}
+   Local cMemo
+   Local oXml
 
    DEFAULT lInsert TO ::aInfo[SR_AINFO_ISINSERT]
    DEFAULT aBuffer TO ::aLocalBuffer
@@ -2906,11 +2906,11 @@ METHOD SR_WORKAREA:WriteBuffer(lInsert, aBuffer)
 
    IF !lInsert .AND. ::aInfo[SR_AINFO_EOF] .AND. ::aInfo[SR_AINFO_BOF]
       ::RunTimeErr("1")
-      RETURN .F.
+      Return .F.
    ENDIF
 
    IF !lInsert .AND. Empty(aBuffer[::hnRecno])
-      RETURN .F.
+      Return .F.
    ENDIF
 
    ::aInfo[SR_AINFO_ISINSERT] := .F.
@@ -2958,14 +2958,14 @@ METHOD SR_WORKAREA:WriteBuffer(lInsert, aBuffer)
       ENDIF
    ENDIF
 
-   DO CASE
-   CASE !lInsert
+   Do Case
+   Case !lInsert
       IF ::lCanUpd
-         FOR nThisField := 1 TO ::nFields
+         For nThisField := 1 To ::nFields
             IF      SubStr(::aNames[nThisField], 1, 7) == "INDKEY_" ;
                .OR. SubStr(::aNames[nThisField], 1, 7) == "INDFOR_" ;
                .OR. aBuffer[nThisField] == NIL
-               LOOP
+               Loop
             ENDIF
 
             nLen := ::aFields[nThisField, SR_FIELD_LEN]
@@ -2992,7 +2992,7 @@ METHOD SR_WORKAREA:WriteBuffer(lInsert, aBuffer)
                      cMemo := aBuffer[nThisField]
                   ENDIF
                   AAdd(aMemos, {::aNames[nThisField], cMemo})
-                  LOOP
+                  Loop
 #ifdef SQLRDD_TOPCONN
                ELSEIF ::aFields[nThisField, SR_FIELD_DOMAIN] == SQL_FAKE_DATE
                   cRet += IIf(!lFirst, ", ", "") + SR_DBQUALIFY(::aNames[nThisField], ::oSql:nSystemID) + " = '" + DToS(aBuffer[nThisField]) + "' "
@@ -3015,19 +3015,19 @@ METHOD SR_WORKAREA:WriteBuffer(lInsert, aBuffer)
                //ELSEIF ::aFields[nthisField, SR_FIELD_DOMAIN] == SQL_BINARY .AND. ISCUBRID()
                //   cVal := iif(aBuffer[nThisField], "B'1'", "B'0'")
                ELSE
-                  LOOP
+                  Loop
                ENDIF
                lFirst := .F.
                ::aOldBuffer[nThisField] := aBuffer[nThisField]
             ENDIF
-         NEXT nThisField
+         Next nThisField
 
          IF !lFirst            // Smth has been updated
 
             // Write the index columns
 
             IF !lFirst
-               FOR nInd := 1 TO Len(::aIndexMgmnt)
+               For nInd := 1 To Len(::aIndexMgmnt)
                   IF !Empty(::aIndexMgmnt[nInd, SR_INDEXMAN_COLUMNS])
                      cKey := (::cAlias)->(SR_ESCAPESTRING(Eval(::aIndexMgmnt[nInd, SR_INDEXMAN_KEY_CODEBLOCK]), ::oSql:nSystemID))
                      IF ISPOSTGRESQL()
@@ -3046,7 +3046,7 @@ METHOD SR_WORKAREA:WriteBuffer(lInsert, aBuffer)
                      ENDIF
                      ::aLocalBuffer[::aIndexMgmnt[nInd, SR_INDEXMAN_FOR_COLPOS]] := cKey
                   ENDIF
-               NEXT nInd
+               Next nInd
             ENDIF
 
             cWh := ::WhereEqual()
@@ -3054,14 +3054,14 @@ METHOD SR_WORKAREA:WriteBuffer(lInsert, aBuffer)
             IF Empty(cWh)
                ::dNextDt := NIL
                ::RuntimeErr("4")
-               RETURN .F.
+               Return .F.
             ENDIF
 
             IF ::oSql:Execute(::cUpd + cRet + cWh, , ::nLogMode) != SQL_SUCCESS
                ::RuntimeErr("16", SR_Msg(16) + ::oSql:LastError() + SR_CRLF + SR_CRLF + ;
                   SR_Msg(14) + SR_CRLF + ::oSql:cLastComm)
                ::dNextDt := NIL
-               RETURN .F.
+               Return .F.
             ENDIF
 
             ::oSql:FreeStatement()
@@ -3090,13 +3090,13 @@ METHOD SR_WORKAREA:WriteBuffer(lInsert, aBuffer)
          ::RunTimeErr("5", SR_Msg(5) + ::cFileName)
       ENDIF
 
-   CASE lInsert
+   Case lInsert
 
       IF ::lCanIns
 
-         FOR i := 1 TO ::nFields
+         For i := 1 To ::nFields
             IF SubStr(::aNames[i], 1, 7) == "INDKEY_" .OR. SubStr(::aNames[i], 1, 7) == "INDFOR_"
-               LOOP
+               Loop
             ENDIF
 
             nLen := ::aFields[i, SR_FIELD_LEN]
@@ -3130,9 +3130,9 @@ METHOD SR_WORKAREA:WriteBuffer(lInsert, aBuffer)
                   cVal += IIf(!lFirst, ", ", "( ") + ::QuotedNull(aBuffer[i], .T., NIL, nDec, , lNull, lMemo)
                   lFirst := .F.
                ELSEIF !::lQuickAppend .OR. ISINGRES()
-                  SWITCH ::oSql:nSystemID
-                  CASE SQLRDD_RDBMS_INGRES
-                  CASE SQLRDD_RDBMS_FIREBR
+                  Switch ::oSql:nSystemID
+                  Case SQLRDD_RDBMS_INGRES
+                  Case SQLRDD_RDBMS_FIREBR
                      IF Empty(::aInfo[SR_AINFO_RECNO])
                         aBuffer[::hnRecno] := ::GetNextRecordNumber()
                         ::aInfo[SR_AINFO_RECNO] := aBuffer[::hnRecno]
@@ -3144,7 +3144,7 @@ METHOD SR_WORKAREA:WriteBuffer(lInsert, aBuffer)
                      ENDIF
                      cVal += IIf(!lFirst, ", ", "( ") + LTrim(Str(aBuffer[::hnRecno], 15))
                      lFirst := .F.
-                  ENDSWITCH
+                  EndSwitch
                ENDIF
             ELSE
                IF lMemo .OR. lML
@@ -3163,7 +3163,7 @@ METHOD SR_WORKAREA:WriteBuffer(lInsert, aBuffer)
                      cMemo := NIL
                   ELSEIF ISADABAS() // .OR. ISMSSQL7() // ADABAS always need binding
                      AAdd(aMemos, {::aNames[i], cMemo})
-                     LOOP
+                     Loop
                   ELSE
                      cMemo := aBuffer[i]
                   ENDIF
@@ -3175,19 +3175,19 @@ METHOD SR_WORKAREA:WriteBuffer(lInsert, aBuffer)
                   cRet += IIf(!lFirst, ", ", "( ") + SR_DBQUALIFY(::aNames[i], ::oSql:nSystemID)
                ENDIF
 
-               SWITCH ::aFields[i, SR_FIELD_DOMAIN]
-               CASE SQL_GUID
+               Switch ::aFields[i, SR_FIELD_DOMAIN]
+               Case SQL_GUID
                   cVal += IIf(!lFirst, ", ", "( ") + " NEWID() "
-                  EXIT
+                  Exit
 #ifdef SQLRDD_TOPCONN
-               CASE SQL_FAKE_DATE
+               Case SQL_FAKE_DATE
                   cVal += IIf(!lFirst, ", ", "( ") + "'" + DToS(cMemo) + "' "
-                  EXIT
-               CASE SQL_FAKE_NUM
+                  Exit
+               Case SQL_FAKE_NUM
                   cVal += IIf(!lFirst, ", ", "( ") + Str(cMemo, nLen, nDec) + " "
-                  EXIT
+                  Exit
 #endif
-               CASE SQL_LONGVARCHARXML
+               Case SQL_LONGVARCHARXML
                   oXml := sr_arraytoXml(cMemo)
 #ifdef __XHARBOUR__
                   nlen := Len(oxml:tostring(HBXML_STYLE_NONEWLINE))
@@ -3196,31 +3196,31 @@ METHOD SR_WORKAREA:WriteBuffer(lInsert, aBuffer)
                   nlen := Len(oxml:tostring(SR_XML_STYLE_NONEWLINE))
                   cVal += IIf(!lFirst, ", ", "( ") + ::QuotedNull(oXml:tostring(SR_XML_STYLE_NONEWLINE), .T., IIf(lMemo, NIL, nLen), nDec, , lNull, lMemo)
 #endif
-                  EXIT
-               CASE SQL_VARBINARY
+                  Exit
+               Case SQL_VARBINARY
                   IF ISMSSQL7()
                      cVal += IIf(!lFirst, ", ", "( ") + "0x" + hb_StrtoHex(cmemo)
                   ELSE
                      cVal += IIf(!lFirst, ", ", "( ") + ::QuotedNull(cMemo, .T., IIf(lMemo, NIL, nLen), nDec, , lNull, lMemo)
                   ENDIF
-                  EXIT
+                  Exit
                //CASE SQL_BINARY
                //   IF ISCUBRID()
                //      cVal += IIf(!lFirst, ", ", "( ") + iif(cmemo, "B'1'", "B'0'")
                //   ELSE
                //      cVal += IIf(!lFirst, ", ", "( ") + ::QuotedNull(cMemo, .T., IIf(lMemo, NIL, nLen), nDec, , lNull, lMemo)
                //   ENDIF
-               //   EXIT
+               //   Exit
                SR_OTHERWISE
                   cVal += IIf(!lFirst, ", ", "( ") + ::QuotedNull(cMemo, .T., IIf(lMemo, NIL, nLen), nDec, , lNull, lMemo)
-               ENDSWITCH
+               EndSwitch
                lFirst := .F.
             ENDIF
-         NEXT i
+         Next i
 
          // Write the index columns
 
-         FOR nInd := 1 TO Len(::aIndexMgmnt)
+         For nInd := 1 To Len(::aIndexMgmnt)
             IF !Empty(::aIndexMgmnt[nInd, SR_INDEXMAN_COLUMNS])
                IF ::cIns == NIL
                   cRet += IIf(!lFirst, ", ", "( ") + SR_DBQUALIFY("INDKEY_" + AllTrim(::aIndexMgmnt[nInd, SR_INDEXMAN_COLUMNS]), ::oSql:nSystemID)
@@ -3245,28 +3245,28 @@ METHOD SR_WORKAREA:WriteBuffer(lInsert, aBuffer)
                ENDIF
                ::aLocalBuffer[::aIndexMgmnt[nInd, SR_INDEXMAN_FOR_COLPOS]] := cKey
             ENDIF
-         NEXT nInd
+         Next nInd
 
-         SWITCH ::oSql:nSystemID
-         CASE SQLRDD_RDBMS_MSSQL7
-         CASE SQLRDD_RDBMS_AZURE
+         Switch ::oSql:nSystemID
+         Case SQLRDD_RDBMS_MSSQL7
+         Case SQLRDD_RDBMS_AZURE
             IF ::oSql:lUseSequences .AND. ::lUseSequences
                //cIdent := "; SELECT IDENT_CURRENT('" + ::cfilename + "');"
                cIdent := "; SELECT " + ::cRecnoName + " FROM @InsertedData;"
             ENDIF
-            EXIT
-         CASE SQLRDD_RDBMS_IBMDB2
+            Exit
+         Case SQLRDD_RDBMS_IBMDB2
             IF ::oSql:lUseSequences .AND. ::lUseSequences .AND. !("DB2/400" $ ::oSql:cSystemName)
                cIdent := "; VALUES IDENTITY_VAL_LOCAL();"
             ENDIF
-            EXIT
-         CASE SQLRDD_RDBMS_FIREBR3
-         CASE SQLRDD_RDBMS_FIREBR4
-         CASE SQLRDD_RDBMS_FIREBR5
+            Exit
+         Case SQLRDD_RDBMS_FIREBR3
+         Case SQLRDD_RDBMS_FIREBR4
+         Case SQLRDD_RDBMS_FIREBR5
             IF ::oSql:lUseSequences .AND. ::lUseSequences
                cIdent := "  RETURNING  " + ::cRecnoName
             ENDIF
-         ENDSWITCH
+         EndSwitch
 
          aRet := {}
 
@@ -3285,28 +3285,28 @@ METHOD SR_WORKAREA:WriteBuffer(lInsert, aBuffer)
 
          IF ::oSql:Execute(::cIns + cVal + " ) " + cIdent, , ::nLogMode) != SQL_SUCCESS
             ::dNextDt := NIL
-            RETURN .F.
+            Return .F.
          ENDIF
 
          // If using sequences, try to find the record number
 
          IF ::oSql:lUseSequences .AND. ::lUseSequences .AND. !::lQuickAppend
 
-            SWITCH ::oSql:nSystemID
-            CASE SQLRDD_RDBMS_FIREBR3
-            CASE SQLRDD_RDBMS_FIREBR4
-            CASE SQLRDD_RDBMS_FIREBR5
+            Switch ::oSql:nSystemID
+            Case SQLRDD_RDBMS_FIREBR3
+            Case SQLRDD_RDBMS_FIREBR4
+            Case SQLRDD_RDBMS_FIREBR5
                ::oSql:MoreResults(@aRet)
                IF Len(aRet) > 0
                   aBuffer[::hnRecno] := aRet[1, 1]
                ELSE
                   ::RunTimeErr("11", SR_Msg(11) + ::cFileName + " SQL Statement: " + ::cIns + cVal + " ) " + cIdent  + " " + ::oSql:LastError())
                   ::dNextDt := NIL
-                  RETURN .F.
+                  Return .F.
                ENDIF
-               EXIT
-            CASE SQLRDD_RDBMS_MSSQL7
-            CASE SQLRDD_RDBMS_AZURE
+               Exit
+            Case SQLRDD_RDBMS_MSSQL7
+            Case SQLRDD_RDBMS_AZURE
                ::oSql:MoreResults(@aRet)
                ::oSql:MoreResults(@aRet)
                IF Len(aRet) > 0
@@ -3314,11 +3314,11 @@ METHOD SR_WORKAREA:WriteBuffer(lInsert, aBuffer)
                ELSE
                   ::RunTimeErr("11", SR_Msg(11) + ::cFileName + " SQL Statement: " + ::cIns + cVal + " ) " + cIdent  + " " + ::oSql:LastError())
                   ::dNextDt := NIL
-                  RETURN .F.
+                  Return .F.
                ENDIF
                ::oSql:FreeStatement()
-               EXIT
-            CASE SQLRDD_RDBMS_IBMDB2
+               Exit
+            Case SQLRDD_RDBMS_IBMDB2
                IF "DB2/400" $ ::oSql:cSystemName
                   ::oSql:FreeStatement()
                   aRet := {}
@@ -3328,7 +3328,7 @@ METHOD SR_WORKAREA:WriteBuffer(lInsert, aBuffer)
                   ELSE
                      ::RunTimeErr("11", SR_Msg(11) + ::cFileName)
                      ::dNextDt := NIL
-                     RETURN .F.
+                     Return .F.
                   ENDIF
                ELSE
                   ::oSql:MoreResults(@aRet)
@@ -3338,23 +3338,23 @@ METHOD SR_WORKAREA:WriteBuffer(lInsert, aBuffer)
                   ELSE
                      ::RunTimeErr("11", SR_Msg(11) + ::cFileName)
                      ::dNextDt := NIL
-                     RETURN .F.
+                     Return .F.
                   ENDIF
                   ::oSql:FreeStatement()
-                  EXIT
+                  Exit
                ENDIF
-               EXIT
-            CASE SQLRDD_RDBMS_ORACLE
+               Exit
+            Case SQLRDD_RDBMS_ORACLE
                ::oSql:FreeStatement()
                aRet := {}
-               SWITCH ::nSequencePerTable
-               CASE SEQ_PER_TABLE
+               Switch ::nSequencePerTable
+               Case SEQ_PER_TABLE
                   ::oSql:Exec("SELECT " + ::cOwner + LimitLen(::cFileName, 3) + "_SQ.CURRVAL FROM DUAL", .T., .T., @aRet)
                   IF Len(aRet) > 0
                      aBuffer[::hnRecno] := aRet[1, 1]
                   ENDIF
-                  EXIT
-               CASE SEQ_NOTDEFINED
+                  Exit
+               Case SEQ_NOTDEFINED
                   ::oSql:Exec("SELECT " + ::cOwner + LimitLen(::cFileName, 3) + "_SQ.CURRVAL FROM DUAL", .F., .T., @aRet)
                   IF Len(aRet) > 0
                      ::nSequencePerTable := SEQ_PER_TABLE
@@ -3367,25 +3367,25 @@ METHOD SR_WORKAREA:WriteBuffer(lInsert, aBuffer)
                         aBuffer[::hnRecno] := aRet[1, 1]
                      ENDIF
                   ENDIF
-                  EXIT
-               CASE SEQ_PER_DATABASE
+                  Exit
+               Case SEQ_PER_DATABASE
                   ::oSql:Exec("SELECT SQ_NRECNO.CURRVAL FROM DUAL", .F., .T., @aRet)
                   IF Len(aRet) > 0
                      aBuffer[::hnRecno] := aRet[1, 1]
                   ENDIF
-               ENDSWITCH
-               EXIT
-            CASE SQLRDD_RDBMS_POSTGR
+               EndSwitch
+               Exit
+            Case SQLRDD_RDBMS_POSTGR
                ::oSql:FreeStatement()
                aRet := {}
-               SWITCH ::nSequencePerTable
-               CASE SEQ_PER_TABLE
+               Switch ::nSequencePerTable
+               Case SEQ_PER_TABLE
                   ::oSql:Exec("SELECT currval('" + ::cOwner + LimitLen(::cFileName, 3) + "_SQ')", .F., .T., @aRet)
                   IF Len(aRet) > 0
                      aBuffer[::hnRecno] := aRet[1, 1]
                   ENDIF
-                  EXIT
-               CASE SEQ_NOTDEFINED
+                  Exit
+               Case SEQ_NOTDEFINED
                   ::oSql:Exec("SELECT currval('" + ::cOwner + LimitLen(::cFileName, 3) + "_SQ')", .F., .T., @aRet)
                   IF Len(aRet) > 0
                      ::nSequencePerTable := SEQ_PER_TABLE
@@ -3399,16 +3399,16 @@ METHOD SR_WORKAREA:WriteBuffer(lInsert, aBuffer)
                         aBuffer[::hnRecno] := aRet[1, 1]
                      ENDIF
                   ENDIF
-                  EXIT
-               CASE SEQ_PER_DATABASE
+                  Exit
+               Case SEQ_PER_DATABASE
                   ::oSql:Exec("SELECT currval('SQ_NRECNO')", .F., .T., @aRet)
                   IF Len(aRet) > 0
                      aBuffer[::hnRecno] := aRet[1, 1]
                   ENDIF
-               ENDSWITCH
-               EXIT
-            CASE SQLRDD_RDBMS_MYSQL
-            CASE SQLRDD_RDBMS_MARIADB
+               EndSwitch
+               Exit
+            Case SQLRDD_RDBMS_MYSQL
+            Case SQLRDD_RDBMS_MARIADB
                ::oSql:FreeStatement()
                aRet := {}
                ::oSql:Exec("SELECT LAST_INSERT_ID()", .F., .T., @aRet)
@@ -3417,10 +3417,10 @@ METHOD SR_WORKAREA:WriteBuffer(lInsert, aBuffer)
                ELSE
                   ::RunTimeErr("11", SR_Msg(11) + ::cFileName)
                   ::dNextDt := NIL
-                  RETURN .F.
+                  Return .F.
                ENDIF
-               EXIT
-            CASE SQLRDD_RDBMS_INFORM
+               Exit
+            Case SQLRDD_RDBMS_INFORM
                ::oSql:FreeStatement()
                aRet := {}
                ::oSql:Exec("select first 1 dbinfo('sqlca.sqlerrd1') from systables", .F., .T., @aRet)
@@ -3429,10 +3429,10 @@ METHOD SR_WORKAREA:WriteBuffer(lInsert, aBuffer)
                ELSE
                   ::RunTimeErr("11", SR_Msg(11) + ::cFileName)
                   ::dNextDt := NIL
-                  RETURN .F.
+                  Return .F.
                ENDIF
-               EXIT
-            CASE SQLRDD_RDBMS_CUBRID
+               Exit
+            Case SQLRDD_RDBMS_CUBRID
                ::oSql:FreeStatement()
                aRet := {}
                ::oSql:Exec("SELECT LAST_INSERT_ID()", .F., .T., @aRet)
@@ -3441,9 +3441,9 @@ METHOD SR_WORKAREA:WriteBuffer(lInsert, aBuffer)
                ELSE
                   ::RunTimeErr("11", SR_Msg(11) + ::cFileName)
                   ::dNextDt := NIL
-                  RETURN .F.
+                  Return .F.
                ENDIF
-            ENDSWITCH
+            EndSwitch
          ENDIF
 
          // Write memo fields
@@ -3488,7 +3488,7 @@ METHOD SR_WORKAREA:WriteBuffer(lInsert, aBuffer)
          SR_MsgLogFile(SR_Msg(3) + ::cFileName)
       ENDIF
 
-   ENDCASE
+   EndCase
 
    ::aInfo[SR_AINFO_RECNO] := aBuffer[::hnRecno]
    ::aInfo[SR_AINFO_BOF] := .F.
@@ -3497,38 +3497,38 @@ METHOD SR_WORKAREA:WriteBuffer(lInsert, aBuffer)
    ::dNextDt := NIL
 
    IF ::lCollectingBehavior
-      FOR EACH i IN ::aSelectList
+      For Each i In ::aSelectList
          IF i == 1
             ::lCollectingBehavior := .F.
-            EXIT
+            Exit
          ENDIF
-      NEXT
+      Next
    ENDIF
 
-RETURN .T.
+Return .T.
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_WORKAREA:lCanICommitNow()
 
-RETURN ::oSql:nTransacCount == 0 .AND. ::aInfo[SR_AINFO_SHARED] .AND. Empty(::aLocked)
+Return ::oSql:nTransacCount == 0 .AND. ::aInfo[SR_AINFO_SHARED] .AND. Empty(::aLocked)
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_WORKAREA:UpdateCache(aResultSet)
 
-   LOCAL uRecord
-   LOCAL uVal
+   Local uRecord
+   Local uVal
 
    IF ::hnRecno == NIL .OR. ::hnRecno <= 0 .AND. Len(aResultSet) > 0
-      RETURN NIL
+      Return NIL
    ENDIF
 
    uRecord := aResultSet[1, ::hnRecno]
 
    IF SR_SetMultiLang()
       IF ::aInfo[SR_AINFO_RECNO] == uRecord
-         FOR EACH uVal IN aResultSet[1]
+         For Each uVal In aResultSet[1]
             IF HB_IsHash(::aLocalBuffer[SR_ENUMINDEX(uVal)])
                IF ::aFields[SR_ENUMINDEX(uVal), SR_FIELD_TYPE] $ "CM"
                   (::aLocalBuffer[SR_ENUMINDEX(uVal)])[SR_SetBaseLang()] := PadR(uVal, ::aFields[SR_ENUMINDEX(uVal), SR_FIELD_LEN])
@@ -3540,18 +3540,18 @@ METHOD SR_WORKAREA:UpdateCache(aResultSet)
                ::aLocalBuffer[SR_ENUMINDEX(uVal)] := uVal
                ::aOldBuffer[SR_ENUMINDEX(uVal)] := uVal
             ENDIF
-         NEXT
+         Next
       ENDIF
    ELSE
       IF ::aInfo[SR_AINFO_RECNO] == uRecord
-         FOR EACH uVal IN aResultSet[1]
+         For Each uVal In aResultSet[1]
             ::aLocalBuffer[SR_ENUMINDEX(uVal)] := uVal
             ::aOldBuffer[SR_ENUMINDEX(uVal)] := uVal
-         NEXT
+         Next
       ENDIF
    ENDIF
 
-RETURN NIL
+Return NIL
 
 //----------------------------------------------------------------------------//
 
@@ -3577,21 +3577,21 @@ METHOD SR_WORKAREA:Default()
       ENDIF
    ENDIF
 
-RETURN NIL
+Return NIL
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_WORKAREA:SolveSQLFilters(cAliasSQL)
 
-   LOCAL cRet := ""
-   LOCAL cFlt
+   Local cRet := ""
+   Local cFlt
 
    DEFAULT cAliasSQL TO ""
 
    IF !Empty(cAliasSQL) .AND. Right(cAliasSQL, 1) != "."
       cAliasSQL += "."
    ENDIF
-   FOR EACH cFlt IN ::aFilters
+   For Each cFlt In ::aFilters
       cFlt := StrTran(cFlt, "<ALIAS>.", cAliasSQL)
       BEGIN SEQUENCE
          IF Empty(cRet)
@@ -3610,18 +3610,18 @@ METHOD SR_WORKAREA:SolveSQLFilters(cAliasSQL)
       RECOVER
          ::RunTimeErr("10", SR_Msg(10) + ::cFileName + " - " + cFlt)
       END SEQUENCE
-   NEXT
-RETURN cRet
+   Next
+Return cRet
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_WORKAREA:Refresh(lGoCold)
 
-   LOCAL i
-   LOCAL nMax := 0
-   LOCAL nAllocated
-   LOCAL n
-   LOCAL lRecnoAdded := .F.
+   Local i
+   Local nMax := 0
+   Local nAllocated
+   Local n
+   Local lRecnoAdded := .F.
 
    DEFAULT lGoCold TO .T.
 
@@ -3646,10 +3646,10 @@ METHOD SR_WORKAREA:Refresh(lGoCold)
          ::aInfo[SR_AINFO_NPOSCACHE] := 0
       ENDIF
 
-      FOR i := 1 TO Len(::aIndex)
+      For i := 1 To Len(::aIndex)
          ::aIndex[i, SR_AINDEX_ORDER_SKIP_UP] := NIL
          ::aIndex[i, SR_AINDEX_ORDER_SKIP_DOWN] := NIL
-      NEXT i
+      Next i
 
    ELSE
 
@@ -3673,29 +3673,29 @@ METHOD SR_WORKAREA:Refresh(lGoCold)
          AAdd(::aEmptyBuffer, 0)
       ENDIF
 
-      DO WHILE (::oSql:Fetch(, .F., ::aFields)) == SQL_SUCCESS
+      Do While (::oSql:Fetch(, .F., ::aFields)) == SQL_SUCCESS
          n ++
          IF n > nAllocated
-            SWITCH nAllocated
-            CASE SR_ARRAY_BLOCK2
+            Switch nAllocated
+            Case SR_ARRAY_BLOCK2
                nAllocated := SR_ARRAY_BLOCK3
-               EXIT
-            CASE SR_ARRAY_BLOCK3
+               Exit
+            Case SR_ARRAY_BLOCK3
                nAllocated := SR_ARRAY_BLOCK4
-               EXIT
-            CASE SR_ARRAY_BLOCK4
+               Exit
+            Case SR_ARRAY_BLOCK4
                nAllocated := SR_ARRAY_BLOCK5
-               EXIT
+               Exit
             SR_OTHERWISE
                nAllocated += SR_ARRAY_BLOCK5
-            ENDSWITCH
+            EndSwitch
 
             ASize(::aCache, nAllocated)
          ENDIF
 
          ::aCache[n] := Array(::nFields)
 
-         FOR i := 1 TO ::nFields
+         For i := 1 To ::nFields
             IF lRecnoAdded .AND. i == ::nFields
                ::aCache[n, i] := n
                nMax := n
@@ -3705,8 +3705,8 @@ METHOD SR_WORKAREA:Refresh(lGoCold)
             IF !lRecnoAdded .AND. i == ::hnRecno
                nMax := Max(nMax, ::aCache[n, i])
             ENDIF
-         NEXT i
-      ENDDO
+         Next i
+      EndDo
 
       ASize(::aCache, n)
       ::nLastRec := nMax
@@ -3722,7 +3722,7 @@ METHOD SR_WORKAREA:Refresh(lGoCold)
    ::LineCount()
    ::nLastRefresh := Seconds()
 
-RETURN NIL
+Return NIL
 
 //----------------------------------------------------------------------------//
 
@@ -3775,20 +3775,20 @@ METHOD SR_WORKAREA:GetBuffer(lClean, nCache)
 
    ACopy(::aLocalBuffer, ::aOldBuffer)
 
-RETURN ::aLocalBuffer
+Return ::aLocalBuffer
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_WORKAREA:IniFields(lReSelect, lLoadCache, aInfo)
 
-   LOCAL cName
-   LOCAL n
-   LOCAL cWhere
-   LOCAL lHaveInfoCache
-   LOCAL aML
-   LOCAL aFlds := {}
+   Local cName
+   Local n
+   Local cWhere
+   Local lHaveInfoCache
+   Local aML
+   Local aFlds := {}
 #ifdef SQLRDD_TOPCONN
-   LOCAL nPos
+   Local nPos
 #endif
 
    DEFAULT lLoadCache TO .F.
@@ -3817,7 +3817,7 @@ METHOD SR_WORKAREA:IniFields(lReSelect, lLoadCache, aInfo)
    ENDIF
 
    IF ::aFields == NIL
-      RETURN NIL
+      Return NIL
    ENDIF
 
    ::nFields := Len(::aFields)
@@ -3847,7 +3847,7 @@ METHOD SR_WORKAREA:IniFields(lReSelect, lLoadCache, aInfo)
 #endif
       ENDIF
 
-      FOR n := 1 TO ::nFields
+      For n := 1 To ::nFields
          cName := Upper(AllTrim(::aFields[n, SR_FIELD_NAME]))
          ASize(::aFields[n], SR_FIELD_INFO_SIZE)
          ::aFields[n, SR_FIELD_MULTILANG] := .F.
@@ -3931,19 +3931,19 @@ METHOD SR_WORKAREA:IniFields(lReSelect, lLoadCache, aInfo)
             ::aEmptyBuffer[n] := SR_BlankVar(::aFields[n, SR_FIELD_TYPE], ::aFields[n, SR_FIELD_LEN], ::aFields[n, SR_FIELD_DEC])
          ENDIF
 
-      NEXT n
+      Next n
 
       IF ::nTCCompat > 0
-         FOR n := 1 TO ::nFields
+         For n := 1 To ::nFields
             ::aFields[n, SR_FIELD_NULLABLE] := .F.
-         NEXT n
+         Next n
       ENDIF
 
    ELSE
 
 #endif
 
-      FOR n := 1 TO ::nFields
+      For n := 1 To ::nFields
          cName := ::aFields[n, SR_FIELD_NAME]
          ASize(::aFields[n], SR_FIELD_INFO_SIZE)
          ::aFields[n, SR_FIELD_MULTILANG] := .F.
@@ -4002,7 +4002,7 @@ METHOD SR_WORKAREA:IniFields(lReSelect, lLoadCache, aInfo)
             ::aEmptyBuffer[n] := SR_BlankVar(::aFields[n, SR_FIELD_TYPE], ::aFields[n, SR_FIELD_LEN], ::aFields[n, SR_FIELD_DEC])
          ENDIF
 
-      NEXT n
+      Next n
 
 #ifdef SQLRDD_TOPCONN
 
@@ -4020,15 +4020,15 @@ METHOD SR_WORKAREA:IniFields(lReSelect, lLoadCache, aInfo)
 
       aFlds := {}
 
-      SWITCH ::oSQL:nSystemID
-      CASE SQLRDD_RDBMS_MSSQL7
-      CASE SQLRDD_RDBMS_AZURE
+      Switch ::oSQL:nSystemID
+      Case SQLRDD_RDBMS_MSSQL7
+      Case SQLRDD_RDBMS_AZURE
          ::oSql:Exec("sp_pkeys " + ::cFileName, .T., .T., @aFlds)
          IF Len(aFlds) == 1
             ::hnRecno := AScan(::aFields, {|x|x[1] == AllTrim(Upper(aflds[1, 4]))})
             ::cRecnoName := aflds[1, 4]
          ENDIF
-      ENDSWITCH
+      EndSwitch
 
       IF Empty(::hnRecno)
          ::RuntimeErr("24", SR_Msg(24) + ::cRecnoName  + " / " + ::cFileName)
@@ -4046,24 +4046,24 @@ METHOD SR_WORKAREA:IniFields(lReSelect, lLoadCache, aInfo)
       aInfo[SR_CACHEINFO_HNCOLPK] := ::nPosColPK
    ENDIF
 
-RETURN NIL
+Return NIL
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_WORKAREA:sqlGoBottom()
 
-   LOCAL cJoin1
-   LOCAL cJoin3
-   LOCAL cTemp := ""
-   LOCAL i
+   Local cJoin1
+   Local cJoin3
+   Local cTemp := ""
+   Local i
 
    IF ::lCollectingBehavior
-      FOR EACH i IN ::aSelectList
+      For Each i In ::aSelectList
          IF i == 1
             ::lCollectingBehavior := .F.
-            EXIT
+            Exit
          ENDIF
-      NEXT
+      Next
    ENDIF
 
    ::aInfo[SR_AINFO_DETECT1_COUNT] := 0
@@ -4109,7 +4109,7 @@ METHOD SR_WORKAREA:sqlGoBottom()
    ELSE
 
       IF ::lNoData
-         RETURN NIL
+         Return NIL
       ELSE
          ::Stabilize()
          ::aInfo[SR_AINFO_BOF] := .F.
@@ -4130,7 +4130,7 @@ METHOD SR_WORKAREA:sqlGoBottom()
      ::aInfo[SR_AINFO_DELETED] := ::aLocalBuffer[::hnDeleted] $ "T*"
    ENDIF
 
-RETURN NIL
+Return NIL
 
 //----------------------------------------------------------------------------//
 
@@ -4140,29 +4140,29 @@ METHOD SR_WORKAREA:sqlGoCold()
       ::WriteBuffer(::aInfo[SR_AINFO_ISINSERT], ::aLocalBuffer)
    ENDIF
 
-RETURN .F.
+Return .F.
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_WORKAREA:sqlGoTo(uRecord, lNoOptimize)
 
-   LOCAL nCache
-   LOCAL cGoTo
-   LOCAL i
-   LOCAL cJoin1
-   LOCAL cJoin3
+   Local nCache
+   Local cGoTo
+   Local i
+   Local cJoin1
+   Local cJoin3
 
    DEFAULT lNoOptimize TO .F.
 
    ::aInfo[SR_AINFO_FOUND] := .F.
 
    IF ::lCollectingBehavior
-      FOR EACH i IN ::aSelectList
+      For Each i In ::aSelectList
          IF i == 1
             ::lCollectingBehavior := .F.
-            EXIT
+            Exit
          ENDIF
-      NEXT
+      Next
    ENDIF
 
    // Optimizing DBGoTo(RecNo())
@@ -4170,7 +4170,7 @@ METHOD SR_WORKAREA:sqlGoTo(uRecord, lNoOptimize)
    IF !lNoOptimize .AND. (uRecord == ::aInfo[SR_AINFO_RECNO] .AND. !::aInfo[SR_AINFO_ISINSERT] .AND. !( ::aInfo[SR_AINFO_BOF] .AND. ::aInfo[SR_AINFO_EOF]))
       // ::aInfo[SR_AINFO_EOF] := .F.
       ::aInfo[SR_AINFO_BOF] := .F.
-      RETURN NIL
+      Return NIL
    ENDIF
 
    ::aInfo[SR_AINFO_SKIPCOUNT] := 0
@@ -4184,7 +4184,7 @@ METHOD SR_WORKAREA:sqlGoTo(uRecord, lNoOptimize)
       ENDIF
       ::aInfo[SR_AINFO_BOF] := .T. // Bug fixed in feb 2009, BOF should be TRUE as well as EOF
                                 // if DBGoTo(invalidRecord)
-      RETURN NIL
+      Return NIL
    ELSE
       IF ::lISAM
 
@@ -4194,7 +4194,7 @@ METHOD SR_WORKAREA:sqlGoTo(uRecord, lNoOptimize)
                ::GetBuffer()
                ::aInfo[SR_AINFO_EOF] := .F.
                ::aInfo[SR_AINFO_BOF] := .F.
-               RETURN NIL
+               Return NIL
             ENDIF
          ENDIF
 
@@ -4233,24 +4233,24 @@ METHOD SR_WORKAREA:sqlGoTo(uRecord, lNoOptimize)
       ENDIF
    ENDIF
 
-RETURN NIL
+Return NIL
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_WORKAREA:sqlGoTop()
 
-   LOCAL cJoin1
-   LOCAL cJoin3
-   LOCAL cTemp
-   LOCAL i
+   Local cJoin1
+   Local cJoin3
+   Local cTemp
+   Local i
 
    IF ::lCollectingBehavior
-      FOR EACH i IN ::aSelectList
+      For Each i In ::aSelectList
          IF i == 1
             ::lCollectingBehavior := .F.
-            EXIT
+            Exit
          ENDIF
-      NEXT
+      Next
    ENDIF
 
    ::aInfo[SR_AINFO_DETECT1_COUNT] := 0
@@ -4297,7 +4297,7 @@ METHOD SR_WORKAREA:sqlGoTop()
       // ALL_IN_CACHE
 
       IF ::lNoData
-         RETURN NIL
+         Return NIL
       ELSE
          ::Stabilize()
          ::aInfo[SR_AINFO_BOF] := .F.
@@ -4318,7 +4318,7 @@ METHOD SR_WORKAREA:sqlGoTop()
       ::aInfo[SR_AINFO_DELETED] := ::aLocalBuffer[::hnDeleted] $ "T*"
    ENDIF
 
-RETURN NIL
+Return NIL
 
 //----------------------------------------------------------------------------//
 
@@ -4328,49 +4328,49 @@ METHOD SR_WORKAREA:sqlGoPhantom()
    ::GetBuffer(.T.)
    ::aInfo[SR_AINFO_FOUND] := .F.
 
-RETURN NIL
+Return NIL
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_WORKAREA:sqlSeek(uKey, lSoft, lLast)
 
-   LOCAL nLenKey
-   LOCAL cPart
-   LOCAL nCons
-   LOCAL nLen
-   LOCAL i
-   LOCAL j
-   LOCAL cType
-   LOCAL lPartialSeek := .F.
-   LOCAL cRet := ""
-   LOCAL nFDec
-   LOCAL nFLen
-   LOCAL nThis
-   LOCAL cSep
-   LOCAL cSql
-   LOCAL cQot
-   LOCAL cNam
-   LOCAL nSimpl
-   LOCAL nFeitos
-   LOCAL aTemp
-   LOCAL cTemp
-   LOCAL cJoin1
-   LOCAL cJoin3
-   LOCAL lNull
-   LOCAL uSet
-   LOCAL cField
-   LOCAL nfieldPos
-   LOCAL lLikeSep := .F.
-   LOCAL cKeyValue
-   LOCAL aFld
+   Local nLenKey
+   Local cPart
+   Local nCons
+   Local nLen
+   Local i
+   Local j
+   Local cType
+   Local lPartialSeek := .F.
+   Local cRet := ""
+   Local nFDec
+   Local nFLen
+   Local nThis
+   Local cSep
+   Local cSql
+   Local cQot
+   Local cNam
+   Local nSimpl
+   Local nFeitos
+   Local aTemp
+   Local cTemp
+   Local cJoin1
+   Local cJoin3
+   Local lNull
+   Local uSet
+   Local cField
+   Local nfieldPos
+   Local lLikeSep := .F.
+   Local cKeyValue
+   Local aFld
 
    IF ::lCollectingBehavior
-      FOR EACH i IN ::aSelectList
+      For Each i In ::aSelectList
          IF i == 1
             ::lCollectingBehavior := .F.
-            EXIT
+            Exit
          ENDIF
-      NEXT
+      Next
    ENDIF
 
    ::nPartialDateSeek := 0
@@ -4389,12 +4389,12 @@ METHOD SR_WORKAREA:sqlSeek(uKey, lSoft, lLast)
    ::aSeekXF := {}
 
    IF ::lNoData .AND. (!::lISAM)
-      RETURN NIL
+      Return NIL
    ENDIF
 
    IF ::aInfo[SR_AINFO_INDEXORD] == 0
       ::RuntimeErr("20")
-      RETURN NIL
+      Return NIL
    ENDIF
 
    ::aInfo[SR_AINFO_SKIPCOUNT] := 0
@@ -4407,7 +4407,7 @@ METHOD SR_WORKAREA:sqlSeek(uKey, lSoft, lLast)
       nLenKey := Len(uKey)
       //cPart := "" (unnecessary, cPart is used only inside the loop FOR/NEXT)
 
-      FOR i := 1 TO nLen
+      For i := 1 To nLen
 
          nThis := ::aFields[::aIndex[::aInfo[SR_AINFO_INDEXORD], SR_AINDEX_INDEX_FIELDS, i, 2], SR_FIELD_LEN]
          cPart := SubStr(uKey, nCons + 1, nThis)
@@ -4423,11 +4423,11 @@ METHOD SR_WORKAREA:sqlSeek(uKey, lSoft, lLast)
 
          IF i == 1 .AND. nThis >= Len(uKey)
             IF uKey == ""
-               EXIT
+               Exit
             ENDIF
          ELSE
             IF Len(cPart) == 0
-               EXIT
+               Exit
             ENDIF
          ENDIF
 
@@ -4437,10 +4437,10 @@ METHOD SR_WORKAREA:sqlSeek(uKey, lSoft, lLast)
          nCons += nThis
 
          IF nLenKey < nCons
-            EXIT
+            Exit
          ENDIF
 
-      NEXT i
+      Next i
 
       cJoin1 := " " + ::cQualifiedTableName + " A "
       cJoin3 := ::GetSelectList()
@@ -4465,36 +4465,36 @@ METHOD SR_WORKAREA:sqlSeek(uKey, lSoft, lLast)
          IF HB_IsChar(uKey) .AND. uKey == ""
             ::aInfo[SR_AINFO_FOUND] := .T.
          ELSE
-            FOR i := 1 TO Len(::aQuoted)
-               DO CASE
-               CASE HB_IsChar(::aLocalBuffer[::aPosition[i]]) .AND. HB_IsChar(::aDat[i]) .AND. (ISMSSQL7() .OR. ( ISMYSQL() .OR. ISMARIADB()) .OR. ISAZURE())
+            For i := 1 To Len(::aQuoted)
+               Do Case
+               Case HB_IsChar(::aLocalBuffer[::aPosition[i]]) .AND. HB_IsChar(::aDat[i]) .AND. (ISMSSQL7() .OR. ( ISMYSQL() .OR. ISMARIADB()) .OR. ISAZURE())
                   ::aInfo[SR_AINFO_FOUND] := (Upper(::aLocalBuffer[::aPosition[i]]) = Upper(::aDat[i]))
-               CASE HB_IsNumeric(::aLocalBuffer[::aPosition[i]]) .AND. HB_IsChar(::aDat[i])
+               Case HB_IsNumeric(::aLocalBuffer[::aPosition[i]]) .AND. HB_IsChar(::aDat[i])
                   ::aInfo[SR_AINFO_FOUND] := (::aLocalBuffer[::aPosition[i]] = Val(::aDat[i]))
-               CASE HB_IsChar(::aLocalBuffer[::aPosition[i]]) .AND. HB_IsNumeric(::aDat[i])
+               Case HB_IsChar(::aLocalBuffer[::aPosition[i]]) .AND. HB_IsNumeric(::aDat[i])
                   ::aInfo[SR_AINFO_FOUND] := (::aLocalBuffer[::aPosition[i]] = Str(::aDat[i]))
-               CASE HB_IsDate(::aLocalBuffer[::aPosition[i]]) .AND. HB_IsChar(::aDat[i])
+               Case HB_IsDate(::aLocalBuffer[::aPosition[i]]) .AND. HB_IsChar(::aDat[i])
                   ::aInfo[SR_AINFO_FOUND] := (::aLocalBuffer[::aPosition[i]] = SToD(::aDat[i]))
-               CASE HB_IsDate(::aLocalBuffer[::aPosition[i]]) .AND. HB_IsDate(::aDat[i]) .AND. ::nPartialDateSeek > 0 .AND. i == Len(::aQuoted)
+               Case HB_IsDate(::aLocalBuffer[::aPosition[i]]) .AND. HB_IsDate(::aDat[i]) .AND. ::nPartialDateSeek > 0 .AND. i == Len(::aQuoted)
                   ::aInfo[SR_AINFO_FOUND] := (Left(DToS(::aLocalBuffer[::aPosition[i]]), ::nPartialDateSeek) == Left(DToS(::aDat[i]), ::nPartialDateSeek))
-               CASE HB_IsDate(::aLocalBuffer[::aPosition[i]]) .AND. HB_IsDate(::aDat[i]) .AND. ::nPartialDateSeek == 0 .AND. i == Len(::aQuoted) .AND. lsoft
+               Case HB_IsDate(::aLocalBuffer[::aPosition[i]]) .AND. HB_IsDate(::aDat[i]) .AND. ::nPartialDateSeek == 0 .AND. i == Len(::aQuoted) .AND. lsoft
                   ::aInfo[SR_AINFO_FOUND] := (DToS(::aLocalBuffer[::aPosition[i]]) >= DToS(::aDat[i]))
-               CASE HB_IsDateTime(::aLocalBuffer[::aPosition[i]]) .AND. HB_IsDateTime(::aDat[i]) .AND. ::nPartialDateSeek > 0 .AND. i == Len(::aQuoted)
+               Case HB_IsDateTime(::aLocalBuffer[::aPosition[i]]) .AND. HB_IsDateTime(::aDat[i]) .AND. ::nPartialDateSeek > 0 .AND. i == Len(::aQuoted)
                   ::aInfo[SR_AINFO_FOUND] := (Left(hb_ttos(::aLocalBuffer[::aPosition[i]]), ::nPartialDateSeek) == Left(hb_ttos(::aDat[i]), ::nPartialDateSeek))
-               CASE HB_IsDateTime(::aLocalBuffer[::aPosition[i]]) .AND. HB_IsDateTime(::aDat[i]) .AND. ::nPartialDateSeek == 0 .AND. i == Len(::aQuoted) .AND. lsoft
+               Case HB_IsDateTime(::aLocalBuffer[::aPosition[i]]) .AND. HB_IsDateTime(::aDat[i]) .AND. ::nPartialDateSeek == 0 .AND. i == Len(::aQuoted) .AND. lsoft
                   ::aInfo[SR_AINFO_FOUND] := (hb_ttos(::aLocalBuffer[::aPosition[i]]) >=  hb_ttos(::aDat[i]))
-               CASE ValType(::aLocalBuffer[::aPosition[i]]) != ValType(::aDat[i])
+               Case ValType(::aLocalBuffer[::aPosition[i]]) != ValType(::aDat[i])
                   ::RuntimeErr("28")
                   Set(_SET_EXACT, uSet)
-                  RETURN NIL
-               OTHERWISE
+                  Return NIL
+               Otherwise
                   ::aInfo[SR_AINFO_FOUND] := (::aLocalBuffer[::aPosition[i]] = ::aDat[i])
-               ENDCASE
+               EndCase
 
                IF !::aInfo[SR_AINFO_FOUND]
-                  EXIT
+                  Exit
                ENDIF
-            NEXT i
+            Next i
          ENDIF
       ENDIF
 
@@ -4522,12 +4522,12 @@ METHOD SR_WORKAREA:sqlSeek(uKey, lSoft, lLast)
 
    ELSEIF ::lISAM .AND. ::oSql:nSystemID != SQLRDD_RDBMS_POSTGR
 
-      SWITCH ValType(uKey)
+      Switch ValType(uKey)
 
-      CASE "N"
-      CASE "D"
-      CASE "L"
-      CASE "T"
+      Case "N"
+      Case "D"
+      Case "L"
+      Case "T"
 
          lNull := ::aFields[::aIndex[::aInfo[SR_AINFO_INDEXORD], SR_AINDEX_INDEX_FIELDS, 1, 2], SR_FIELD_NULLABLE]
          nFDec := ::aFields[::aIndex[::aInfo[SR_AINFO_INDEXORD], SR_AINDEX_INDEX_FIELDS, 1, 2], SR_FIELD_DEC]
@@ -4583,16 +4583,16 @@ METHOD SR_WORKAREA:sqlSeek(uKey, lSoft, lLast)
             cRet += cNam + cSep + cQot + " "
          ENDIF
 
-         EXIT
+         Exit
 
-      CASE "C"
+      Case "C"
 
          nLen := Max(Len(::aIndex[::aInfo[SR_AINFO_INDEXORD], SR_AINDEX_INDEX_FIELDS]) - 1, 1)      // Esse -1 � para remover o NRECNO que SEMPRE faz parte do indice !
          nCons := 0
          nLenKey := Len(uKey)
          //cPart := "" (unnecessary, cPart is used only inside the loop FOR/NEXT)
 
-         FOR i := 1 TO nLen
+         For i := 1 To nLen
 
             nThis := ::aFields[::aIndex[::aInfo[SR_AINFO_INDEXORD], SR_AINDEX_INDEX_FIELDS, i, 2], SR_FIELD_LEN]
             cPart := SubStr(uKey, nCons + 1, nThis)
@@ -4608,11 +4608,11 @@ METHOD SR_WORKAREA:sqlSeek(uKey, lSoft, lLast)
 
             IF i == 1 .AND. nThis >= Len(uKey)
                IF uKey == ""
-                  EXIT
+                  Exit
                ENDIF
             ELSE
                IF Len(cPart) == 0
-                  EXIT
+                  Exit
                ENDIF
             ENDIF
 
@@ -4622,10 +4622,10 @@ METHOD SR_WORKAREA:sqlSeek(uKey, lSoft, lLast)
             nCons += nThis
 
             IF nLenKey < nCons
-               EXIT
+               Exit
             ENDIF
 
-         NEXT i
+         Next i
 
          cRet := " WHERE (( "
          nLen := Min(nLen, Len(::aQuoted))
@@ -4636,7 +4636,7 @@ METHOD SR_WORKAREA:sqlSeek(uKey, lSoft, lLast)
             nSimpl := 1
          ENDIF
 
-         FOR j := 1 TO nSimpl
+         For j := 1 To nSimpl
 
             IF j >= 2
                cRet += e" ) OR \r\n ( "
@@ -4644,7 +4644,7 @@ METHOD SR_WORKAREA:sqlSeek(uKey, lSoft, lLast)
 
             nFeitos := 0
 
-            FOR i := 1 TO (nLen - j + 1)
+            For i := 1 To (nLen - j + 1)
 
                cQot := ::aQuoted[i]
                cNam := "A." + SR_DBQUALIFY(::aNames[::aIndex[::aInfo[SR_AINFO_INDEXORD], SR_AINDEX_INDEX_FIELDS, i, 2]], ::oSql:nSystemID)
@@ -4658,16 +4658,16 @@ METHOD SR_WORKAREA:sqlSeek(uKey, lSoft, lLast)
                      cSep := IIf(lSoft, IIf(j == 1, " >= ", " > "), IIf(cQot == "NULL", " IS ", " LIKE "))
                      IF cQot != "NULL" .AND. !lSoft .AND. !("TO_DATE(" $ cQot)
                         cTemp := SubStr(cQot, 1, Len(cQot) - 1)
-                        SWITCH ::oSql:nSystemID
-                        CASE SQLRDD_RDBMS_MSSQL7
-                        CASE SQLRDD_RDBMS_AZURE
+                        Switch ::oSql:nSystemID
+                        Case SQLRDD_RDBMS_MSSQL7
+                        Case SQLRDD_RDBMS_AZURE
                            cTemp := StrTran(cTemp, "%", "!%")
-                           EXIT
-                        CASE SQLRDD_RDBMS_MYSQL
-                        CASE SQLRDD_RDBMS_MARIADB
+                           Exit
+                        Case SQLRDD_RDBMS_MYSQL
+                        Case SQLRDD_RDBMS_MARIADB
                            cTemp := StrTran(cTemp, "%", "\%")
                            cTemp := StrTran(cTemp, "_", "\_")
-                        ENDSWITCH
+                        EndSwitch
                         cQot := cTemp + "%'"
                      ENDIF
                   ENDIF
@@ -4682,37 +4682,37 @@ METHOD SR_WORKAREA:sqlSeek(uKey, lSoft, lLast)
                // When using >=, If the quoted value is NULL, this column does't mind to this query.
 
                IF (cSep == " >= " .OR. cSep == " <= " ) .AND. IsNull(::aQuoted[i])
-                  LOOP
+                  Loop
                ENDIF
 
                IF cSep == " > " .AND. ::aQuoted[i] == "NULL"
                   cSep := " IS NOT "
                ELSEIF cSep == " < " .AND. ::aQuoted[i] == "NULL"
-                  LOOP        // ToDo: less than NULL does not exist (or negative if numeric field)
+                  Loop        // ToDo: less than NULL does not exist (or negative if numeric field)
                ENDIF
 
                nFeitos ++
 
                cRet += IIf(nFeitos > 1, " AND ", "") + cNam + cSep + cQot + IIf(cSep == " LIKE " .AND. (ISMSSQL7() .OR. ISAZURE()), " ESCAPE '!' ", " ")
 
-            NEXT i
+            Next i
 
             IF j == 1 .AND. nFeitos == 0
                cRet := " WHERE (( 1 = 1 "
-               EXIT
+               Exit
             ENDIF
 
-         NEXT j
+         Next j
 
-         EXIT
+         Exit
 
       SR_OTHERWISE
 
          ::RuntimeErr("26")
          Set(_SET_EXACT, uSet)
-         RETURN NIL
+         Return NIL
 
-      ENDSWITCH
+      EndSwitch
 
       cTemp := ::SolveRestrictors()
 
@@ -4752,36 +4752,36 @@ METHOD SR_WORKAREA:sqlSeek(uKey, lSoft, lLast)
          IF HB_IsChar(uKey) .AND. uKey == ""
             ::aInfo[SR_AINFO_FOUND] := .T.
          ELSE
-            FOR i := 1 TO Len(::aQuoted)
-               DO CASE
-               CASE HB_IsChar(::aLocalBuffer[::aPosition[i]]) .AND. HB_IsChar(::aDat[i]) .AND. (ISMSSQL7() .OR. (ISMYSQL() .OR. ISMARIADB()) .OR. ISAZURE())
+            For i := 1 To Len(::aQuoted)
+               Do Case
+               Case HB_IsChar(::aLocalBuffer[::aPosition[i]]) .AND. HB_IsChar(::aDat[i]) .AND. (ISMSSQL7() .OR. (ISMYSQL() .OR. ISMARIADB()) .OR. ISAZURE())
                   ::aInfo[SR_AINFO_FOUND] := (Upper(::aLocalBuffer[::aPosition[i]]) = Upper(::aDat[i]))
-               CASE HB_IsNumeric(::aLocalBuffer[::aPosition[i]]) .AND. HB_IsChar(::aDat[i])
+               Case HB_IsNumeric(::aLocalBuffer[::aPosition[i]]) .AND. HB_IsChar(::aDat[i])
                   ::aInfo[SR_AINFO_FOUND] := (::aLocalBuffer[::aPosition[i]] = Val(::aDat[i]))
-               CASE HB_IsChar(::aLocalBuffer[::aPosition[i]]) .AND. HB_IsNumeric(::aDat[i])
+               Case HB_IsChar(::aLocalBuffer[::aPosition[i]]) .AND. HB_IsNumeric(::aDat[i])
                   ::aInfo[SR_AINFO_FOUND] := (::aLocalBuffer[::aPosition[i]] = Str(::aDat[i]))
-               CASE HB_IsDate(::aLocalBuffer[::aPosition[i]]) .AND. HB_IsChar(::aDat[i])
+               Case HB_IsDate(::aLocalBuffer[::aPosition[i]]) .AND. HB_IsChar(::aDat[i])
                   ::aInfo[SR_AINFO_FOUND] := (::aLocalBuffer[::aPosition[i]] = SToD(::aDat[i]))
-               CASE HB_IsDate(::aLocalBuffer[::aPosition[i]]) .AND. HB_IsDate(::aDat[i]) .AND. ::nPartialDateSeek > 0 .AND. i == Len(::aQuoted)
+               Case HB_IsDate(::aLocalBuffer[::aPosition[i]]) .AND. HB_IsDate(::aDat[i]) .AND. ::nPartialDateSeek > 0 .AND. i == Len(::aQuoted)
                   ::aInfo[SR_AINFO_FOUND] := (Left(DToS(::aLocalBuffer[::aPosition[i]]), ::nPartialDateSeek) == Left(DToS(::aDat[i]), ::nPartialDateSeek))
-               CASE HB_IsDate(::aLocalBuffer[::aPosition[i]]) .AND. HB_IsDate(::aDat[i]) .AND. ::nPartialDateSeek == 0 .AND. i == Len(::aQuoted) .AND. lsoft
+               Case HB_IsDate(::aLocalBuffer[::aPosition[i]]) .AND. HB_IsDate(::aDat[i]) .AND. ::nPartialDateSeek == 0 .AND. i == Len(::aQuoted) .AND. lsoft
                   ::aInfo[SR_AINFO_FOUND] := (DToS(::aLocalBuffer[::aPosition[i]]) >= DToS(::aDat[i]))
-               CASE HB_IsDateTime(::aLocalBuffer[::aPosition[i]]) .AND. HB_IsDateTime(::aDat[i]) .AND. ::nPartialDateSeek > 0 .AND. i == Len(::aQuoted)
+               Case HB_IsDateTime(::aLocalBuffer[::aPosition[i]]) .AND. HB_IsDateTime(::aDat[i]) .AND. ::nPartialDateSeek > 0 .AND. i == Len(::aQuoted)
                   ::aInfo[SR_AINFO_FOUND] := (Left(hb_ttos(::aLocalBuffer[::aPosition[i]]), ::nPartialDateSeek) == Left(hb_ttos(::aDat[i]), ::nPartialDateSeek))
-               CASE HB_IsDateTime(::aLocalBuffer[::aPosition[i]]) .AND. HB_IsDateTime(::aDat[i]) .AND. ::nPartialDateSeek == 0 .AND. i == Len(::aQuoted) .AND. lsoft
+               Case HB_IsDateTime(::aLocalBuffer[::aPosition[i]]) .AND. HB_IsDateTime(::aDat[i]) .AND. ::nPartialDateSeek == 0 .AND. i == Len(::aQuoted) .AND. lsoft
                   ::aInfo[SR_AINFO_FOUND] := (hb_ttos(::aLocalBuffer[::aPosition[i]]) >= hb_ttos(::aDat[i]))
-               CASE ValType(::aLocalBuffer[::aPosition[i]]) != ValType(::aDat[i])
+               Case ValType(::aLocalBuffer[::aPosition[i]]) != ValType(::aDat[i])
                   ::RuntimeErr("28")
                   Set(_SET_EXACT, uSet)
-                  RETURN NIL
-               OTHERWISE
+                  Return NIL
+               Otherwise
                   ::aInfo[SR_AINFO_FOUND] := (::aLocalBuffer[::aPosition[i]] = ::aDat[i])
-               ENDCASE
+               EndCase
 
                IF !::aInfo[SR_AINFO_FOUND]
-                  EXIT
+                  Exit
                ENDIF
-            NEXT i
+            Next i
          ENDIF
       ENDIF
 
@@ -4809,12 +4809,12 @@ METHOD SR_WORKAREA:sqlSeek(uKey, lSoft, lLast)
 
    ELSEIF ::lISAM .AND. ISPOSTGRESQL()
 
-      SWITCH ValType(uKey)
+      Switch ValType(uKey)
 
-      CASE "N"
-      CASE "D"
-      CASE "L"
-      CASE "T"
+      Case "N"
+      Case "D"
+      Case "L"
+      Case "T"
 
          lNull := ::IndexFieldNul(::aIndex[::aInfo[SR_AINFO_INDEXORD], SR_AINDEX_INDEX_FIELDS, 1])
          nFDec := ::IndexFieldDec(::aIndex[::aInfo[SR_AINFO_INDEXORD], SR_AINDEX_INDEX_FIELDS, 1])
@@ -4889,16 +4889,16 @@ METHOD SR_WORKAREA:sqlSeek(uKey, lSoft, lLast)
             ::oSql:Execute("SELECT" + ::Optmizer_1s + cJoin3 + "FROM" + cJoin1 + cRet + ::OrderBy(NIL, IIf(lLast, .F., .T.)) + ::Optmizer_1e + IIf(::oSql:lComments, " /* " + IIf(lSoft, "Soft", "") + "Seek " + Str(::aInfo[SR_AINFO_INDEXORD]) + " */",""))
          ENDIF
 
-         EXIT
+         Exit
 
-      CASE "C"
+      Case "C"
 
          nLen := Max(Len(::aIndex[::aInfo[SR_AINFO_INDEXORD], SR_AINDEX_INDEX_FIELDS]) - 1, 1)      // Esse -1 � para remover o NRECNO que SEMPRE faz parte do indice !
          nCons := 0
          nLenKey := Len(uKey)
          //cPart := "" (unnecessary, cPart is used only inside the loop FOR/NEXT)
 
-         FOR i := 1 TO nLen
+         For i := 1 To nLen
 
             aFld := ::aIndex[::aInfo[SR_AINFO_INDEXORD], SR_AINDEX_INDEX_FIELDS, i]
 
@@ -4923,11 +4923,11 @@ METHOD SR_WORKAREA:sqlSeek(uKey, lSoft, lLast)
 
             IF i == 1 .AND. nThis >= Len(uKey)
                IF uKey == ""
-                  EXIT
+                  Exit
                ENDIF
             ELSE
                IF Len(cPart) == 0
-                  EXIT
+                  Exit
                ENDIF
             ENDIF
 
@@ -4944,10 +4944,10 @@ METHOD SR_WORKAREA:sqlSeek(uKey, lSoft, lLast)
             nCons += nThis
 
             IF nLenKey < nCons
-               EXIT
+               Exit
             ENDIF
 
-         NEXT i
+         Next i
 
          cJoin1 := " " + ::cQualifiedTableName + " A "
          cJoin3 := ::GetSelectList()
@@ -4962,14 +4962,14 @@ METHOD SR_WORKAREA:sqlSeek(uKey, lSoft, lLast)
          cSql := ""
 
          IF Len(aTemp) > 0
-            FOR i := 1 TO Len(aTemp)
+            For i := 1 To Len(aTemp)
                //cSql += "SELECT * FROM (" + cTemp + " WHERE " + aTemp[i] + ::OrderBy(NIL,.T.) + Eval(::Optmizer_ne, ::nCurrentFetch) + " ) TMP" + AllTrim(Str(i))
                //test fix for seek last
                cSql += "SELECT * FROM (" + cTemp + " WHERE " + aTemp[i] + ::OrderBy(NIL, IIf(lLast, .F., .T.)) + Eval(::Optmizer_ne, ::nCurrentFetch) + " ) TMP" + AllTrim(Str(i))
                IF i != Len(aTemp)
                   cSql += SR_CRLF + "UNION" + SR_CRLF
                ENDIF
-            NEXT i
+            Next i
             //cSql += StrTran(::OrderBy(NIL, .T. ), "A.", "" ) + Eval(::Optmizer_ne, ::nCurrentFetch)
             //test fix for seek last
             IF Len(aTemp) > 1 .AND. ::HasExpressionOrder()
@@ -4987,15 +4987,15 @@ METHOD SR_WORKAREA:sqlSeek(uKey, lSoft, lLast)
 
          ::oSql:Execute(cSql + IIf(::oSql:lComments, " /* " + IIf(lSoft, "Soft", "") + "Seek " + Str(::aInfo[SR_AINFO_INDEXORD]) + " */",""))
 
-         EXIT
+         Exit
 
       SR_OTHERWISE
 
          ::RuntimeErr("26")
          Set(_SET_EXACT, uSet)
-         RETURN NIL
+         Return NIL
 
-      ENDSWITCH
+      EndSwitch
 
       ::aInfo[SR_AINFO_NCACHEEND] := ::aInfo[SR_AINFO_NCACHEBEGIN] := 0
       ::aInfo[SR_AINFO_NPOSCACHE] := 0
@@ -5009,43 +5009,43 @@ METHOD SR_WORKAREA:sqlSeek(uKey, lSoft, lLast)
          IF HB_IsChar(uKey) .AND. uKey == ""
             ::aInfo[SR_AINFO_FOUND] := .T.
          ELSE
-            FOR i := 1 TO Len(::aQuoted)
-               DO CASE
-               CASE Len(::aSeekXF) >= i .AND. ::aSeekXF[i] != NIL .AND. HB_IsChar(::aDat[i])
+            For i := 1 To Len(::aQuoted)
+               Do Case
+               Case Len(::aSeekXF) >= i .AND. ::aSeekXF[i] != NIL .AND. HB_IsChar(::aDat[i])
                   // Expression index component: compare in the transformed domain
                   ::aInfo[SR_AINFO_FOUND] := (Left(Eval(::aSeekXF[i], ::aLocalBuffer[::aPosition[i]]), Len(::aDat[i])) == ::aDat[i])
-               CASE HB_IsNumeric(::aLocalBuffer[::aPosition[i]]) .AND. HB_IsChar(::aDat[i])
+               Case HB_IsNumeric(::aLocalBuffer[::aPosition[i]]) .AND. HB_IsChar(::aDat[i])
                   ::aInfo[SR_AINFO_FOUND] := (::aLocalBuffer[::aPosition[i]] = Val(::aDat[i]))
-               CASE HB_IsChar(::aLocalBuffer[::aPosition[i]]) .AND. HB_IsNumeric(::aDat[i])
+               Case HB_IsChar(::aLocalBuffer[::aPosition[i]]) .AND. HB_IsNumeric(::aDat[i])
                   ::aInfo[SR_AINFO_FOUND] := (::aLocalBuffer[::aPosition[i]] = Str(::aDat[i]))
-               CASE HB_IsDate(::aLocalBuffer[::aPosition[i]]) .AND. HB_IsChar(::aDat[i])
+               Case HB_IsDate(::aLocalBuffer[::aPosition[i]]) .AND. HB_IsChar(::aDat[i])
                   ::aInfo[SR_AINFO_FOUND] := (::aLocalBuffer[::aPosition[i]] = SToD(::aDat[i]))
-               CASE HB_IsDateTime(::aLocalBuffer[::aPosition[i]]) .AND. HB_IsChar(::aDat[i])
+               Case HB_IsDateTime(::aLocalBuffer[::aPosition[i]]) .AND. HB_IsChar(::aDat[i])
                   ::aInfo[SR_AINFO_FOUND] := (::aLocalBuffer[::aPosition[i]] = hb_stot(::aDat[i]))
-               CASE HB_IsDate(::aLocalBuffer[::aPosition[i]]) .AND. HB_IsDate(::aDat[i]) .AND. ::nPartialDateSeek > 0 .AND. i == Len(::aQuoted)
+               Case HB_IsDate(::aLocalBuffer[::aPosition[i]]) .AND. HB_IsDate(::aDat[i]) .AND. ::nPartialDateSeek > 0 .AND. i == Len(::aQuoted)
                   ::aInfo[SR_AINFO_FOUND] := (Left(DToS(::aLocalBuffer[::aPosition[i]]), ::nPartialDateSeek) == Left(DToS(::aDat[i]), ::nPartialDateSeek))
-               CASE HB_IsDate(::aLocalBuffer[::aPosition[i]]) .AND. HB_IsDate(::aDat[i]) .AND. ::nPartialDateSeek == 0 .AND. i == Len(::aQuoted) .AND. lsoft
+               Case HB_IsDate(::aLocalBuffer[::aPosition[i]]) .AND. HB_IsDate(::aDat[i]) .AND. ::nPartialDateSeek == 0 .AND. i == Len(::aQuoted) .AND. lsoft
                   ::aInfo[SR_AINFO_FOUND] := (DToS(::aLocalBuffer[::aPosition[i]]) >= DToS(::aDat[i]))
-               CASE HB_IsDateTime(::aLocalBuffer[::aPosition[i]]) .AND. HB_IsDateTime(::aDat[i]) .AND. ::nPartialDateSeek > 0 .AND. i == Len(::aQuoted)
+               Case HB_IsDateTime(::aLocalBuffer[::aPosition[i]]) .AND. HB_IsDateTime(::aDat[i]) .AND. ::nPartialDateSeek > 0 .AND. i == Len(::aQuoted)
                   ::aInfo[SR_AINFO_FOUND] := (Left(hb_ttos(::aLocalBuffer[::aPosition[i]]), ::nPartialDateSeek) == Left(hb_ttos(::aDat[i]), ::nPartialDateSeek))
-               CASE HB_IsDateTime(::aLocalBuffer[::aPosition[i]]) .AND. HB_IsDateTime(::aDat[i]) .AND. ::nPartialDateSeek == 0 .AND. i == Len(::aQuoted) .AND. lsoft
+               Case HB_IsDateTime(::aLocalBuffer[::aPosition[i]]) .AND. HB_IsDateTime(::aDat[i]) .AND. ::nPartialDateSeek == 0 .AND. i == Len(::aQuoted) .AND. lsoft
                   ::aInfo[SR_AINFO_FOUND] := (hb_ttos(::aLocalBuffer[::aPosition[i]]) >= hb_ttos(::aDat[i]))
-               CASE ValType(::aLocalBuffer[::aPosition[i]]) != ValType(::aDat[i])
+               Case ValType(::aLocalBuffer[::aPosition[i]]) != ValType(::aDat[i])
                   ::RuntimeErr("28")
                   Set(_SET_EXACT, uSet)
-                  RETURN NIL
-               OTHERWISE
+                  Return NIL
+               Otherwise
                   IF HB_IsChar(::aLocalBuffer[::aPosition[i]])
                      ::aInfo[SR_AINFO_FOUND] := (Left(::aLocalBuffer[::aPosition[i]], Len(::aDat[i])) == ::aDat[i])
                   ELSE
                      ::aInfo[SR_AINFO_FOUND] := (::aLocalBuffer[::aPosition[i]] = ::aDat[i])
                   ENDIF
-               ENDCASE
+               EndCase
 
                IF !::aInfo[SR_AINFO_FOUND]
-                  EXIT
+                  Exit
                ENDIF
-            NEXT i
+            Next i
          ENDIF
       ENDIF
 
@@ -5075,27 +5075,27 @@ METHOD SR_WORKAREA:sqlSeek(uKey, lSoft, lLast)
 
    Set(_SET_EXACT, uSet)
 
-RETURN NIL
+Return NIL
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_WORKAREA:ConvType(cData, cType, lPartialSeek, nThis, lLike)
 
-   LOCAL dRet
-   LOCAL cD := "19600101"
-   LOCAL cD1 := "19600101 000000"
+   Local dRet
+   Local cD := "19600101"
+   Local cD1 := "19600101 000000"
 
    DEFAULT lLike TO .F.
 
-   SWITCH cType
-   CASE "C"
+   Switch cType
+   Case "C"
       IF Len(cData) < nThis // .AND. Right(cData, 1) != " "
          lPartialSeek := .T.
       ENDIF
-      EXIT
-   CASE "N"
-      RETURN Val(cData)
-   CASE "D"
+      Exit
+   Case "N"
+      Return Val(cData)
+   Case "D"
       IF Len(cData) < 8 .AND. !Empty(cData)
          ::nPartialDateSeek := Len(cData)
          cData += SubStr(cD, Len(cData) + 1, 8 - Len(cData))
@@ -5106,8 +5106,8 @@ METHOD SR_WORKAREA:ConvType(cData, cType, lPartialSeek, nThis, lLike)
          lLike := .F.
       ENDIF
       dRet := SToD(cData)
-      RETURN dRet
-   CASE "T"
+      Return dRet
+   Case "T"
       IF Len(cData) < 15 .AND. !Empty(cData)
          ::nPartialDateSeek := Len(cData)
          cData += SubStr(cD1, Len(cData) + 1, 15 - Len(cData))
@@ -5118,22 +5118,22 @@ METHOD SR_WORKAREA:ConvType(cData, cType, lPartialSeek, nThis, lLike)
          lLike := .F.
       ENDIF
       dRet := hb_stot(cData)
-      RETURN dRet
-   CASE "L"
-      RETURN cData $ "SY.T."
-   ENDSWITCH
+      Return dRet
+   Case "L"
+      Return cData $ "SY.T."
+   EndSwitch
 
-RETURN IIf(lLike .AND. lPartialSeek, RTrim(cData + "%"), cData)
+Return IIf(lLike .AND. lPartialSeek, RTrim(cData + "%"), cData)
 
 //----------------------------------------------------------------------------//
 
-STATIC FUNCTION IsNull(cPar)
+Static Function IsNull(cPar)
 
    IF cPar == "NULL" .OR. cPar == "0" .OR. cPar == " "
-      RETURN .T.
+      Return .T.
    ENDIF
 
-RETURN .F.
+Return .F.
 
 //----------------------------------------------------------------------------//
 
@@ -5141,37 +5141,37 @@ METHOD SR_WORKAREA:SetBOF()
 
    ::aInfo[SR_AINFO_BOF] := .T.
 
-RETURN NIL
+Return NIL
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_WORKAREA:ReadPage(nDirection, lWasDel)
 
-   LOCAL i
-   LOCAL cJoin1
-   LOCAL cJoin3
-   LOCAL cTemp
-   LOCAL aTemp
-   LOCAL cSql := ""
-   LOCAL uRecord
-   LOCAL nFecth
-   LOCAL nBlockPos := 0
-   LOCAL nPos
-   LOCAL nOldBg
-   LOCAL nOldEnd
-   LOCAL lCacheIsEmpty
+   Local i
+   Local cJoin1
+   Local cJoin3
+   Local cTemp
+   Local aTemp
+   Local cSql := ""
+   Local uRecord
+   Local nFecth
+   Local nBlockPos := 0
+   Local nPos
+   Local nOldBg
+   Local nOldEnd
+   Local lCacheIsEmpty
 
    HB_SYMBOL_UNUSED(nBlockPos)
 
    //-------- Paging cache
 
    IF ::lCollectingBehavior
-      FOR EACH i IN ::aSelectList
+      For Each i In ::aSelectList
          IF i == 1
             ::lCollectingBehavior := .F.
-            EXIT
+            Exit
          ENDIF
-      NEXT
+      Next
    ENDIF
 
    IF Abs(::aInfo[SR_AINFO_SKIPCOUNT]) >= (::nCurrentFetch)
@@ -5191,10 +5191,10 @@ METHOD SR_WORKAREA:ReadPage(nDirection, lWasDel)
    cJoin1 := " " + ::cQualifiedTableName + " A "
    cJoin3 := ::GetSelectList()
 
-   SWITCH ::oSql:nSystemID
-   CASE SQLRDD_RDBMS_INGRES
-   CASE SQLRDD_RDBMS_INFORM
-   CASE SQLRDD_RDBMS_IBMDB2
+   Switch ::oSql:nSystemID
+   Case SQLRDD_RDBMS_INGRES
+   Case SQLRDD_RDBMS_INFORM
+   Case SQLRDD_RDBMS_IBMDB2
       IF ::aInfo[SR_AINFO_REVERSE_INDEX]
          cTemp := IIf(nDirection != SR_ORD_DIR_FWD, ::WhereMajor(), ::WhereMinor())
       ELSE
@@ -5203,9 +5203,9 @@ METHOD SR_WORKAREA:ReadPage(nDirection, lWasDel)
       cSql := "SELECT" + Eval(::Optmizer_ns, ::nCurrentFetch) + cJoin3 + "FROM" + cJoin1 + cTemp + ::OrderBy(NIL, nDirection == SR_ORD_DIR_FWD) + Eval(::Optmizer_ne, ::nCurrentFetch) +;
                IIf(::oSql:lComments, " /* Skip " + IIf(nDirection == SR_ORD_DIR_FWD, "FWD", "BWD") + " */","")
       cSql := ::ParseIndexColInfo(cSQL)
-      EXIT
+      Exit
 
-   CASE SQLRDD_RDBMS_POSTGR
+   Case SQLRDD_RDBMS_POSTGR
       IF ::aInfo[SR_AINFO_REVERSE_INDEX]
          aTemp := IIf(nDirection != SR_ORD_DIR_FWD, ::WherePgsMajor(), ::WherePgsMinor())
       ELSE
@@ -5214,12 +5214,12 @@ METHOD SR_WORKAREA:ReadPage(nDirection, lWasDel)
 
       cTemp := "SELECT" + Eval(::Optmizer_ns, ::nCurrentFetch) + cJoin3 + "FROM" + cJoin1
 
-      FOR i := 1 TO Len(aTemp)
+      For i := 1 To Len(aTemp)
          cSql += "SELECT * FROM (" + cTemp + " WHERE " + aTemp[i] + ::OrderBy(NIL, nDirection == SR_ORD_DIR_FWD) + Eval(::Optmizer_ne, ::nCurrentFetch) + " ) TMP" + AllTrim(Str(i))
          IF i != Len(aTemp)
             cSql += SR_CRLF + "UNION" + SR_CRLF
          ENDIF
-      NEXT i
+      Next i
 
       IF Len(aTemp) > 1 .AND. ::HasExpressionOrder()
          // PostgreSQL only accepts result column names (not expressions) in
@@ -5230,9 +5230,9 @@ METHOD SR_WORKAREA:ReadPage(nDirection, lWasDel)
          cSql += StrTran(::OrderBy(NIL, nDirection == SR_ORD_DIR_FWD), "A.", "") + Eval(::Optmizer_ne, ::nCurrentFetch) +;
                  IIf(::oSql:lComments, " /* Skip " + IIf(nDirection == SR_ORD_DIR_FWD, "FWD", "BWD") + " */","")
       ENDIF
-      EXIT
+      Exit
 
-   CASE SQLRDD_RDBMS_ORACLE
+   Case SQLRDD_RDBMS_ORACLE
       IF Len(::aIndex) > 0 .AND. ::aInfo[SR_AINFO_INDEXORD] > 0 .AND. ::aIndex[::aInfo[SR_AINFO_INDEXORD], SR_AINDEX_VIRTUAL_INDEX_NAME] != NIL
          IF ::aInfo[SR_AINFO_REVERSE_INDEX]
             cTemp := IIf(nDirection != SR_ORD_DIR_FWD, ::WhereVMajor(), ::WhereVMinor())
@@ -5243,7 +5243,7 @@ METHOD SR_WORKAREA:ReadPage(nDirection, lWasDel)
             cSql := "SELECT /*+ INDEX( A " + IIf(nDirection == SR_ORD_DIR_FWD, "A$", "D$") + ::aIndex[::aInfo[SR_AINFO_INDEXORD], SR_AINDEX_VIRTUAL_INDEX_NAME] + ") */ " + cJoin3 + "FROM" + cJoin1 + cTemp + " AND ROWNUM <= " + Str(::nCurrentFetch+2)+ " " + ;
                ::OrderBy(NIL, nDirection == SR_ORD_DIR_FWD) + IIf(::oSql:lComments, " /* Skip " + IIf(nDirection == SR_ORD_DIR_FWD, "FWD", "BWD") + " */", "")
          ENDIF
-         EXIT  // Leave this exist HERE !!!!
+         Exit  // Leave this exist HERE !!!!
       ENDIF
 
    SR_OTHERWISE
@@ -5256,21 +5256,21 @@ METHOD SR_WORKAREA:ReadPage(nDirection, lWasDel)
                IIf(::oSql:lComments, " /* Skip " + IIf(nDirection == SR_ORD_DIR_FWD, "FWD", "BWD") + " */", "")
       cSql := ::ParseIndexColInfo(cSQL)
 
-   ENDSWITCH
+   EndSwitch
 
   ::oSql:Execute(cSql)
 
    IF !(lWasDel .AND. (!SR_UseDeleteds()))
       IF (::oSql:nRetCode := ::oSql:Fetch(NIL, .F., ::aFields)) != SQL_SUCCESS
-         RETURN NIL
+         Return NIL
       ENDIF
    ELSE
    ENDIF
 
    ::oSql:nRetCode := ::oSql:Fetch(, .F., ::aFields)
 
-   SWITCH ::oSql:nRetCode
-   CASE SQL_SUCCESS
+   Switch ::oSql:nRetCode
+   Case SQL_SUCCESS
 
       nOldBg := ::aInfo[SR_AINFO_NCACHEBEGIN]
       nOldEnd := ::aInfo[SR_AINFO_NCACHEEND]
@@ -5394,7 +5394,7 @@ METHOD SR_WORKAREA:ReadPage(nDirection, lWasDel)
       ENDIF
 
       IF nDirection == SR_ORD_DIR_FWD .OR. nDirection == SR_ORD_DIR_BWD
-         FOR nFecth := 1 TO ::nCurrentFetch // TODO: nFecth -> nFetch
+         For nFecth := 1 To ::nCurrentFetch // TODO: nFecth -> nFetch
             ::oSql:nRetCode := ::oSql:Fetch(NIL, .F., ::aFields)
             IF ::oSql:nRetCode != SQL_SUCCESS
                IF ::oSql:nRetCode == SQL_ERROR
@@ -5410,7 +5410,7 @@ METHOD SR_WORKAREA:ReadPage(nDirection, lWasDel)
                   ::aInfo[SR_AINFO_NCACHEBEGIN] := nPos
                ENDIF
 
-               EXIT
+               Exit
             ENDIF
             IF nDirection == SR_ORD_DIR_FWD
                nPos ++
@@ -5429,14 +5429,14 @@ METHOD SR_WORKAREA:ReadPage(nDirection, lWasDel)
             IF ::lFetchAll
                AAdd(::aFetch, uRecord)
             ENDIF
-         NEXT nFecth
+         Next nFecth
       ENDIF
       IF ::aCache[::aInfo[SR_AINFO_NPOSCACHE]] != NIL
          ::GetBuffer()     // Loads current cache position to record buffer
       ENDIF
-      EXIT
+      Exit
 
-   CASE SQL_NO_DATA_FOUND
+   Case SQL_NO_DATA_FOUND
 
       ::lNoData := .T.
 
@@ -5449,23 +5449,23 @@ METHOD SR_WORKAREA:ReadPage(nDirection, lWasDel)
          ::GetBuffer(.T.)         // Clean Buffer
       ENDIF
 
-      EXIT
+      Exit
    SR_OTHERWISE
       ::lNoData := .T.
       DEFAULT ::cLastComm TO ::oSql:cLastComm
       ::RunTimeErr("999", "[Fetch Failure/First][" + AllTrim(Str(::oSql:nRetCode)) + "] " + ::oSql:LastError() + SR_CRLF + SR_CRLF + ;
          "Last command sent to database : " + SR_CRLF + ::cLastComm)
-   ENDSWITCH
+   EndSwitch
 
    ::oSql:FreeStatement()
 
-RETURN NIL
+Return NIL
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_WORKAREA:sqlRecall()
 
-   LOCAL nRecno := ::aInfo[SR_AINFO_RECNO]
+   Local nRecno := ::aInfo[SR_AINFO_RECNO]
 
    HB_SYMBOL_UNUSED(nRecno)
 
@@ -5477,13 +5477,13 @@ METHOD SR_WORKAREA:sqlRecall()
             IF (::oSql:Execute(::cUpd + SR_DBQUALIFY(::cDeletedName, ::oSql:nSystemID) + " = ' ', R_E_C_D_E_L_ = 0 " + ::WhereEqual(), , ::nLogMode)) != SQL_SUCCESS
                ::RuntimeErr("13", SR_Msg(13) + ::oSql:LastError() + SR_CRLF + ;
                   SR_Msg(14) + SR_CRLF + ::oSql:cLastComm)
-               RETURN .F.
+               Return .F.
             ENDIF
          ELSE
             IF (::oSql:Execute(::cUpd + SR_DBQUALIFY(::cDeletedName, ::oSql:nSystemID) + " = ' ' " + ::WhereEqual(), , ::nLogMode)) != SQL_SUCCESS
                ::RuntimeErr("13", SR_Msg(13) + ::oSql:LastError() + SR_CRLF + ;
                   SR_Msg(14) + SR_CRLF + ::oSql:cLastComm)
-               RETURN .F.
+               Return .F.
             ENDIF
          ENDIF
 
@@ -5498,13 +5498,13 @@ METHOD SR_WORKAREA:sqlRecall()
       SR_MsgLogFile(SR_Msg(12) + ::cFileName)
    ENDIF
 
-RETURN NIL
+Return NIL
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_WORKAREA:sqlPack()
 
-   LOCAL nRet
+   Local nRet
 
    ::sqlGoCold()
 
@@ -5515,14 +5515,14 @@ METHOD SR_WORKAREA:sqlPack()
             IF nRet != SQL_SUCCESS .AND. nRet != SQL_SUCCESS_WITH_INFO .AND. nRet != SQL_NO_DATA_FOUND
                ::RuntimeErr("13", SR_Msg(13) + ::oSql:LastError() + SR_CRLF + ;
                   SR_Msg(14) + SR_CRLF + ::oSql:cLastComm)
-               RETURN .F.
+               Return .F.
             ENDIF
          ELSE
             nRet := ::oSql:Execute(::cDel + " WHERE " + SR_DBQUALIFY(::cDeletedName, ::oSql:nSystemID) + " = 'T'", , ::nLogMode)
             IF nRet != SQL_SUCCESS .AND. nRet != SQL_SUCCESS_WITH_INFO .AND. nRet != SQL_NO_DATA_FOUND
                ::RuntimeErr("13", SR_Msg(13) + ::oSql:LastError() + SR_CRLF + ;
                   SR_Msg(14) + SR_CRLF + ::oSql:cLastComm)
-               RETURN .F.
+               Return .F.
             ENDIF
          ENDIF
 
@@ -5534,13 +5534,13 @@ METHOD SR_WORKAREA:sqlPack()
       SR_MsgLogFile(SR_Msg(12) + ::cFileName)
    ENDIF
 
-RETURN NIL
+Return NIL
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_WORKAREA:sqlDeleteRec()
 
-   LOCAL nRecno := ::aInfo[SR_AINFO_RECNO]
+   Local nRecno := ::aInfo[SR_AINFO_RECNO]
 
    ::sqlGoCold()
 
@@ -5552,20 +5552,20 @@ METHOD SR_WORKAREA:sqlDeleteRec()
                   IF (::oSql:Execute(::cUpd + SR_DBQUALIFY(::cDeletedName, ::oSql:nSystemID) + " = '*', R_E_C_D_E_L_ = R_E_C_N_O_ " + ::WhereEqual(), , ::nLogMode)) != SQL_SUCCESS
                      ::RuntimeErr("13", SR_Msg(13) + ::oSql:LastError() + SR_CRLF + ;
                         SR_Msg(14) + SR_CRLF + ::oSql:cLastComm)
-                     RETURN .F.
+                     Return .F.
                   ENDIF
                ELSE
                   IF (::oSql:Execute(::cUpd + SR_DBQUALIFY(::cDeletedName, ::oSql:nSystemID) + " = '*' " + ::WhereEqual(), , ::nLogMode)) != SQL_SUCCESS
                      ::RuntimeErr("13", SR_Msg(13) + ::oSql:LastError() + SR_CRLF + ;
                         SR_Msg(14) + SR_CRLF + ::oSql:cLastComm)
-                     RETURN .F.
+                     Return .F.
                   ENDIF
                ENDIF
             ELSE
                IF (::oSql:Execute(::cUpd + SR_DBQUALIFY(::cDeletedName, ::oSql:nSystemID) + " = 'T' " + ::WhereEqual(), , ::nLogMode)) != SQL_SUCCESS
                   ::RuntimeErr("13", SR_Msg(13) + ::oSql:LastError() + SR_CRLF + ;
                      SR_Msg(14) + SR_CRLF + ::oSql:cLastComm)
-                  RETURN .F.
+                  Return .F.
                ENDIF
             ENDIF
 
@@ -5582,7 +5582,7 @@ METHOD SR_WORKAREA:sqlDeleteRec()
             IF (::oSql:Execute(::cDel + ::WhereEqual(), , ::nLogMode)) != SQL_SUCCESS
                ::RuntimeErr("13", SR_Msg(13) + ::oSql:LastError() + SR_CRLF + ;
                   SR_Msg(14) + SR_CRLF + ::oSql:cLastComm)
-               RETURN .F.
+               Return .F.
             ENDIF
 
             ::oSql:FreeStatement()
@@ -5632,7 +5632,7 @@ METHOD SR_WORKAREA:sqlDeleteRec()
       SR_MsgLogFile(SR_Msg(12) + ::cFileName)
    ENDIF
 
-RETURN NIL
+Return NIL
 
 //----------------------------------------------------------------------------//
 
@@ -5641,7 +5641,7 @@ METHOD SR_WORKAREA:sqlFlush()
    IF ::lCanICommitNow()
       ::oSql:Commit()
    ENDIF
-RETURN NIL
+Return NIL
 
 //----------------------------------------------------------------------------//
 
@@ -5667,35 +5667,35 @@ METHOD SR_WORKAREA:sqlClose()
       ::nOperat := 0
    ENDIF
 
-RETURN NIL
+Return NIL
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_WORKAREA:sqlCreate(aStruct, cFileName, cAlias, nArea)
 
-   LOCAL i
-   LOCAL nConnection
-   LOCAL aRet
-   LOCAL aRec
-   LOCAL aPK
-   LOCAL aCreate
-   LOCAL cSql
-   LOCAL cField
-   LOCAL lNotNull
-   LOCAL lPrimary
-   LOCAL lRet
-   LOCAL cTblName
-   LOCAL nRet
-   LOCAL nRowSize := 0
-   LOCAL cRowSize
-   LOCAL aMultilang := {}
-   LOCAL aField
-   LOCAL cLobs := ""
-   LOCAL aCacheInfo := Array(SR_CACHEINFO_LEN)
-   LOCAL nPos
-   LOCAL cTemp1
-   LOCAL cTemp2
-   LOCAL cTemp3
+   Local i
+   Local nConnection
+   Local aRet
+   Local aRec
+   Local aPK
+   Local aCreate
+   Local cSql
+   Local cField
+   Local lNotNull
+   Local lPrimary
+   Local lRet
+   Local cTblName
+   Local nRet
+   Local nRowSize := 0
+   Local cRowSize
+   Local aMultilang := {}
+   Local aField
+   Local cLobs := ""
+   Local aCacheInfo := Array(SR_CACHEINFO_LEN)
+   Local nPos
+   Local cTemp1
+   Local cTemp2
+   Local cTemp3
 
    ::cRecnoName := SR_RecnoName()
    ::cDeletedName := SR_DeletedName()
@@ -5852,7 +5852,7 @@ METHOD SR_WORKAREA:sqlCreate(aStruct, cFileName, cAlias, nArea)
          IF ISSYBASE()
             ::oSql:SetOptions(SQL_AUTOCOMMIT, SQL_AUTOCOMMIT_OFF)
          ENDIF
-         RETURN Self
+         Return Self
       ENDIF
    ENDIF
    ::oSql:Commit()
@@ -5872,7 +5872,7 @@ METHOD SR_WORKAREA:sqlCreate(aStruct, cFileName, cAlias, nArea)
    aPK := {}
    aCreate := {}
 
-   FOR EACH aRec IN aStruct
+   For Each aRec In aStruct
 
       ASize(aRec, SR_FIELD_INFO_SIZE)
 
@@ -5899,7 +5899,7 @@ METHOD SR_WORKAREA:sqlCreate(aStruct, cFileName, cAlias, nArea)
          AAdd(aCreate, aRec)
       ENDIF
 
-   NEXT
+   Next
 
    AAdd(aCreate, {::cRecnoName, "N", 15, 0, .F., , MULTILANG_FIELD_OFF, , , 0, .F.})
 
@@ -5915,7 +5915,7 @@ METHOD SR_WORKAREA:sqlCreate(aStruct, cFileName, cAlias, nArea)
 
    cSql := "CREATE TABLE " + ::cOwner + SR_DBQUALIFY(cTblName, ::oSql:nSystemID) + " ( "
 
-   FOR i := 1 TO Len(aCreate)
+   For i := 1 To Len(aCreate)
 
       cField := Upper(AllTrim(aCreate[i, SR_FIELD_NAME]))
       lPrimary := aCreate[i, SR_FIELD_PRIMARY_KEY] > 0
@@ -5931,13 +5931,13 @@ METHOD SR_WORKAREA:sqlCreate(aStruct, cFileName, cAlias, nArea)
 
       lNotNull := (!aCreate[i, SR_FIELD_NULLABLE]) .OR. lPrimary
 
-      SWITCH aCreate[i, SR_FIELD_TYPE]
+      Switch aCreate[i, SR_FIELD_TYPE]
 
 #define SR_FIELD_SIZE LTrim(Str(aCreate[i, SR_FIELD_LEN], 9, 0))
 
-      CASE "C"
-         SWITCH ::oSql:nSystemID
-         CASE SQLRDD_RDBMS_ORACLE
+      Case "C"
+         Switch ::oSql:nSystemID
+         Case SQLRDD_RDBMS_ORACLE
             IF aCreate[i, SR_FIELD_LEN] > 30
                cSql += "VARCHAR2(" + LTrim(Str(Min(aCreate[i, SR_FIELD_LEN], 4000), 9, 0)) + ")" + IIf(lNotNull, " NOT NULL", "")
             ELSE
@@ -5947,20 +5947,20 @@ METHOD SR_WORKAREA:sqlCreate(aStruct, cFileName, cAlias, nArea)
                   cSql += "CHAR(" + SR_FIELD_SIZE + ")" + IIf(lNotNull, " NOT NULL", "")
                ENDIF
             ENDIF
-            EXIT
-         CASE SQLRDD_RDBMS_SQLBAS
+            Exit
+         Case SQLRDD_RDBMS_SQLBAS
             IF aCreate[i, SR_FIELD_LEN] > 254
                cSql += "LONG VARCHAR"
             ELSE
                cSql += "VARCHAR(" + SR_FIELD_SIZE + ")" + IIf(lPrimary, " NOT NULL", "")
             ENDIF
-            EXIT
-         CASE SQLRDD_RDBMS_MSSQL6
-         CASE SQLRDD_RDBMS_MSSQL7
-         CASE SQLRDD_RDBMS_AZURE
-         CASE SQLRDD_RDBMS_POSTGR
-         CASE SQLRDD_RDBMS_CACHE
-         CASE SQLRDD_RDBMS_ADABAS
+            Exit
+         Case SQLRDD_RDBMS_MSSQL6
+         Case SQLRDD_RDBMS_MSSQL7
+         Case SQLRDD_RDBMS_AZURE
+         Case SQLRDD_RDBMS_POSTGR
+         Case SQLRDD_RDBMS_CACHE
+         Case SQLRDD_RDBMS_ADABAS
             IF ISMSSQL7() .OR. ISAZURE()
                IF ::OSQL:lSqlServer2008 .AND. SR_Getsql2008newTypes()
                   IF aCreate[i, SR_FIELD_LEN] > 10
@@ -5979,217 +5979,217 @@ METHOD SR_WORKAREA:sqlCreate(aStruct, cFileName, cAlias, nArea)
             IF ISPOSTGRESQL() .AND. cField == ::cDeletedName
                cSql += " default ' '"
             ENDIF
-            EXIT
-         CASE SQLRDD_RDBMS_MYSQL
-         CASE SQLRDD_RDBMS_MARIADB
-         CASE SQLRDD_RDBMS_CUBRID
+            Exit
+         Case SQLRDD_RDBMS_MYSQL
+         Case SQLRDD_RDBMS_MARIADB
+         Case SQLRDD_RDBMS_CUBRID
             IF aCreate[i, SR_FIELD_LEN] > 255
                cSql += "VARCHAR (" + SR_FIELD_SIZE + ") " + IIf(lNotNull, " NOT NULL", "")
             ELSE
                cSql += "CHAR (" + SR_FIELD_SIZE + ") " + IIf(lNotNull, " NOT NULL", "")
             ENDIF
-            EXIT
-         CASE SQLRDD_RDBMS_IBMDB2
+            Exit
+         Case SQLRDD_RDBMS_IBMDB2
             IF aCreate[i, SR_FIELD_LEN] > 128
                cSql += "VARCHAR (" + SR_FIELD_SIZE + ") " + IIf(lNotNull, " NOT NULL", "")
             ELSE
                cSql += "CHARACTER (" + SR_FIELD_SIZE + ") " + IIf(lNotNull, " NOT NULL", "")
             ENDIF
-            EXIT
-         CASE SQLRDD_RDBMS_INGRES
+            Exit
+         Case SQLRDD_RDBMS_INGRES
             cSql += "varchar(" + SR_FIELD_SIZE + ") " + IIf(lPrimary, "NOT NULL PRIMARY KEY", IIf(lNotNull, " NOT NULL", ""))
-            EXIT
-         CASE SQLRDD_RDBMS_INFORM
+            Exit
+         Case SQLRDD_RDBMS_INFORM
             cSql += "CHARACTER (" + SR_FIELD_SIZE + ") " + IIf(lPrimary, "NOT NULL PRIMARY KEY", IIf(lNotNull, " NOT NULL", ""))
-            EXIT
-         CASE SQLRDD_RDBMS_ACCESS
+            Exit
+         Case SQLRDD_RDBMS_ACCESS
             IF aCreate[i, SR_FIELD_LEN] > 254
                cSql += "TEXT"
             ELSE
                cSql += "CHAR (" + SR_FIELD_SIZE + ")"
             ENDIF
-            EXIT
-         CASE SQLRDD_RDBMS_SQLANY
+            Exit
+         Case SQLRDD_RDBMS_SQLANY
             IF aCreate[i, SR_FIELD_LEN] > 254
                cSql += "LONG VARCHAR "
             ELSE
                cSql += "CHAR (" + SR_FIELD_SIZE + ")" + "  " + IIf(lNotNull, " NOT NULL", "")
             ENDIF
-            EXIT
-         CASE SQLRDD_RDBMS_FIREBR
-         CASE SQLRDD_RDBMS_FIREBR3
-         CASE SQLRDD_RDBMS_FIREBR4
-         CASE SQLRDD_RDBMS_FIREBR5
+            Exit
+         Case SQLRDD_RDBMS_FIREBR
+         Case SQLRDD_RDBMS_FIREBR3
+         Case SQLRDD_RDBMS_FIREBR4
+         Case SQLRDD_RDBMS_FIREBR5
             IF aCreate[i, SR_FIELD_LEN] > 254
                cSql += "VARCHAR (" + SR_FIELD_SIZE + ")" + IIf(!Empty(::oSql:cCharSet), " CHARACTER SET " + ::oSql:cCharSet, "") + IIf(lNotNull, " NOT NULL", "")
             ELSE
                cSql += "CHAR (" + SR_FIELD_SIZE + ")" + IIf(!Empty(::oSql:cCharSet), " CHARACTER SET " + ::oSql:cCharSet, "")  + IIf(lNotNull, " NOT NULL", "")
             ENDIF
-            EXIT
-         CASE SQLRDD_RDBMS_SYBASE
+            Exit
+         Case SQLRDD_RDBMS_SYBASE
             IF aCreate[i, SR_FIELD_LEN] > 30
                cSql += "VARCHAR (" + SR_FIELD_SIZE + ")" + IIf(lNotNull, " NOT NULL", "")
             ELSE
                cSql += "CHAR (" + SR_FIELD_SIZE + ")" + IIf(lNotNull, " NOT NULL", "")
             ENDIF
-            EXIT
+            Exit
          SR_OTHERWISE
             SR_MsgLogFile(SR_Msg(9) + cField + " (C)")
-         ENDSWITCH
-         EXIT
+         EndSwitch
+         Exit
 
 #undef SR_FIELD_SIZE
 
-      CASE "D"
-         SWITCH ::oSql:nSystemID
-         CASE SQLRDD_RDBMS_ORACLE
-         CASE SQLRDD_RDBMS_SQLBAS
-         CASE SQLRDD_RDBMS_INFORM
-         CASE SQLRDD_RDBMS_INGRES
-         CASE SQLRDD_RDBMS_MYSQL
-         CASE SQLRDD_RDBMS_MARIADB
-         CASE SQLRDD_RDBMS_FIREBR
-         CASE SQLRDD_RDBMS_FIREBR3
-         CASE SQLRDD_RDBMS_FIREBR4
-         CASE SQLRDD_RDBMS_FIREBR5
-         CASE SQLRDD_RDBMS_CACHE
-         CASE SQLRDD_RDBMS_IBMDB2
-         CASE SQLRDD_RDBMS_POSTGR
-         CASE SQLRDD_RDBMS_ADABAS
-         CASE SQLRDD_RDBMS_CUBRID
+      Case "D"
+         Switch ::oSql:nSystemID
+         Case SQLRDD_RDBMS_ORACLE
+         Case SQLRDD_RDBMS_SQLBAS
+         Case SQLRDD_RDBMS_INFORM
+         Case SQLRDD_RDBMS_INGRES
+         Case SQLRDD_RDBMS_MYSQL
+         Case SQLRDD_RDBMS_MARIADB
+         Case SQLRDD_RDBMS_FIREBR
+         Case SQLRDD_RDBMS_FIREBR3
+         Case SQLRDD_RDBMS_FIREBR4
+         Case SQLRDD_RDBMS_FIREBR5
+         Case SQLRDD_RDBMS_CACHE
+         Case SQLRDD_RDBMS_IBMDB2
+         Case SQLRDD_RDBMS_POSTGR
+         Case SQLRDD_RDBMS_ADABAS
+         Case SQLRDD_RDBMS_CUBRID
             cSql += "DATE"
-            EXIT
-         CASE SQLRDD_RDBMS_SYBASE
+            Exit
+         Case SQLRDD_RDBMS_SYBASE
             cSql += "DATETIME"
-            EXIT
-         CASE SQLRDD_RDBMS_ACCESS
-         CASE SQLRDD_RDBMS_MSSQL6
-         CASE SQLRDD_RDBMS_MSSQL7
-         CASE SQLRDD_RDBMS_AZURE
+            Exit
+         Case SQLRDD_RDBMS_ACCESS
+         Case SQLRDD_RDBMS_MSSQL6
+         Case SQLRDD_RDBMS_MSSQL7
+         Case SQLRDD_RDBMS_AZURE
             IF ISMSSQL7() .AND. ::OSQL:lSqlServer2008 .AND. SR_Getsql2008newTypes()
                cSql += "DATE NULL "
             ELSE
                cSql += "DATETIME NULL"
             ENDIF
-            EXIT
-         CASE SQLRDD_RDBMS_SQLANY
+            Exit
+         Case SQLRDD_RDBMS_SQLANY
             cSql += "TIMESTAMP"
-            EXIT
+            Exit
          SR_OTHERWISE
             SR_MsgLogFile(SR_Msg(9) + cField + " (D)")
-         ENDSWITCH
-         EXIT
+         EndSwitch
+         Exit
 
-      CASE "L"
-         SWITCH ::oSql:nSystemID
-         CASE SQLRDD_RDBMS_MSSQL6
-         CASE SQLRDD_RDBMS_MSSQL7
-         CASE SQLRDD_RDBMS_AZURE
-         CASE SQLRDD_RDBMS_CACHE
+      Case "L"
+         Switch ::oSql:nSystemID
+         Case SQLRDD_RDBMS_MSSQL6
+         Case SQLRDD_RDBMS_MSSQL7
+         Case SQLRDD_RDBMS_AZURE
+         Case SQLRDD_RDBMS_CACHE
             cSql += "BIT"
-            EXIT
-         CASE SQLRDD_RDBMS_POSTGR
-         CASE SQLRDD_RDBMS_ADABAS
-         CASE SQLRDD_RDBMS_FIREBR3
-         CASE SQLRDD_RDBMS_FIREBR4
-         CASE SQLRDD_RDBMS_FIREBR5
-         CASE SQLRDD_RDBMS_INFORM
+            Exit
+         Case SQLRDD_RDBMS_POSTGR
+         Case SQLRDD_RDBMS_ADABAS
+         Case SQLRDD_RDBMS_FIREBR3
+         Case SQLRDD_RDBMS_FIREBR4
+         Case SQLRDD_RDBMS_FIREBR5
+         Case SQLRDD_RDBMS_INFORM
             cSql += "BOOLEAN"
-            EXIT
-         CASE SQLRDD_RDBMS_MYSQL
-         CASE SQLRDD_RDBMS_MARIADB
+            Exit
+         Case SQLRDD_RDBMS_MYSQL
+         Case SQLRDD_RDBMS_MARIADB
             cSql += "TINYINT"
-            EXIT
-         CASE SQLRDD_RDBMS_IBMDB2
-         CASE SQLRDD_RDBMS_FIREBR
-         CASE SQLRDD_RDBMS_ORACLE
-         CASE SQLRDD_RDBMS_CUBRID
+            Exit
+         Case SQLRDD_RDBMS_IBMDB2
+         Case SQLRDD_RDBMS_FIREBR
+         Case SQLRDD_RDBMS_ORACLE
+         Case SQLRDD_RDBMS_CUBRID
             cSql += "SMALLINT"
-            EXIT
-         CASE SQLRDD_RDBMS_SYBASE
+            Exit
+         Case SQLRDD_RDBMS_SYBASE
             cSql += "BIT NOT NULL"
-            EXIT
-         CASE SQLRDD_RDBMS_SQLANY
+            Exit
+         Case SQLRDD_RDBMS_SQLANY
             cSql += "NUMERIC (1) NULL"
-            EXIT
-         CASE SQLRDD_RDBMS_INGRES
+            Exit
+         Case SQLRDD_RDBMS_INGRES
             cSql += "tinyint"
-            EXIT
+            Exit
          SR_OTHERWISE
             SR_MsgLogFile(SR_Msg(9) + cField + " (L)")
-         ENDSWITCH
-         EXIT
+         EndSwitch
+         Exit
 
-      CASE "M"
-         SWITCH ::oSql:nSystemID
-         CASE SQLRDD_RDBMS_SQLBAS
+      Case "M"
+         Switch ::oSql:nSystemID
+         Case SQLRDD_RDBMS_SQLBAS
             IF aCreate[i, SR_FIELD_LEN] > 254
                cSql += "LONG VARCHAR"
             ELSE
                cSql += "VARCHAR(" + LTrim(Str(aCreate[i, SR_FIELD_LEN], 9, 0)) + ")" + IIf(lPrimary, " NOT NULL", "")
             ENDIF
-            EXIT
-         CASE SQLRDD_RDBMS_ORACLE
+            Exit
+         Case SQLRDD_RDBMS_ORACLE
             cSql += "CLOB"
             cLobs += IIf(Empty(cLobs), "", ",") + SR_DBQUALIFY(cField, ::oSql:nSystemID)
-            EXIT
-         CASE SQLRDD_RDBMS_IBMDB2
+            Exit
+         Case SQLRDD_RDBMS_IBMDB2
             cSql += "CLOB (256000) " + IIf("DB2/400" $ ::oSql:cSystemName, "",  " NOT LOGGED COMPACT")
-            EXIT
-         CASE SQLRDD_RDBMS_POSTGR
+            Exit
+         Case SQLRDD_RDBMS_POSTGR
             IF aCreate[i, SR_FIELD_LEN] == 4
                cSql += "XML"
             ELSE
                cSql += "TEXT"
             ENDIF
-            EXIT
-         CASE SQLRDD_RDBMS_MSSQL6
-         CASE SQLRDD_RDBMS_MSSQL7
-         CASE SQLRDD_RDBMS_AZURE
-         CASE SQLRDD_RDBMS_INFORM
-         CASE SQLRDD_RDBMS_CACHE
-         CASE SQLRDD_RDBMS_SYBASE
+            Exit
+         Case SQLRDD_RDBMS_MSSQL6
+         Case SQLRDD_RDBMS_MSSQL7
+         Case SQLRDD_RDBMS_AZURE
+         Case SQLRDD_RDBMS_INFORM
+         Case SQLRDD_RDBMS_CACHE
+         Case SQLRDD_RDBMS_SYBASE
             cSql += "TEXT"
-            EXIT
-         CASE SQLRDD_RDBMS_MYSQL
-         CASE SQLRDD_RDBMS_MARIADB
+            Exit
+         Case SQLRDD_RDBMS_MYSQL
+         Case SQLRDD_RDBMS_MARIADB
             cSql += SR_GetMySqlMemoDataType()
-            EXIT
-         CASE SQLRDD_RDBMS_ADABAS
+            Exit
+         Case SQLRDD_RDBMS_ADABAS
             cSql += "LONG"
-            EXIT
-         CASE SQLRDD_RDBMS_INGRES
+            Exit
+         Case SQLRDD_RDBMS_INGRES
             cSql += "long varchar"
-            EXIT
-         CASE SQLRDD_RDBMS_ACCESS
+            Exit
+         Case SQLRDD_RDBMS_ACCESS
             cSql += "TEXT NULL"
-            EXIT
-         CASE SQLRDD_RDBMS_SQLANY
+            Exit
+         Case SQLRDD_RDBMS_SQLANY
             cSql += "LONG VARCHAR"
-            EXIT
-         CASE SQLRDD_RDBMS_FIREBR
-         CASE SQLRDD_RDBMS_FIREBR3
-         CASE SQLRDD_RDBMS_FIREBR4
-         CASE SQLRDD_RDBMS_FIREBR5
+            Exit
+         Case SQLRDD_RDBMS_FIREBR
+         Case SQLRDD_RDBMS_FIREBR3
+         Case SQLRDD_RDBMS_FIREBR4
+         Case SQLRDD_RDBMS_FIREBR5
             cSql += "BLOB SUB_TYPE 1" + IIf(!Empty(::oSql:cCharSet), " CHARACTER SET " + ::oSql:cCharSet, "")
-            EXIT
-         CASE SQLRDD_RDBMS_CUBRID
+            Exit
+         Case SQLRDD_RDBMS_CUBRID
             cSql += "CLOB"
             cLobs += IIf(Empty(cLobs), "", ",") + SR_DBQUALIFY(cField, ::oSql:nSystemID)
-            EXIT
+            Exit
          SR_OTHERWISE
             SR_MsgLogFile(SR_Msg(9) + cField + " (M)")
-         ENDSWITCH
-         EXIT
+         EndSwitch
+         Exit
 
 #define SR_FIELD_SIZE LTrim(Str(aCreate[i, SR_FIELD_LEN], 9, 0)) + "," + LTrim(Str(aCreate[i, SR_FIELD_DEC], 9, 0))
 
-      CASE "N"
-         SWITCH ::oSql:nSystemID
-         CASE SQLRDD_RDBMS_MSSQL6
-         CASE SQLRDD_RDBMS_MSSQL7
-         CASE SQLRDD_RDBMS_SYBASE
-         CASE SQLRDD_RDBMS_AZURE
+      Case "N"
+         Switch ::oSql:nSystemID
+         Case SQLRDD_RDBMS_MSSQL6
+         Case SQLRDD_RDBMS_MSSQL7
+         Case SQLRDD_RDBMS_SYBASE
+         Case SQLRDD_RDBMS_AZURE
             IF cField == ::cRecnoName
                IF ::oSql:lUseSequences
                   cSql += "NUMERIC (" + SR_FIELD_SIZE + ") IDENTITY"
@@ -6199,22 +6199,22 @@ METHOD SR_WORKAREA:sqlCreate(aStruct, cFileName, cAlias, nArea)
             ELSE
                cSql += "NUMERIC (" + SR_FIELD_SIZE + ") " + IIf(lNotNull, " NOT NULL ", "")
             ENDIF
-            EXIT
-         CASE SQLRDD_RDBMS_CACHE
+            Exit
+         Case SQLRDD_RDBMS_CACHE
             IF cField == ::cRecnoName
                cSql += "NUMERIC (" + SR_FIELD_SIZE + ") UNIQUE " + [default objectscript '##class(] + SR_GetToolsOwner() + [SequenceControler).NEXTVAL("] + ::cFileName + [")']
             ELSE
                cSql += "NUMERIC (" + SR_FIELD_SIZE + ") " + IIf(lNotNull, " NOT NULL ", "")
             ENDIF
-            EXIT
-         CASE SQLRDD_RDBMS_POSTGR
+            Exit
+         Case SQLRDD_RDBMS_POSTGR
             IF cField == ::cRecnoName
                cSql += "NUMERIC (" + SR_FIELD_SIZE + ") default (nextval('" + ::cOwner + LimitLen(::cFileName, 3) + "_SQ')) NOT NULL UNIQUE"
             ELSE
                cSql += "NUMERIC (" + SR_FIELD_SIZE + ")  default 0 " + IIf(lNotNull, " NOT NULL ", "")
             ENDIF
-            EXIT
-         CASE SQLRDD_RDBMS_MYSQL
+            Exit
+         Case SQLRDD_RDBMS_MYSQL
             IF cField == ::cRecnoName
                cSql += "BIGINT (" + LTrim(Str(aCreate[i, SR_FIELD_LEN], 9, 0)) + ") NOT NULL UNIQUE AUTO_INCREMENT "
             ELSE
@@ -6231,15 +6231,15 @@ METHOD SR_WORKAREA:sqlCreate(aStruct, cFileName, cAlias, nArea)
                ENDIF
                #endif
             ENDIF
-            EXIT
-         CASE SQLRDD_RDBMS_MARIADB
+            Exit
+         Case SQLRDD_RDBMS_MARIADB
             IF cField == ::cRecnoName
                cSql += "BIGINT (" + LTrim(Str(aCreate[i, SR_FIELD_LEN], 9, 0)) + ") NOT NULL UNIQUE AUTO_INCREMENT "
             ELSE
                cSql += "DECIMAL (" + SR_FIELD_SIZE + ") " + IIf(lNotNull, " NOT NULL ", "")
             ENDIF
-            EXIT
-         CASE SQLRDD_RDBMS_ORACLE
+            Exit
+         Case SQLRDD_RDBMS_ORACLE
             IF cField == ::cRecnoName
                cSql += "NUMBER (" + SR_FIELD_SIZE + ")" +;
                        IIf(lNotNull, " NOT NULL UNIQUE USING INDEX ( CREATE INDEX " + ::cOwner + LimitLen(::cFileName, 3) + "_UK ON " + ::cOwner + SR_DBQUALIFY(cTblName, ::oSql:nSystemID) + "( " + SR_DBQUALIFY(::cRecnoName, ::oSql:nSystemID) + ")" +;
@@ -6247,8 +6247,8 @@ METHOD SR_WORKAREA:sqlCreate(aStruct, cFileName, cAlias, nArea)
             ELSE
                cSql += "NUMBER (" + SR_FIELD_SIZE + ")" + IIf(lNotNull, " NOT NULL", "")
             ENDIF
-            EXIT
-         CASE SQLRDD_RDBMS_IBMDB2
+            Exit
+         Case SQLRDD_RDBMS_IBMDB2
             IF cField == ::cRecnoName
                IF ::oSql:lUseSequences
                   cSql += "DECIMAL (" + SR_FIELD_SIZE + ") NOT NULL GENERATED ALWAYS AS IDENTITY (START WITH 1, INCREMENT BY 1, NO CACHE)"
@@ -6258,29 +6258,29 @@ METHOD SR_WORKAREA:sqlCreate(aStruct, cFileName, cAlias, nArea)
             ELSE
                cSql += "DECIMAL(" + SR_FIELD_SIZE + ")" + IIf(lNotNull, " NOT NULL", "")
             ENDIF
-            EXIT
-         CASE SQLRDD_RDBMS_ADABAS
+            Exit
+         Case SQLRDD_RDBMS_ADABAS
             IF cField == ::cRecnoName
                cSql += "DECIMAL (" + SR_FIELD_SIZE + ") NOT NULL DEFAULT SERIAL"
             ELSE
                cSql += "DECIMAL(" + SR_FIELD_SIZE + ")" + IIf(lNotNull, " NOT NULL", "")
             ENDIF
-            EXIT
-         CASE SQLRDD_RDBMS_INGRES
+            Exit
+         Case SQLRDD_RDBMS_INGRES
             IF cField == ::cRecnoName
                cSql += "DECIMAL (" + SR_FIELD_SIZE + ") NOT NULL UNIQUE"
             ELSE
                cSql += "DECIMAL (" + SR_FIELD_SIZE + ") " + IIf(lPrimary, "NOT NULL PRIMARY KEY ", IIf(lNotNull, " NOT NULL", ""))
             ENDIF
-            EXIT
-         CASE SQLRDD_RDBMS_INFORM
+            Exit
+         Case SQLRDD_RDBMS_INFORM
             IF cField == ::cRecnoName
                cSql += "SERIAL NOT NULL UNIQUE"
             ELSE
                cSql += "DECIMAL (" + SR_FIELD_SIZE + ") " + IIf(lPrimary, "NOT NULL PRIMARY KEY ", IIf(lNotNull, " NOT NULL", ""))
             ENDIF
-            EXIT
-         CASE SQLRDD_RDBMS_FIREBR
+            Exit
+         Case SQLRDD_RDBMS_FIREBR
             IF cField == ::cRecnoName
                cSql += "DECIMAL (" + SR_FIELD_SIZE + ") NOT NULL UNIQUE "
             ELSE
@@ -6290,10 +6290,10 @@ METHOD SR_WORKAREA:sqlCreate(aStruct, cFileName, cAlias, nArea)
                   cSql += "DECIMAL (" + SR_FIELD_SIZE +  ")" + IIf(lPrimary .OR. lNotNull, " NOT NULL", " ")
                ENDIF
             ENDIF
-            EXIT
-         CASE SQLRDD_RDBMS_FIREBR3
-         CASE SQLRDD_RDBMS_FIREBR4
-         CASE SQLRDD_RDBMS_FIREBR5
+            Exit
+         Case SQLRDD_RDBMS_FIREBR3
+         Case SQLRDD_RDBMS_FIREBR4
+         Case SQLRDD_RDBMS_FIREBR5
             IF cField == ::cRecnoName
                cSql += "DECIMAL (" + SR_FIELD_SIZE + ") GENERATED BY DEFAULT AS IDENTITY  NOT NULL UNIQUE "
             ELSE
@@ -6303,88 +6303,88 @@ METHOD SR_WORKAREA:sqlCreate(aStruct, cFileName, cAlias, nArea)
                   cSql += "DECIMAL (" + SR_FIELD_SIZE +  ")" + IIf(lPrimary .OR. lNotNull, " NOT NULL", " ")
                ENDIF
             ENDIF
-            EXIT
-         CASE SQLRDD_RDBMS_SQLBAS
+            Exit
+         Case SQLRDD_RDBMS_SQLBAS
             IF aCreate[i, SR_FIELD_LEN] > 15
                cSql += "NUMBER" + IIf(lPrimary, " NOT NULL", " ")
             ELSE
                cSql += "DECIMAL (" + SR_FIELD_SIZE + ")" + IIf(lPrimary, " NOT NULL", " ")
             ENDIF
-            EXIT
-         CASE SQLRDD_RDBMS_SQLANY
+            Exit
+         Case SQLRDD_RDBMS_SQLANY
             cSql += "NUMERIC (" + SR_FIELD_SIZE + ") " + IIf(lNotNull, " NOT NULL", "")
-            EXIT
-         CASE SQLRDD_RDBMS_ACCESS
+            Exit
+         Case SQLRDD_RDBMS_ACCESS
             cSql += "NUMERIC"
-            EXIT
-         CASE SQLRDD_RDBMS_CUBRID
+            Exit
+         Case SQLRDD_RDBMS_CUBRID
             IF cField == ::cRecnoName
                cSql += "BIGINT NOT NULL UNIQUE AUTO_INCREMENT "
             ELSE
                cSql += "NUMERIC(" + SR_FIELD_SIZE + ") " + IIf(lNotNull, " NOT NULL ", "")
             ENDIF
-            EXIT
+            Exit
          SR_OTHERWISE
             SR_MsgLogFile(SR_Msg(9) + cField + " (N)")
-         ENDSWITCH
-         EXIT
+         EndSwitch
+         Exit
 
 #undef SR_FIELD_SIZE
 
       // including xml data type
       // postgresql datetime
-      CASE "T"
-         SWITCH ::oSql:nSystemID
-         CASE SQLRDD_RDBMS_POSTGR
+      Case "T"
+         Switch ::oSql:nSystemID
+         Case SQLRDD_RDBMS_POSTGR
             IF aCreate[i, SR_FIELD_LEN] == 4
                 cSql += "time  without time zone "
             ELSE
                 cSql += "timestamp  without time zone "
             ENDIF
-            EXIT
-         CASE SQLRDD_RDBMS_MYSQL
-         CASE SQLRDD_RDBMS_MARIADB
+            Exit
+         Case SQLRDD_RDBMS_MYSQL
+         Case SQLRDD_RDBMS_MARIADB
             IF aCreate[i, SR_FIELD_LEN] == 4
                 cSql += "time "
             ELSE
                 cSql += "DATETIME "
             ENDIF
-            EXIT
+            Exit
          // oracle datetime
-         CASE SQLRDD_RDBMS_ORACLE
-         CASE SQLRDD_RDBMS_FIREBR
-         CASE SQLRDD_RDBMS_FIREBR3
-         CASE SQLRDD_RDBMS_FIREBR4
-         CASE SQLRDD_RDBMS_FIREBR5
+         Case SQLRDD_RDBMS_ORACLE
+         Case SQLRDD_RDBMS_FIREBR
+         Case SQLRDD_RDBMS_FIREBR3
+         Case SQLRDD_RDBMS_FIREBR4
+         Case SQLRDD_RDBMS_FIREBR5
             cSql += "TIMESTAMP "
-            EXIT
-         CASE SQLRDD_RDBMS_MSSQL7 // .AND. ::OSQL:lSqlServer2008 .AND. SR_Getsql2008newTypes()
+            Exit
+         Case SQLRDD_RDBMS_MSSQL7 // .AND. ::OSQL:lSqlServer2008 .AND. SR_Getsql2008newTypes()
             cSql += "DATETIME NULL "
-            EXIT
-         CASE SQLRDD_RDBMS_CUBRID
+            Exit
+         Case SQLRDD_RDBMS_CUBRID
             cSql += "DATETIME "
-            EXIT
+            Exit
          SR_OTHERWISE
             SR_MsgLogFile(SR_Msg(9) + cField + " (T)")
-         ENDSWITCH
-         EXIT
+         EndSwitch
+         Exit
 
-      CASE "V"
+      Case "V"
          IF ISMSSQL7()
             cSql += " VARBINARY(MAX) "
          ELSE
             SR_MsgLogFile(SR_Msg(9) + cField + " (V)")
          ENDIF
-         EXIT
+         Exit
 
       SR_OTHERWISE
          SR_MsgLogFile(SR_Msg(9) + cField + " (" + aCreate[i, SR_FIELD_TYPE] + ")")
 
-      ENDSWITCH
+      EndSwitch
 
       cSql += IIf(i != Len(aCreate), ", " + SR_CRLF, SR_CRLF)
 
-   NEXT i
+   Next i
 
    cSql += " )"
 
@@ -6427,18 +6427,18 @@ METHOD SR_WORKAREA:sqlCreate(aStruct, cFileName, cAlias, nArea)
 
    IF ISINGRES()
       nRowSize += 1000     // prevent INDKEY_...
-      DO CASE
-//      CASE nRowSize < 3988
+      Do Case
+//      Case nRowSize < 3988
 //         cRowSize := "4096"
-      CASE nRowSize < 8084
+      Case nRowSize < 8084
          cRowSize := "8192"
-//      CASE nRowSize < 16276
+//      Case nRowSize < 16276
 //         cRowSize := "16384"
-      CASE nRowSize < 32660
+      Case nRowSize < 32660
          cRowSize := "32768"
-      OTHERWISE
+      Otherwise
          cRowSize := "65536"
-      ENDCASE
+      EndCase
 //      cSql += " structure=btree"
 //      cSql += " with page_size= " + cRowSize + " structure=btree"
    ENDIF
@@ -6508,34 +6508,34 @@ METHOD SR_WORKAREA:sqlCreate(aStruct, cFileName, cAlias, nArea)
       ASort(aPk, , , {|x, y|x[1] < y[1]})
       cSql := ""
 
-      SWITCH ::oSql:nSystemID
-      CASE SQLRDD_RDBMS_MSSQL6
-      CASE SQLRDD_RDBMS_MSSQL7
-      CASE SQLRDD_RDBMS_FIREBR
-      CASE SQLRDD_RDBMS_MYSQL
-      CASE SQLRDD_RDBMS_MARIADB
-      CASE SQLRDD_RDBMS_POSTGR
-      CASE SQLRDD_RDBMS_AZURE
+      Switch ::oSql:nSystemID
+      Case SQLRDD_RDBMS_MSSQL6
+      Case SQLRDD_RDBMS_MSSQL7
+      Case SQLRDD_RDBMS_FIREBR
+      Case SQLRDD_RDBMS_MYSQL
+      Case SQLRDD_RDBMS_MARIADB
+      Case SQLRDD_RDBMS_POSTGR
+      Case SQLRDD_RDBMS_AZURE
          cSql := "ALTER TABLE " + ::cOwner + SR_DBQUALIFY(cTblName, ::oSql:nSystemID) + " ADD CONSTRAINT " + cTblName + "_PK PRIMARY KEY ("
-         FOR i := 1 TO Len(aPk)
+         For i := 1 To Len(aPk)
             cSql += IIf(i == 1, "", ", ")
             cSql += aPk[i, 2]
-         NEXT i
+         Next i
          cSql += ")"
-         EXIT
-      CASE SQLRDD_RDBMS_ORACLE
+         Exit
+      Case SQLRDD_RDBMS_ORACLE
          cSql := "ALTER TABLE " + ::cOwner + SR_DBQUALIFY(cTblName, ::oSql:nSystemID) + " ADD CONSTRAINT " + cTblName + "_PK PRIMARY KEY ("
-         FOR i := 1 TO Len(aPk)
+         For i := 1 To Len(aPk)
             cSql += IIf(i == 1, "", ", ")
             cSql += aPk[i, 2]
-         NEXT i
+         Next i
          cSql += ") USING INDEX ( CREATE INDEX " + ::cOwner + LimitLen(::cFileName, 3) + "_PK ON " + ::cOwner + SR_DBQUALIFY(cTblName, ::oSql:nSystemID) + "( "
-         FOR i := 1 TO Len(aPk)
+         For i := 1 To Len(aPk)
             cSql += IIf(i == 1, "", ", ")
             cSql += aPk[i, 2]
-         NEXT i
+         Next i
          cSql += ")" + IIf(Empty(SR_SetTblSpaceIndx()), "", " TABLESPACE " + SR_SetTblSpaceIndx()) + ")"
-      ENDSWITCH
+      EndSwitch
 
       IF Len(cSql) > 0
          lRet := ::oSql:Exec(cSql, .T.) == SQL_SUCCESS
@@ -6546,10 +6546,10 @@ METHOD SR_WORKAREA:sqlCreate(aStruct, cFileName, cAlias, nArea)
 
    // Add multilang columns in catalog
 
-   FOR EACH aField IN aMultilang
+   For Each aField In aMultilang
       ::oSql:Exec("INSERT INTO " + SR_GetToolsOwner() + "SR_MGMNTLANG ( TABLE_ , COLUMN_, TYPE_, LEN_, DEC_ ) VALUES ( '" + Upper(::cFileName) + "','" + aField[SR_FIELD_NAME] + "', '" + aField[SR_FIELD_TYPE] + "','" + AllTrim(Str(aField[SR_FIELD_LEN], 8)) + "','" + AllTrim(Str(aField[SR_FIELD_DEC], 8)) + "' )")
       ::oSql:Commit()
-   NEXT
+   Next
 
    // Update SQLRDD catalogs
 
@@ -6570,7 +6570,7 @@ METHOD SR_WORKAREA:sqlCreate(aStruct, cFileName, cAlias, nArea)
    IF ::LineCount(.F.) == -1
       ::lOpened := .F.
       ::RuntimeErr("27", SR_Msg(27) , 2, EG_OPEN, ESQLRDD_OPEN)
-      RETURN Self
+      Return Self
    ENDIF
 
    ::IniFields(.T., , @aCacheInfo)
@@ -6589,14 +6589,14 @@ METHOD SR_WORKAREA:sqlCreate(aStruct, cFileName, cAlias, nArea)
    ::Optmizer_ne := {||""}
    ::Optmizer_ns := {||""}
 
-   SWITCH ::oSql:nSystemID
-   CASE SQLRDD_RDBMS_MSSQL7
-   CASE SQLRDD_RDBMS_AZURE
-   CASE SQLRDD_RDBMS_CACHE
+   Switch ::oSql:nSystemID
+   Case SQLRDD_RDBMS_MSSQL7
+   Case SQLRDD_RDBMS_AZURE
+   Case SQLRDD_RDBMS_CACHE
       ::Optmizer_1s := " TOP 1"
       ::Optmizer_ns := {|x|" TOP " + Str(x + 2, 5)}
-      EXIT
-   CASE SQLRDD_RDBMS_FIREBR
+      Exit
+   Case SQLRDD_RDBMS_FIREBR
       IF ::oSql:cSystemVers >= "2.0"
          ::Optmizer_1e := " ROWS 1"
          ::Optmizer_ne := {|x|" ROWS " + Str(x + 2, 5)}
@@ -6604,12 +6604,12 @@ METHOD SR_WORKAREA:sqlCreate(aStruct, cFileName, cAlias, nArea)
          ::Optmizer_1s := " FIRST 1"
          ::Optmizer_ns := {|x|" FIRST " + Str(x + 2, 5)}
       ENDIF
-      EXIT
-   CASE SQLRDD_RDBMS_INFORM
+      Exit
+   Case SQLRDD_RDBMS_INFORM
       ::Optmizer_1s := " FIRST 1"
       ::Optmizer_ns := {|x|" FIRST " + Str(x + 2, 5)}
-      EXIT
-   CASE SQLRDD_RDBMS_ORACLE
+      Exit
+   Case SQLRDD_RDBMS_ORACLE
       //::Optmizer_1s := " /*+ FIRST_ROWS(1) */ "
       //::Optmizer_ns := {|x|" /*+ FIRST_ROWS(" + Str(x + 2, 5) + ") */ "}
       IF OracleMinVersion(::oSql:cSystemVers) < 9
@@ -6619,25 +6619,25 @@ METHOD SR_WORKAREA:sqlCreate(aStruct, cFileName, cAlias, nArea)
          ::Optmizer_1s := " /* + FIRST_ROWS_1 */ "
          ::Optmizer_ns := {|x|" /* + FIRST_ROWS_" + ALLTRIM(Str(x + 2, 5)) + " */ "}
       ENDIF
-      EXIT
-   CASE SQLRDD_RDBMS_POSTGR
-   CASE SQLRDD_RDBMS_MYSQL
-   CASE SQLRDD_RDBMS_MARIADB
+      Exit
+   Case SQLRDD_RDBMS_POSTGR
+   Case SQLRDD_RDBMS_MYSQL
+   Case SQLRDD_RDBMS_MARIADB
       ::Optmizer_1e := " LIMIT 1"
       ::Optmizer_ne := {|x|" LIMIT " + Str(x + 2, 5)}
-      EXIT
-   CASE SQLRDD_RDBMS_IBMDB2
+      Exit
+   Case SQLRDD_RDBMS_IBMDB2
       IF !("DB2/400" $ ::oSql:cSystemName .OR. "SQLDS/VM" $ ::oSql:cSystemName)
          ::Optmizer_1e := " fetch first 1 row only"
          ::Optmizer_ne := {|x|" fetch first " + Str(x + 2, 5) + " rows only"}
       ENDIF
-      EXIT
-   CASE SQLRDD_RDBMS_SYBASE
+      Exit
+   Case SQLRDD_RDBMS_SYBASE
       IF "12.53" $ ::oSql:cSystemVers
          ::Optmizer_1s := " TOP 1"
          ::Optmizer_ns := {|x|" TOP " + Str(x + 2, 5)}
       ENDIF
-   ENDSWITCH
+   EndSwitch
 
    ::aInfo[SR_AINFO_HNRECNO] := ::hnRecno
    ::aInfo[SR_AINFO_HNDELETED] := ::hnDeleted
@@ -6670,21 +6670,21 @@ METHOD SR_WORKAREA:sqlCreate(aStruct, cFileName, cAlias, nArea)
    aCacheInfo[SR_CACHEINFO_INDEX] := ::aIndexMgmnt
    ::oSql:aTableInfo[::cOriginalFN] := aCacheInfo
 
-RETURN Self
+Return Self
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_WORKAREA:sqlOpenArea(cFileName, nArea, lShared, lReadOnly, cAlias, nDBConnection)
 
-   LOCAL i
-   LOCAL nConnection
-   LOCAL aRet
-   LOCAL nMax := 0
-   LOCAL nPos := 0
-   LOCAL aCacheInfo
-   LOCAL nAllocated
-   LOCAL n
-   LOCAL lRecnoAdded := .F.
+   Local i
+   Local nConnection
+   Local aRet
+   Local nMax := 0
+   Local nPos := 0
+   Local aCacheInfo
+   Local nAllocated
+   Local n
+   Local lRecnoAdded := .F.
 
    IF ::cWSID == NIL
       ::cWSID := SR_GetUniqueSystemID()
@@ -6867,7 +6867,7 @@ METHOD SR_WORKAREA:sqlOpenArea(cFileName, nArea, lShared, lReadOnly, cAlias, nDB
       IF ::aFields == NIL
          ::lOpened := .F.
          ::RuntimeErr("32", SR_Msg(32) , 2, EG_OPEN, ESQLRDD_OPEN)
-         RETURN Self
+         Return Self
       ENDIF
 
       // Load the cache to ::aCache
@@ -6888,29 +6888,29 @@ METHOD SR_WORKAREA:sqlOpenArea(cFileName, nArea, lShared, lReadOnly, cAlias, nDB
          AAdd(::aEmptyBuffer, 0)
       ENDIF
 
-      DO WHILE (::oSql:Fetch(, .F., ::aFields)) == SQL_SUCCESS
+      Do While (::oSql:Fetch(, .F., ::aFields)) == SQL_SUCCESS
          n ++
          IF n > nAllocated
-            SWITCH nAllocated
-            CASE SR_ARRAY_BLOCK2
+            Switch nAllocated
+            Case SR_ARRAY_BLOCK2
                nAllocated := SR_ARRAY_BLOCK3
-               EXIT
-            CASE SR_ARRAY_BLOCK3
+               Exit
+            Case SR_ARRAY_BLOCK3
                nAllocated := SR_ARRAY_BLOCK4
-               EXIT
-            CASE SR_ARRAY_BLOCK4
+               Exit
+            Case SR_ARRAY_BLOCK4
                nAllocated := SR_ARRAY_BLOCK5
-               EXIT
+               Exit
             SR_OTHERWISE
                nAllocated += SR_ARRAY_BLOCK5
-            ENDSWITCH
+            EndSwitch
 
             ASize(::aCache, nAllocated)
          ENDIF
 
          ::aCache[n] := Array(::nFields)
 
-         FOR i := 1 TO ::nFields
+         For i := 1 To ::nFields
             IF lRecnoAdded .AND. i == ::nFields
                ::aCache[n, i] := n
                nMax := n
@@ -6920,8 +6920,8 @@ METHOD SR_WORKAREA:sqlOpenArea(cFileName, nArea, lShared, lReadOnly, cAlias, nDB
             IF !lRecnoAdded .AND. i == ::hnRecno
                nMax := Max(nMax, ::aCache[n, i])
             ENDIF
-         NEXT i
-      ENDDO
+         Next i
+      EndDo
 
       ASize(::aCache, n)
       ::nLastRec := nMax
@@ -6943,13 +6943,13 @@ METHOD SR_WORKAREA:sqlOpenArea(cFileName, nArea, lShared, lReadOnly, cAlias, nDB
       IF ::aFields == NIL
          ::lOpened := .F.
          ::RuntimeErr("32", SR_Msg(32) + ": " + ::cFileName , 2, EG_OPEN, ESQLRDD_OPEN)
-         RETURN Self
+         Return Self
       ENDIF
 
       IF ::LineCount(.F.) == -1
          ::lOpened := .F.
          ::RuntimeErr("27", SR_Msg(27) , 2, EG_OPEN, ESQLRDD_OPEN)
-         RETURN Self
+         Return Self
       ENDIF
 
       IF Empty(::cCustomSQL) .AND. nPos <= 0
@@ -6971,14 +6971,14 @@ METHOD SR_WORKAREA:sqlOpenArea(cFileName, nArea, lShared, lReadOnly, cAlias, nDB
       ::Optmizer_ne := {||""}
       ::Optmizer_ns := {||""}
 
-      SWITCH ::oSql:nSystemID
-      CASE SQLRDD_RDBMS_MSSQL7
-      CASE SQLRDD_RDBMS_AZURE
-      CASE SQLRDD_RDBMS_CACHE
+      Switch ::oSql:nSystemID
+      Case SQLRDD_RDBMS_MSSQL7
+      Case SQLRDD_RDBMS_AZURE
+      Case SQLRDD_RDBMS_CACHE
          ::Optmizer_1s := " TOP 1"
          ::Optmizer_ns := {|x|" TOP " + Str(x +2 , 5)}
-         EXIT
-      CASE SQLRDD_RDBMS_FIREBR
+         Exit
+      Case SQLRDD_RDBMS_FIREBR
          IF ::oSql:cSystemVers >= "2.0"
             ::Optmizer_1e := " ROWS 1"
             ::Optmizer_ne := {|x|" ROWS " + Str(x + 2, 5)}
@@ -6986,12 +6986,12 @@ METHOD SR_WORKAREA:sqlOpenArea(cFileName, nArea, lShared, lReadOnly, cAlias, nDB
             ::Optmizer_1s := " FIRST 1"
             ::Optmizer_ns := {|x|" FIRST " + Str(x + 2, 5)}
          ENDIF
-         EXIT
-      CASE SQLRDD_RDBMS_INFORM
+         Exit
+      Case SQLRDD_RDBMS_INFORM
          ::Optmizer_1s := " FIRST 1"
          ::Optmizer_ns := {|x|" FIRST " + Str(x + 2, 5)}
-         EXIT
-      CASE SQLRDD_RDBMS_ORACLE
+         Exit
+      Case SQLRDD_RDBMS_ORACLE
          //::Optmizer_1s := " /*+ FIRST_ROWS(1) */ "
          //::Optmizer_ns := {|x|" /*+ FIRST_ROWS(" + Str(x + 2, 5) + ") */ "}
          IF OracleMinVersion(::oSql:cSystemVers) < 9
@@ -7001,26 +7001,26 @@ METHOD SR_WORKAREA:sqlOpenArea(cFileName, nArea, lShared, lReadOnly, cAlias, nDB
             ::Optmizer_1s := " /* + FIRST_ROWS_1 */ "
             ::Optmizer_ns := {|x|" /* + FIRST_ROWS_" + ALLTRIM(Str(x+  2, 5)) + " */ "}
          ENDIF
-         EXIT
-      CASE SQLRDD_RDBMS_POSTGR
-      CASE SQLRDD_RDBMS_MYSQL
-      CASE SQLRDD_RDBMS_MARIADB
-      CASE SQLRDD_RDBMS_CUBRID
+         Exit
+      Case SQLRDD_RDBMS_POSTGR
+      Case SQLRDD_RDBMS_MYSQL
+      Case SQLRDD_RDBMS_MARIADB
+      Case SQLRDD_RDBMS_CUBRID
          ::Optmizer_1e := " LIMIT 1"
          ::Optmizer_ne := {|x|" LIMIT " + Str(x + 2, 5)}
-         EXIT
-      CASE SQLRDD_RDBMS_IBMDB2
+         Exit
+      Case SQLRDD_RDBMS_IBMDB2
          IF !("DB2/400" $ ::oSql:cSystemName .OR. "SQLDS/VM" $ ::oSql:cSystemName)
             ::Optmizer_1e := " fetch first 1 row only"
             ::Optmizer_ne := {|x|" fetch first " + Str(x + 2, 5) + " rows only"}
          ENDIF
-         EXIT
-      CASE SQLRDD_RDBMS_SYBASE
+         Exit
+      Case SQLRDD_RDBMS_SYBASE
          IF "12.53" $ ::oSql:cSystemVers
             ::Optmizer_1s := " TOP 1"
             ::Optmizer_ns := {|x|" TOP " + Str(x + 2, 5)}
          ENDIF
-      ENDSWITCH
+      EndSwitch
    ENDIF
 
    ::aInfo[SR_AINFO_HNRECNO] := ::hnRecno
@@ -7062,15 +7062,15 @@ METHOD SR_WORKAREA:sqlOpenArea(cFileName, nArea, lShared, lReadOnly, cAlias, nDB
       ::lGoTopOnFirstInteract := .T.
    ENDIF
 
-RETURN Self
+Return Self
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_WORKAREA:CreateOrclFunctions(cOwner, cFileName)
 
-   LOCAL lRet
-   LOCAL cTblName
-   LOCAL cSql
+   Local lRet
+   Local cTblName
+   Local cSql
 
    IF Len(cFileName) > SR_MAX_TABLE_NAME_LENGHT
       cTblName := subStr(cFileName, 1, SR_MAX_TABLE_NAME_LENGHT)
@@ -7089,13 +7089,13 @@ METHOD SR_WORKAREA:CreateOrclFunctions(cOwner, cFileName)
    lRet := ::oSql:Exec(cSql, .T.) == SQL_SUCCESS
    ::oSql:Commit()
 
-RETURN lRet
+Return lRet
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_WORKAREA:sqlZap()
 
-   LOCAL nRet
+   Local nRet
 
    ::sqlGoCold()
 
@@ -7106,7 +7106,7 @@ METHOD SR_WORKAREA:sqlZap()
       ::oSql:FreeStatement()
 
       IF nRet != SQL_SUCCESS .AND. nRet != SQL_SUCCESS_WITH_INFO .AND. nRet != SQL_NO_DATA_FOUND
-         RETURN .F.
+         Return .F.
       ENDIF
 
       IF ISFIREBIRD() .AND. ::oSql:lUseSequences .AND. ::lUseSequences
@@ -7141,32 +7141,32 @@ METHOD SR_WORKAREA:sqlZap()
       SR_MsgLogFile(SR_Msg(12) + ::cFileName)
    ENDIF
 
-RETURN NIL
+Return NIL
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_WORKAREA:sqlOrderListAdd(cBagName, cTag)
 
-   LOCAL i
-   LOCAL c
-   LOCAL cWord := ""
-   LOCAL aCols := {}
-   LOCAL cList := ""
-   LOCAL cOrdName
-   LOCAL nPos
-   LOCAL nInd
-   LOCAL aInd := {}
-   LOCAL nLen
-   LOCAL cXBase := ""
-   LOCAL cCol
-   LOCAL nPosAt
-   LOCAL cSqlA
-   LOCAL cSqlD
-   LOCAL aRet
-   LOCAL lSyntheticVirtual := .F.
-   LOCAL cPhysicalVIndexName
-   LOCAL cVInd
-   LOCAL uComp
+   Local i
+   Local c
+   Local cWord := ""
+   Local aCols := {}
+   Local cList := ""
+   Local cOrdName
+   Local nPos
+   Local nInd
+   Local aInd := {}
+   Local nLen
+   Local cXBase := ""
+   Local cCol
+   Local nPosAt
+   Local cSqlA
+   Local cSqlD
+   Local aRet
+   Local lSyntheticVirtual := .F.
+   Local cPhysicalVIndexName
+   Local cVInd
+   Local uComp
 
    HB_SYMBOL_UNUSED(cList)
 
@@ -7190,7 +7190,7 @@ METHOD SR_WORKAREA:sqlOrderListAdd(cBagName, cTag)
 
          IF nInd > 0 .AND. DUPL_IND_DETECT
             // Index already opened
-            RETURN nInd
+            Return nInd
          ENDIF
 
          // Not opened, than try find it in the orders management
@@ -7199,14 +7199,14 @@ METHOD SR_WORKAREA:sqlOrderListAdd(cBagName, cTag)
          IF nInd > 0
             AAdd(aInd, nInd)
             nInd ++
-            DO WHILE nInd <= Len(::aIndexMgmnt)
+            Do While nInd <= Len(::aIndexMgmnt)
                IF AllTrim(Upper(::aIndexMgmnt[nInd, SR_INDEXMAN_IDXNAME])) == AllTrim(Upper(cBagName))
                   AAdd(aInd, nInd)
                ELSE
-                  EXIT
+                  Exit
                ENDIF
                nInd ++
-            ENDDO
+            EndDo
          ENDIF
          cTag := NIL
       ELSE
@@ -7223,7 +7223,7 @@ METHOD SR_WORKAREA:sqlOrderListAdd(cBagName, cTag)
    cCol := ""
 
    IF Len(aInd) == 0
-      FOR i := 1 TO Len(cBagName)
+      For i := 1 To Len(cBagName)
          c := SubStr(cBagName, i, 1)
          IF IsDigit(c) .OR. IsAlpha(c) .OR. c == "_" .OR. c == " "
             cWord += c
@@ -7233,7 +7233,7 @@ METHOD SR_WORKAREA:sqlOrderListAdd(cBagName, cTag)
             cCol += IIf(Len(cCol) != 0, ",", "") + Upper(cWord)
             cWord := ""
          ENDIF
-      NEXT i
+      Next i
       IF Len(cWord) > 0
          AAdd(aCols, Upper(cWord))
          cCol += IIf(Len(cCol) != 0, ",", "") + Upper(cWord)
@@ -7258,7 +7258,7 @@ METHOD SR_WORKAREA:sqlOrderListAdd(cBagName, cTag)
 
    ENDIF
 
-   FOR EACH nInd IN aInd
+   For Each nInd In aInd
 
       IF !Empty(::aIndexMgmnt[nInd, SR_INDEXMAN_COLUMNS])
          aCols := {"INDKEY_" + AllTrim(::aIndexMgmnt[nInd, SR_INDEXMAN_COLUMNS])}
@@ -7282,8 +7282,8 @@ METHOD SR_WORKAREA:sqlOrderListAdd(cBagName, cTag)
          cPhysicalVIndexName := NIL
       ENDIF
 
-      SWITCH ::oSql:nSystemID
-      CASE SQLRDD_RDBMS_IBMDB2
+      Switch ::oSql:nSystemID
+      Case SQLRDD_RDBMS_IBMDB2
          IF "08.0" $ ::oSql:cSystemVers .AND. (!"08.00" $ ::oSql:cSystemVers)
             cSqlA := " ORDER BY row_number() over( ORDER BY "
             cSqlD := " ORDER BY row_number() over( ORDER BY "
@@ -7291,18 +7291,18 @@ METHOD SR_WORKAREA:sqlOrderListAdd(cBagName, cTag)
             cSqlA := " ORDER BY "
             cSqlD := " ORDER BY "
          ENDIF
-         EXIT
+         Exit
       SR_OTHERWISE
          cSqlA := " ORDER BY "
          cSqlD := " ORDER BY "
-      ENDSWITCH
+      EndSwitch
 
       cXBase := ""
 
       AAdd(::aIndex, {"", "", {}, "", "", "", NIL, NIL, cOrdName, cBagName, , , , , , 0, SubStr(::aIndexMgmnt[nInd, SR_INDEXMAN_SIGNATURE], 19, 1) == "D", cPhysicalVIndexName, , , ::aIndexMgmnt[nInd, SR_INDEXMAN_IDXNAME]})
       nLen := Len(::aIndex)
 
-      FOR i := 1 TO Len(aCols)
+      For i := 1 To Len(aCols)
 
          IF HB_IsChar(aCols[i]) .AND. "(" $ aCols[i]
 
@@ -7312,7 +7312,7 @@ METHOD SR_WORKAREA:sqlOrderListAdd(cBagName, cTag)
                ::RunTimeErr("18", SR_Msg(18) + aCols[i] + " Table : " + ::cFileName + ;
                   " (index uses a PostgreSQL expression key;" + ;
                   " it can only be opened on a PostgreSQL connection)")
-               RETURN 0    // error exit
+               Return 0    // error exit
             ENDIF
 
             uComp := ::BuildIndexComponent(aCols[i])
@@ -7327,12 +7327,12 @@ METHOD SR_WORKAREA:sqlOrderListAdd(cBagName, cTag)
                ENDIF
                cXBase += uComp[SR_IDXFLD_NAME] + " + "
                AAdd(::aIndex[nLen, SR_AINDEX_INDEX_FIELDS], uComp)
-               LOOP
+               Loop
             ELSEIF HB_IsChar(uComp)
                aCols[i] := uComp       // STR()/DTOS() map to the plain column
             ELSE
                ::RunTimeErr("18", SR_Msg(18) + aCols[i] + " Table : " + ::cFileName)
-               RETURN 0    // error exit
+               Return 0    // error exit
             ENDIF
 
          ENDIF
@@ -7345,13 +7345,13 @@ METHOD SR_WORKAREA:sqlOrderListAdd(cBagName, cTag)
             cCol := SubStr(aCols[i], 1, nPosAt)
          ENDIF
 
-         SWITCH ::oSql:nSystemID
-         CASE SQLRDD_RDBMS_ORACLE
-         CASE SQLRDD_RDBMS_FIREBR
+         Switch ::oSql:nSystemID
+         Case SQLRDD_RDBMS_ORACLE
+         Case SQLRDD_RDBMS_FIREBR
             cSqlA += " A." + SR_DBQUALIFY(cCol, ::oSql:nSystemID) + " NULLS FIRST,"
             cSqlD += " A." + SR_DBQUALIFY(cCol, ::oSql:nSystemID) + " DESC NULLS LAST,"
-            EXIT
-         CASE SQLRDD_RDBMS_POSTGR
+            Exit
+         Case SQLRDD_RDBMS_POSTGR
             IF ::osql:lPostgresql8
                cSqlA += " A." + SR_DBQUALIFY(cCol, ::oSql:nSystemID) + " NULLS FIRST,"
                cSqlD += " A." + SR_DBQUALIFY(cCol, ::oSql:nSystemID) + " DESC NULLS LAST,"
@@ -7359,8 +7359,8 @@ METHOD SR_WORKAREA:sqlOrderListAdd(cBagName, cTag)
                cSqlA += " A." + SR_DBQUALIFY(cCol, ::oSql:nSystemID) + ","
                cSqlD += " A." + SR_DBQUALIFY(cCol, ::oSql:nSystemID) + " DESC,"
             ENDIF
-            EXIT
-         CASE SQLRDD_RDBMS_IBMDB2
+            Exit
+         Case SQLRDD_RDBMS_IBMDB2
             IF "08.0" $ ::oSql:cSystemVers .AND. (!"08.00" $ ::oSql:cSystemVers)
                cSqlA += " A." + SR_DBQUALIFY(cCol, ::oSql:nSystemID) + " NULLS FIRST,"
                cSqlD += " A." + SR_DBQUALIFY(cCol, ::oSql:nSystemID) + " DESC NULLS LAST,"
@@ -7368,49 +7368,49 @@ METHOD SR_WORKAREA:sqlOrderListAdd(cBagName, cTag)
                cSqlA += " A." + SR_DBQUALIFY(cCol, ::oSql:nSystemID) + ","
                cSqlD += " A." + SR_DBQUALIFY(cCol, ::oSql:nSystemID) + " DESC,"
             ENDIF
-            EXIT
+            Exit
          SR_OTHERWISE
             cSqlA += " A." + SR_DBQUALIFY(cCol, ::oSql:nSystemID) + ","
             cSqlD += " A." + SR_DBQUALIFY(cCol, ::oSql:nSystemID) + " DESC,"
-         ENDSWITCH
+         EndSwitch
 
          IF (nPos := AScan(::aNames, {|x|x == cCol})) != 0
             IF ::aNames[nPos] != ::cRecnoName
                ::aIndex[nLen, SR_AINDEX_SYNTH_INDEX_COL_POS] := nPos
-               SWITCH ::aFields[nPos, SR_FIELD_TYPE]
-               CASE "C"
+               Switch ::aFields[nPos, SR_FIELD_TYPE]
+               Case "C"
                   IF ::aNames[nPos] == ::cDeletedName
                      cXBase += "Deleted() + "
                   ELSE
                      cXBase += ::aNames[nPos] + " + "
                   ENDIF
-                  EXIT
-               CASE "D"
+                  Exit
+               Case "D"
                   cXBase += "DTOS(" + ::aNames[nPos] + ") + "
-                  EXIT
-               CASE "T"
+                  Exit
+               Case "T"
                   cXBase += "TTOS(" + ::aNames[nPos] + ") + " // TODO: TTOS -> HB_TTOS
-                  EXIT
-               CASE "N"
+                  Exit
+               Case "N"
                   cXBase += "STR(" + ::aNames[nPos] + ", " + AllTrim(Str(::aFields[nPos, SR_FIELD_LEN])) + ", " + AllTrim(Str(::aFields[nPos, SR_FIELD_DEC])) + ") + "
-                  EXIT
-               CASE "L"
+                  Exit
+               Case "L"
                   cXBase += "Sr_cdbvalue(" + ::aNames[nPos] + ")" + " + "
-               ENDSWITCH
+               EndSwitch
             ENDIF
          ELSE
             ::RunTimeErr("18", SR_Msg(18) + cCol + " Table : " + ::cFileName)
-            RETURN 0       // error exit
+            Return 0       // error exit
          ENDIF
 
          AAdd(::aIndex[nLen, SR_AINDEX_INDEX_FIELDS], {aCols[i], nPos})
 
-      NEXT i
+      Next i
 
       cXBase := Left(cXBase, Len(cXBase) - 2)
 
-      SWITCH ::oSql:nSystemID
-      CASE SQLRDD_RDBMS_IBMDB2
+      Switch ::oSql:nSystemID
+      Case SQLRDD_RDBMS_IBMDB2
          IF "08.0" $ ::oSql:cSystemVers .AND. (!"08.00" $ ::oSql:cSystemVers)
             cSqlA := Left(cSqlA, Len(cSqlA) - 1) + " ) "
             cSqlD := Left(cSqlD, Len(cSqlD) - 1) + " ) "
@@ -7418,11 +7418,11 @@ METHOD SR_WORKAREA:sqlOrderListAdd(cBagName, cTag)
             cSqlA := Left(cSqlA, Len(cSqlA) - 1) + " "
             cSqlD := Left(cSqlD, Len(cSqlD) - 1) + " "
          ENDIF
-         EXIT
+         Exit
       SR_OTHERWISE
          cSqlA := Left(cSqlA, Len(cSqlA) - 1) + " "
          cSqlD := Left(cSqlD, Len(cSqlD) - 1) + " "
-      ENDSWITCH
+      EndSwitch
 
       ::aIndex[nLen, SR_AINDEX_ORDER_ASCEND] := cSqlA
       ::aIndex[nLen, SR_AINDEX_ORDER_DESEND] := cSqlD
@@ -7454,7 +7454,7 @@ METHOD SR_WORKAREA:sqlOrderListAdd(cBagName, cTag)
          ::aIndex[nLen, SR_AINDEX_VIRTUAL_INDEX_EXPR] := ::GetSyntheticVirtualExpr(aCols, "A")
       ENDIF
 
-   NEXT
+   Next
 
    ::lStable := .F.
    ::lOrderValid := .T.
@@ -7469,7 +7469,7 @@ METHOD SR_WORKAREA:sqlOrderListAdd(cBagName, cTag)
       ENDIF
    ENDIF
 
-RETURN ::aInfo[SR_AINFO_INDEXORD] // Len(::aIndex) Controlling order should not be changed.
+Return ::aInfo[SR_AINFO_INDEXORD] // Len(::aIndex) Controlling order should not be changed.
 
 //----------------------------------------------------------------------------//
 
@@ -7482,15 +7482,15 @@ METHOD SR_WORKAREA:sqlOrderListClear()
    ::lStable := .T.
    ::lOrderValid := .F.
 
-RETURN .T.
+Return .T.
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_WORKAREA:sqlOrderListFocus(uOrder, cBag)
 
-   LOCAL nOrder := 0
-   LOCAL i
-   LOCAL aInd
+   Local nOrder := 0
+   Local i
+   Local aInd
 
    HB_SYMBOL_UNUSED(cBag)
 
@@ -7500,14 +7500,14 @@ METHOD SR_WORKAREA:sqlOrderListFocus(uOrder, cBag)
          ::cFor := ""
          ::aInfo[SR_AINFO_INDEXORD] := 0
          ::RuntimeErr("19", SR_Msg(19) + SR_Val2Char(uOrder))
-         RETURN 0 // error exit
+         Return 0 // error exit
       ENDIF
    ELSEIF HB_IsNumeric(uOrder)
       nOrder := uOrder
    ENDIF
 
    IF nOrder == ::aInfo[SR_AINFO_INDEXORD]
-      RETURN nOrder
+      Return nOrder
    ENDIF
 
    IF nOrder == 0 .OR. nOrder > Len(::aIndex)
@@ -7531,7 +7531,7 @@ METHOD SR_WORKAREA:sqlOrderListFocus(uOrder, cBag)
          ::aInfo[SR_AINFO_NPOSCACHE] := 0
 //      ENDIF
 
-      RETURN 0
+      Return 0
 
    ENDIF
 
@@ -7557,19 +7557,19 @@ METHOD SR_WORKAREA:sqlOrderListFocus(uOrder, cBag)
    ENDIF
 
    aInd := ::aIndex[::aInfo[SR_AINFO_INDEXORD], SR_AINDEX_INDEX_FIELDS]
-   FOR i := 1 TO Len(aInd)
+   For i := 1 To Len(aInd)
       ::aSelectList[aInd[i, 2]] := 1
-   NEXT i
+   Next i
 
-RETURN nOrder
+Return nOrder
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_WORKAREA:sqlOrderDestroy(uOrder, cBag)
 
-   LOCAL nOrder := 0
-   //LOCAL i
-   //LOCAL aInd
+   Local nOrder := 0
+   //Local i
+   //Local aInd
 
    HB_SYMBOL_UNUSED(cBag)
 
@@ -7579,11 +7579,11 @@ METHOD SR_WORKAREA:sqlOrderDestroy(uOrder, cBag)
          ::cFor := ""
          ::aInfo[SR_AINFO_INDEXORD] := 0
          ::RuntimeErr("19", SR_Msg(19) + SR_Val2Char(uOrder))
-         RETURN 0
+         Return 0
       ELSE
          SR_DropIndex(::aIndex[nOrder, SR_AINDEX_ORDER_TAG])
          hb_ADel(::aIndex, 12, .T.)
-         RETURN 0
+         Return 0
       ENDIF
    ELSEIF HB_IsNumeric(uOrder)
       nOrder := uOrder
@@ -7591,11 +7591,11 @@ METHOD SR_WORKAREA:sqlOrderDestroy(uOrder, cBag)
          ::cFor := ""
          ::aInfo[SR_AINFO_INDEXORD] := 0
          ::RuntimeErr("19", SR_Msg(19) + SR_Val2Char(uOrder))
-         RETURN 0
+         Return 0
       ELSE
          SR_DropIndex(::aIndex[nOrder, SR_AINDEX_ORDER_TAG])
          hb_ADel(::aIndex, 12, .T.)
-         RETURN 0
+         Return 0
       ENDIF
 
    ENDIF
@@ -7622,7 +7622,7 @@ METHOD SR_WORKAREA:sqlOrderDestroy(uOrder, cBag)
          ::aInfo[SR_AINFO_NPOSCACHE] := 0
       // ENDIF
 
-      RETURN 0
+      Return 0
 
    ENDIF
 
@@ -7648,25 +7648,25 @@ METHOD SR_WORKAREA:sqlOrderDestroy(uOrder, cBag)
    ENDIF
 
    aInd := ::aIndex[::aInfo[SR_AINFO_INDEXORD], SR_AINDEX_INDEX_FIELDS]
-   FOR i := 1 TO Len(aInd)
+   For i := 1 To Len(aInd)
       ::aSelectList[aInd[i, 2]] := 1
-   NEXT i
+   Next i
 #endif
 
-RETURN nOrder
+Return nOrder
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_WORKAREA:sqlOrderListNum(uOrder)
 
-   LOCAL nOrder := 0
+   Local nOrder := 0
 
    HB_SYMBOL_UNUSED(nOrder)
 
    IF HB_IsChar(uOrder)      // TAG order
       nOrder := AScan(::aIndex, {|x|Upper(AllTrim(x[SR_AINDEX_ORDER_TAG])) == Upper(AllTrim(uOrder))})
       IF nOrder == 0 .OR. nOrder > Len(::aIndex)
-         RETURN 0 // error exit
+         Return 0 // error exit
       ENDIF
    ELSEIF HB_IsNumeric(uOrder)
       nOrder := uOrder
@@ -7675,10 +7675,10 @@ METHOD SR_WORKAREA:sqlOrderListNum(uOrder)
    ENDIF
 
    IF nOrder == 0 .OR. nOrder > Len(::aIndex)
-      RETURN 0 // error exit
+      Return 0 // error exit
    ENDIF
 
-RETURN nOrder
+Return nOrder
 
 //----------------------------------------------------------------------------//
 
@@ -7686,52 +7686,52 @@ METHOD sqlOrderCondition(cFor, cWhile, nStart, nNext, uRecord, lRest, lDesc)
 
    ::aLastOrdCond := {cFor, cWhile, nStart, nNext, uRecord, lRest, lDesc}
 
-RETURN NIL
+Return NIL
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_WORKAREA:sqlOrderCreate(cIndexName, cColumns, cTag, cConstraintName, cTargetTable, aTargetColumns, lEnable)
 
-   LOCAL i
-   LOCAL c
-   LOCAL cWord := ""
-   LOCAL aCols := {}
-   LOCAL cNextTagNum
-   LOCAL cFor
-   LOCAL cForDb := ""
-   LOCAL cColFor
-   LOCAL aConstraintCols := {}
-   LOCAL cList := ""
-   LOCAL cList2 := ""
-   LOCAL cListConstraint := ""
-   LOCAL cListConstraint_Source := ""
-   LOCAL lHaveTag
-   LOCAL nNewTag
-   LOCAL lTagFound
-   LOCAL cPhisicalName
-   LOCAL cSql
-   LOCAL lRet
-   LOCAL lSyntheticIndex := .F.
-   LOCAL lInFunction := .F.
-   LOCAL cColIndx
-   LOCAL bIndexKey
-   LOCAL bIndexFor
-   LOCAL lInParams := .F.
-   LOCAL aInf
-   LOCAL nLenTag
-   LOCAL nOldOrd
-   LOCAL aRet
-   LOCAL lDesc := .F.
-   LOCAL lSyntheticVirtual := .F.
-   LOCAL cPhysicalVIndexName
-   LOCAL cPrevPhysicalVIndexName
-   LOCAL nVI
-   LOCAL lOK
-   LOCAL cVInd
-   LOCAL aOldPhisNames := {}
-   LOCAL cName
-   LOCAL aExprCols
-   LOCAL nKeySize := 0
+   Local i
+   Local c
+   Local cWord := ""
+   Local aCols := {}
+   Local cNextTagNum
+   Local cFor
+   Local cForDb := ""
+   Local cColFor
+   Local aConstraintCols := {}
+   Local cList := ""
+   Local cList2 := ""
+   Local cListConstraint := ""
+   Local cListConstraint_Source := ""
+   Local lHaveTag
+   Local nNewTag
+   Local lTagFound
+   Local cPhisicalName
+   Local cSql
+   Local lRet
+   Local lSyntheticIndex := .F.
+   Local lInFunction := .F.
+   Local cColIndx
+   Local bIndexKey
+   Local bIndexFor
+   Local lInParams := .F.
+   Local aInf
+   Local nLenTag
+   Local nOldOrd
+   Local aRet
+   Local lDesc := .F.
+   Local lSyntheticVirtual := .F.
+   Local cPhysicalVIndexName
+   Local cPrevPhysicalVIndexName
+   Local nVI
+   Local lOK
+   Local cVInd
+   Local aOldPhisNames := {}
+   Local cName
+   Local aExprCols
+   Local nKeySize := 0
 
    HB_SYMBOL_UNUSED(nKeySize)
 
@@ -7766,7 +7766,7 @@ METHOD SR_WORKAREA:sqlOrderCreate(cIndexName, cColumns, cTag, cConstraintName, c
    ENDIF
 
    IF !SR_GetSyntheticIndex()
-      FOR i := 1 TO Len(cColumns)
+      For i := 1 To Len(cColumns)
          c := SubStr(cColumns, i, 1)
          IF lInFunction .OR. lInParams
             IF c == ")"
@@ -7784,11 +7784,11 @@ METHOD SR_WORKAREA:sqlOrderCreate(cIndexName, cColumns, cTag, cConstraintName, c
                lInParams := .T.
             ELSEIF c $ "("       // dtos(otherfunc()) not allowed
                lSyntheticIndex := .T.
-               EXIT
+               Exit
             ELSEIF c == "-" .AND. SubStr(cColumns, i + 1, 1) == ">"
                IF SR_GetlAllowRelationsInIndx()
                   lSyntheticIndex := .T.
-                  EXIT
+                  Exit
                ENDIF
                i ++
                cWord := ""
@@ -7815,14 +7815,14 @@ METHOD SR_WORKAREA:sqlOrderCreate(cIndexName, cColumns, cTag, cConstraintName, c
                ELSE
                   lSyntheticIndex := .T.
                   lSyntheticVirtual := .F.
-                  EXIT
+                  Exit
                ENDIF
             ELSE
                IF c $ "|-;+-/*" .AND. !Empty(cWord)
                   IF c == "-" .AND. SubStr(cColumns, i + 1, 1) == ">"
                      IF SR_GetlAllowRelationsInIndx()
                         lSyntheticIndex := .T.
-                        EXIT
+                        Exit
                      ENDIF
                      i ++
                   ELSE
@@ -7832,7 +7832,7 @@ METHOD SR_WORKAREA:sqlOrderCreate(cIndexName, cColumns, cTag, cConstraintName, c
                ENDIF
             ENDIF
          ENDIF
-      NEXT i
+      Next i
    ELSE
       lSyntheticIndex := .T.
       lSyntheticVirtual := .F.
@@ -7897,20 +7897,20 @@ METHOD SR_WORKAREA:sqlOrderCreate(cIndexName, cColumns, cTag, cConstraintName, c
 
             nVI := 1
 
-            DO WHILE nVI <= 999     // Determine an automatic name for SVI (SyntheticVirtualIndex)
+            Do While nVI <= 999     // Determine an automatic name for SVI (SyntheticVirtualIndex)
                lOk := .T.
-               FOR i := 1 TO Len(::aIndexMgmnt)
+               For i := 1 To Len(::aIndexMgmnt)
                   IF ::aIndexMgmnt[i, SR_INDEXMAN_VIRTUAL_SYNTH] != NIL .AND. subStr(::aIndexMgmnt[i, SR_INDEXMAN_VIRTUAL_SYNTH], 1, 3) == StrZero(nVI, 3)
                      nVI++
                      lOk := .F.
-                     EXIT
+                     Exit
                   ENDIF
-               NEXT i
+               Next i
                IF lOK
                   cPhysicalVIndexName := StrZero(nVI, 3) + SubStr(::cFileName, 1, 25)
-                  EXIT
+                  Exit
                ENDIF
-            ENDDO
+            EndDo
          ENDIF
       ENDIF
    ENDIF
@@ -7937,7 +7937,7 @@ METHOD SR_WORKAREA:sqlOrderCreate(cIndexName, cColumns, cTag, cConstraintName, c
    ASize(::aIndexMgmnt, 0)
    ::oSql:Exec("SELECT TABLE_,SIGNATURE_,IDXNAME_,IDXKEY_,IDXFOR_,IDXCOL_,TAG_,TAGNUM_,PHIS_NAME_ FROM " + SR_GetToolsOwner() + "SR_MGMNTINDEXES  WHERE TABLE_ = '" + Upper(::cFileName) + "' AND IDXNAME_ = '" + Upper(AllTrim(cIndexName)) + "'" + IIf(lHaveTag, " AND TAG_ = '" + cTag + "'", "") + " ORDER BY IDXNAME_, TAGNUM_", .T., .T., @::aIndexMgmnt)
 
-   FOR i := 1 TO Len(::aIndexMgmnt)
+   For i := 1 To Len(::aIndexMgmnt)
       AAdd(aOldPhisNames, AllTrim(::aIndexMgmnt[i, 9]))
       IF !Empty(::aIndexMgmnt[i, SR_INDEXMAN_COLUMNS])
          ::DropColumn("INDKEY_" + AllTrim(::aIndexMgmnt[i, SR_INDEXMAN_COLUMNS]), .F.)
@@ -7948,7 +7948,7 @@ METHOD SR_WORKAREA:sqlOrderCreate(cIndexName, cColumns, cTag, cConstraintName, c
       IF Len(::aIndexMgmnt[i, SR_INDEXMAN_IDXKEY]) > 4 .AND. SubStr(::aIndexMgmnt[i, SR_INDEXMAN_IDXKEY], 4, 1) == "@"
          cPrevPhysicalVIndexName := SubStr(::aIndexMgmnt[i, SR_INDEXMAN_IDXKEY], 1, 3) + SubStr(::cFileName, 1, 25)
       ENDIF
-   NEXT i
+   Next i
 
    IF HB_IsArray(::aLastOrdCond) .AND. Len(::aLastOrdCond) > 1
       IF ::aLastOrdCond[1] != NIL
@@ -7960,9 +7960,9 @@ METHOD SR_WORKAREA:sqlOrderCreate(cIndexName, cColumns, cTag, cConstraintName, c
             cForDb := cFor
          ELSE
             i := 1
-            DO WHILE AScan(::aNames, {|x|Upper(x) == "INDFOR_" + StrZero(i, 3)}) > 0
+            Do While AScan(::aNames, {|x|Upper(x) == "INDFOR_" + StrZero(i, 3)}) > 0
                i++
-            ENDDO
+            EndDo
             cForDB := "#" + StrZero(i, 3) + ::aLastOrdCond[1]
             cColFor := "INDFOR_" + StrZero(i, 3)
             bIndexFor := &("{|| " + AllTrim(::aLastOrdCond[1]) + " }")
@@ -8016,18 +8016,18 @@ METHOD SR_WORKAREA:sqlOrderCreate(cIndexName, cColumns, cTag, cConstraintName, c
 
       // look for an empty tag column
 
-      FOR nNewTag := 1 TO 120
+      For nNewTag := 1 To 120
          lTagFound := .T.
-         FOR i := 1 TO Len(::aIndexMgmnt)
+         For i := 1 To Len(::aIndexMgmnt)
             IF SubStr(::aIndexMgmnt[i, SR_INDEXMAN_COLUMNS], 1, 3) == StrZero(nNewTag, 3)
                lTagFound := .F.
-               EXIT
+               Exit
             ENDIF
-         NEXT i
+         Next i
          IF lTagFound .OR. Len(::aIndexMgmnt) == 0
-            EXIT
+            Exit
          ENDIF
-      NEXT nNewTag
+      Next nNewTag
 
       cColIndx := "INDKEY_" + StrZero(nNewTag, 3)
 
@@ -8062,16 +8062,16 @@ METHOD SR_WORKAREA:sqlOrderCreate(cIndexName, cColumns, cTag, cConstraintName, c
 //       (::cAlias)->(DBGoTop())
 
       IF cColFor == NIL
-         DO WHILE !(::cAlias)->(Eof())
+         Do While !(::cAlias)->(Eof())
             IF ISPOSTGRESQL()
                ::oSql:Exec(::cUpd + cColIndx + " = E'" + SR_ESCAPESTRING(SR_Val2Char(Eval(bIndexKey)) + Str(RecNo(), 15), ::oSql:nSystemID) + "' WHERE " + SR_DBQUALIFY(::cRecnoName, ::oSql:nSystemID) + " = " + Str((::cAlias)->(RecNo())))
             ELSE
                ::oSql:Exec(::cUpd + cColIndx + " = '" + SR_ESCAPESTRING(SR_Val2Char(Eval(bIndexKey)) + Str(RecNo(), 15), ::oSql:nSystemID) + "' WHERE " + SR_DBQUALIFY(::cRecnoName, ::oSql:nSystemID) + " = " + Str((::cAlias)->(RecNo())))
             ENDIF
             (::cAlias)->(dbSkip())
-         ENDDO
+         EndDo
       ELSE
-         DO WHILE !(::cAlias)->(Eof())
+         Do While !(::cAlias)->(Eof())
             IF ISPOSTGRESQL()
                ::oSql:Exec(::cUpd + cColIndx + " = E'" + SR_ESCAPESTRING(SR_Val2Char(Eval(bIndexKey)) + Str(RecNo(), 15), ::oSql:nSystemID) + "' WHERE " + SR_DBQUALIFY(::cRecnoName, ::oSql:nSystemID) + " = " + Str((::cAlias)->(RecNo())))
             ELSE
@@ -8079,7 +8079,7 @@ METHOD SR_WORKAREA:sqlOrderCreate(cIndexName, cColumns, cTag, cConstraintName, c
             ENDIF
             ::oSql:Exec(::cUpd + cColFor  + " = '" + IIf(Eval(bIndexFor), "T", "F") + "' WHERE " + SR_DBQUALIFY(::cRecnoName, ::oSql:nSystemID) + " = " + Str((::cAlias)->(RecNo())))
             (::cAlias)->(dbSkip())
-         ENDDO
+         EndDo
          IF Len(aCols) < 9    // If index has 9 or more columns... no sense to optimize!
             AAdd(aCols, cColFor)
          ENDIF
@@ -8096,19 +8096,19 @@ METHOD SR_WORKAREA:sqlOrderCreate(cIndexName, cColumns, cTag, cConstraintName, c
 
       IF ISPOSTGRESQL() .AND. ::osql:lPostgresql8
                // PGS 8.3 will use it once released
-         FOR i := 1 TO Len(aCols)
+         For i := 1 To Len(aCols)
             cList += SR_DBQUALIFY(aCols[i], ::oSql:nSystemID) + " NULLS FIRST"
             cList += IIf(i == Len(aCols), "", ",")
             cList2 += Chr(34) + aCols[i] + Chr(34)
             cList2 += IIf(i == Len(aCols), "", ",")
-         NEXT i
+         Next i
       ELSE
-         FOR i := 1 TO Len(aCols)
+         For i := 1 To Len(aCols)
             cList += SR_DBQUALIFY(aCols[i], ::oSql:nSystemID)
             cList += IIf(i == Len(aCols), "", ",")
             cList2 += Chr(34) + aCols[i] + Chr(34)
             cList2 += IIf(i == Len(aCols), "", ",")
-         NEXT i
+         Next i
       ENDIF
 
       // Drop the index
@@ -8123,30 +8123,30 @@ METHOD SR_WORKAREA:sqlOrderCreate(cIndexName, cColumns, cTag, cConstraintName, c
          AAdd(aOldPhisNames, cPhisicalName)
       ENDIF
 
-      SWITCH ::oSql:nSystemID
-      CASE SQLRDD_RDBMS_MSSQL6
-      CASE SQLRDD_RDBMS_MSSQL7
-      CASE SQLRDD_RDBMS_AZURE
-      CASE SQLRDD_RDBMS_SYBASE
-         FOR EACH cName IN aOldPhisNames
+      Switch ::oSql:nSystemID
+      Case SQLRDD_RDBMS_MSSQL6
+      Case SQLRDD_RDBMS_MSSQL7
+      Case SQLRDD_RDBMS_AZURE
+      Case SQLRDD_RDBMS_SYBASE
+         For Each cName In aOldPhisNames
             ::oSql:Exec("DROP INDEX " + ::cQualifiedTableName + "." + cName + IIf(::oSql:lComments, " /* Create Index */", ""), .F.)
-         NEXT
+         Next
          cSql := "CREATE INDEX " + cPhisicalName + " ON " + ::cQualifiedTableName + " (" + cList + ")"
          ::oSql:Commit()
          cSql +=  + IIf(::oSql:lComments, " /* Create synthetic Index */", "")
          lRet := ::oSql:Exec(cSql, .T.) == SQL_SUCCESS .OR. ::oSql:nRetCode == SQL_SUCCESS_WITH_INFO
-         EXIT
-      CASE SQLRDD_RDBMS_MYSQL
-      CASE SQLRDD_RDBMS_MARIADB
-         FOR EACH cName IN aOldPhisNames
+         Exit
+      Case SQLRDD_RDBMS_MYSQL
+      Case SQLRDD_RDBMS_MARIADB
+         For Each cName In aOldPhisNames
             ::oSql:Exec("DROP INDEX " + cName + " ON " + ::cQualifiedTableName + IIf(::oSql:lComments, " /* Create Index */", ""), .F.)
-         NEXT
+         Next
          cSql := "CREATE INDEX " + cPhisicalName + " ON " + ::cQualifiedTableName + " (" + cList + ")"
          ::oSql:Commit()
          cSql +=  + IIf(::oSql:lComments, " /* Create synthetic Index */", "")
          lRet := ::oSql:Exec(cSql, .T.) == SQL_SUCCESS .OR. ::oSql:nRetCode == SQL_SUCCESS_WITH_INFO
-         EXIT
-      CASE SQLRDD_RDBMS_ORACLE
+         Exit
+      Case SQLRDD_RDBMS_ORACLE
          IF cPhysicalVIndexName != NIL
             ::oSql:Exec("DROP INDEX " + ::cOwner + "A$" + cPhysicalVIndexName + IIf(::oSql:lComments, " /* Create Index */", ""), .F.)
             ::oSql:Commit()
@@ -8159,31 +8159,31 @@ METHOD SR_WORKAREA:sqlOrderCreate(cIndexName, cColumns, cTag, cConstraintName, c
             ::oSql:Exec("DROP INDEX " + ::cOwner + "D$" + cPrevPhysicalVIndexName + IIf(::oSql:lComments, " /* Create Index */", ""), .F.)
             ::oSql:Commit()
          ENDIF
-         FOR EACH cName IN aOldPhisNames
+         For Each cName In aOldPhisNames
             ::oSql:Exec("DROP INDEX " + ::cOwner + cName + IIf(::oSql:lComments, " /* Create Index */", ""), .F.)
-         NEXT
+         Next
          cSql := "CREATE INDEX " + ::cOwner + cPhisicalName + " ON " + ::cQualifiedTableName + " (" + cList + ")"
          ::oSql:Commit()
          cSql += IIf(Empty(SR_SetTblSpaceIndx()), "", " TABLESPACE " + SR_SetTblSpaceIndx())
          cSql +=  + IIf(::oSql:lComments, " /* Create synthetic Index */", "")
          lRet := ::oSql:Exec(cSql, .T.) == SQL_SUCCESS .OR. ::oSql:nRetCode == SQL_SUCCESS_WITH_INFO
-         EXIT
-      CASE SQLRDD_RDBMS_IBMDB2
-         FOR EACH cName IN aOldPhisNames
+         Exit
+      Case SQLRDD_RDBMS_IBMDB2
+         For Each cName In aOldPhisNames
             ::oSql:Exec("DROP INDEX " + ::cOwner + cName + IIf(::oSql:lComments, " /* Create Index */", ""), .F.)
-         NEXT
+         Next
          cSql := "CREATE INDEX " + ::cOwner + cPhisicalName + " ON " + ::cQualifiedTableName + " (" + cList + ")"
          ::oSql:Commit()
          cSql +=  + IIf(::oSql:lComments, " /* Create synthetic Index */", "")
          lRet := ::oSql:Exec(cSql, .T.) == SQL_SUCCESS .OR. ::oSql:nRetCode == SQL_SUCCESS_WITH_INFO
-         EXIT
-      CASE SQLRDD_RDBMS_FIREBR
-         FOR EACH cName IN aOldPhisNames
+         Exit
+      Case SQLRDD_RDBMS_FIREBR
+         For Each cName In aOldPhisNames
             ::oSql:Exec("DROP INDEX " + cName + IIf(::oSql:lComments, " /* Create Index */", ""), .F.)
             ::oSql:Commit()
             ::oSql:Exec("DROP INDEX " + cName + "R" + IIf(::oSql:lComments, " /* Create Index */", ""), .F.)
             ::oSql:Commit()
-         NEXT
+         Next
          cSql := "CREATE INDEX " + cPhisicalName + " ON " + ::cQualifiedTableName + " (" + cList + ")"
          ::oSql:Commit()
          cSql +=  + IIf(::oSql:lComments, " /* Create regular Index */", "")
@@ -8193,16 +8193,16 @@ METHOD SR_WORKAREA:sqlOrderCreate(cIndexName, cColumns, cTag, cConstraintName, c
          ::oSql:Commit()
          cSql +=  + IIf(::oSql:lComments, " /* Create regular Index */", "")
          lRet := ::oSql:Exec(cSql, .T.) == SQL_SUCCESS .OR. ::oSql:nRetCode == SQL_SUCCESS_WITH_INFO
-         EXIT
+         Exit
       SR_OTHERWISE
-         FOR EACH cName IN aOldPhisNames
+         For Each cName In aOldPhisNames
             ::oSql:Exec("DROP INDEX " + cName + IIf(::oSql:lComments, " /* Create Index */", ""), .F.)
-         NEXT
+         Next
          cSql := "CREATE INDEX " + cPhisicalName + " ON " + ::cQualifiedTableName + " (" + cList + ")"
          ::oSql:Commit()
          cSql +=  + IIf(::oSql:lComments, " /* Create synthetic Index */", "")
          lRet := ::oSql:Exec(cSql, .T.) == SQL_SUCCESS .OR. ::oSql:nRetCode == SQL_SUCCESS_WITH_INFO
-      ENDSWITCH
+      EndSwitch
 
       IF lRet
          ::oSql:Commit()
@@ -8217,17 +8217,17 @@ METHOD SR_WORKAREA:sqlOrderCreate(cIndexName, cColumns, cTag, cConstraintName, c
          nOldOrd := (::cAlias)->(IndexOrd())
          (::cAlias)->(DBSetOrder(0))
          (::cAlias)->(DBGoTop())
-         DO WHILE !(::cAlias)->(Eof())
+         Do While !(::cAlias)->(Eof())
             ::oSql:Exec(::cUpd + cColFor + " = '" + IIf(Eval(bIndexFor), "T", "F") + "' WHERE " + SR_DBQUALIFY(::cRecnoName, ::oSql:nSystemID) + " = " + Str((::cAlias)->(RecNo())))
             (::cAlias)->(DBSkip())
-         ENDDO
+         EndDo
          ::oSql:Commit()
          (::cAlias)->(DBSetOrder(nOldOrd))
       ENDIF
 
       IF ISPOSTGRESQL() .AND. ::osql:lPostgresql8
                // PGS 8.3 will use it once released
-         FOR i := 1 TO Len(aCols)
+         For i := 1 To Len(aCols)
             IF HB_IsArray(aCols[i])
                // Expression index component: index the SQL expression itself
                cList += "(" + StrTran(aCols[i][SR_IDXFLD_SQL], "A.", "") + ") NULLS FIRST"
@@ -8238,9 +8238,9 @@ METHOD SR_WORKAREA:sqlOrderCreate(cIndexName, cColumns, cTag, cConstraintName, c
             ENDIF
             cList += IIf(i == Len(aCols), "", ",")
             cList2 += IIf(i == Len(aCols), "", ",")
-         NEXT i
+         Next i
       ELSE
-         FOR i := 1 TO Len(aCols)
+         For i := 1 To Len(aCols)
             IF HB_IsArray(aCols[i])
                cList += "(" + StrTran(aCols[i][SR_IDXFLD_SQL], "A.", "") + ")"
                cList2 += Chr(34) + aCols[i][SR_IDXFLD_NAME] + Chr(34)
@@ -8250,7 +8250,7 @@ METHOD SR_WORKAREA:sqlOrderCreate(cIndexName, cColumns, cTag, cConstraintName, c
             ENDIF
             cList += IIf(i == Len(aCols), "", ",")
             cList2 += IIf(i == Len(aCols), "", ",")
-         NEXT i
+         Next i
       ENDIF
 
       // Drop the index
@@ -8265,30 +8265,30 @@ METHOD SR_WORKAREA:sqlOrderCreate(cIndexName, cColumns, cTag, cConstraintName, c
          AAdd(aOldPhisNames, cPhisicalName)
       ENDIF
 
-      SWITCH ::oSql:nSystemID
-      CASE SQLRDD_RDBMS_MSSQL6
-      CASE SQLRDD_RDBMS_MSSQL7
-      CASE SQLRDD_RDBMS_AZURE
-      CASE SQLRDD_RDBMS_SYBASE
-         FOR EACH cName IN aOldPhisNames
+      Switch ::oSql:nSystemID
+      Case SQLRDD_RDBMS_MSSQL6
+      Case SQLRDD_RDBMS_MSSQL7
+      Case SQLRDD_RDBMS_AZURE
+      Case SQLRDD_RDBMS_SYBASE
+         For Each cName In aOldPhisNames
             ::oSql:Exec("DROP INDEX " + ::cQualifiedTableName + "." + cName + IIf(::oSql:lComments, " /* Create Index */", ""), .F.)
-         NEXT
+         Next
          cSql := "CREATE INDEX " + cPhisicalName + " ON " + ::cQualifiedTableName + " (" + cList + ")"
          ::oSql:Commit()
          cSql +=  + IIf(::oSql:lComments, " /* Create regular Index */", "")
          lRet := ::oSql:Exec(cSql, .T.) == SQL_SUCCESS .OR. ::oSql:nRetCode == SQL_SUCCESS_WITH_INFO
-         EXIT
-      CASE SQLRDD_RDBMS_MYSQL
-      CASE SQLRDD_RDBMS_MARIADB
-         FOR EACH cName IN aOldPhisNames
+         Exit
+      Case SQLRDD_RDBMS_MYSQL
+      Case SQLRDD_RDBMS_MARIADB
+         For Each cName In aOldPhisNames
             ::oSql:Exec("DROP INDEX " + cName + " ON " + ::cQualifiedTableName + IIf(::oSql:lComments, " /* Create Index */", ""), .F.)
-         NEXT
+         Next
          cSql := "CREATE INDEX " + cPhisicalName + " ON " + ::cQualifiedTableName + " (" + cList + ")"
          ::oSql:Commit()
          cSql +=  + IIf(::oSql:lComments, " /* Create regular Index */", "")
          lRet := ::oSql:Exec(cSql, .T.) == SQL_SUCCESS .OR. ::oSql:nRetCode == SQL_SUCCESS_WITH_INFO
-         EXIT
-      CASE SQLRDD_RDBMS_ORACLE
+         Exit
+      Case SQLRDD_RDBMS_ORACLE
          IF cPhysicalVIndexName != NIL
             ::oSql:Exec("DROP INDEX " + ::cOwner + "A$" + cPhysicalVIndexName + IIf(::oSql:lComments, " /* Create Index */", ""), .F.)
             ::oSql:Commit()
@@ -8301,31 +8301,31 @@ METHOD SR_WORKAREA:sqlOrderCreate(cIndexName, cColumns, cTag, cConstraintName, c
             ::oSql:Exec("DROP INDEX " + ::cOwner + "D$" + cPrevPhysicalVIndexName + IIf(::oSql:lComments, " /* Create Index */", ""), .F.)
             ::oSql:Commit()
          ENDIF
-         FOR EACH cName IN aOldPhisNames
+         For Each cName In aOldPhisNames
             ::oSql:Exec("DROP INDEX " + ::cOwner + cName + IIf(::oSql:lComments, " /* Create Index */", ""), .F.)
-         NEXT
+         Next
          cSql := "CREATE INDEX " + ::cOwner + cPhisicalName + " ON " + ::cQualifiedTableName + " (" + cList + ")"
          ::oSql:Commit()
          cSql += IIf(Empty(SR_SetTblSpaceIndx()), "", " TABLESPACE " + SR_SetTblSpaceIndx())
          cSql +=  + IIf(::oSql:lComments, " /* Create regular Index */", "")
          lRet := ::oSql:Exec(cSql, .T.) == SQL_SUCCESS .OR. ::oSql:nRetCode == SQL_SUCCESS_WITH_INFO
-         EXIT
-      CASE SQLRDD_RDBMS_IBMDB2
-         FOR EACH cName IN aOldPhisNames
+         Exit
+      Case SQLRDD_RDBMS_IBMDB2
+         For Each cName In aOldPhisNames
             ::oSql:Exec("DROP INDEX " + ::cOwner + cName + IIf(::oSql:lComments, " /* Create Index */", ""), .F.)
-         NEXT
+         Next
          cSql := "CREATE INDEX " + ::cOwner + cPhisicalName + " ON " + ::cQualifiedTableName + " (" + cList + ")"
          ::oSql:Commit()
          cSql +=  + IIf(::oSql:lComments, " /* Create regular Index */", "")
          lRet := ::oSql:Exec(cSql, .T.) == SQL_SUCCESS .OR. ::oSql:nRetCode == SQL_SUCCESS_WITH_INFO
-         EXIT
-      CASE SQLRDD_RDBMS_FIREBR
-         FOR EACH cName IN aOldPhisNames
+         Exit
+      Case SQLRDD_RDBMS_FIREBR
+         For Each cName In aOldPhisNames
             ::oSql:Exec("DROP INDEX " + cName + IIf(::oSql:lComments, " /* Create Index */", ""), .F.)
             ::oSql:Commit()
             ::oSql:Exec("DROP INDEX " + cName + "R" + IIf(::oSql:lComments, " /* Create Index */", ""), .F.)
             ::oSql:Commit()
-         NEXT
+         Next
          cSql := "CREATE INDEX " + cPhisicalName + " ON " + ::cQualifiedTableName + " (" + cList + ")"
          ::oSql:Commit()
          cSql +=  + IIf(::oSql:lComments, " /* Create regular Index */", "")
@@ -8335,23 +8335,23 @@ METHOD SR_WORKAREA:sqlOrderCreate(cIndexName, cColumns, cTag, cConstraintName, c
          ::oSql:Commit()
          cSql +=  + IIf(::oSql:lComments, " /* Create regular Index */", "")
          lRet := ::oSql:Exec(cSql, .T.) == SQL_SUCCESS .OR. ::oSql:nRetCode == SQL_SUCCESS_WITH_INFO
-         EXIT
+         Exit
       SR_OTHERWISE
-         FOR EACH cName IN aOldPhisNames
+         For Each cName In aOldPhisNames
             ::oSql:Exec("DROP INDEX " + cName + IIf(::oSql:lComments, " /* Create Index */", ""), .F.)
-         NEXT
+         Next
          cSql := "CREATE INDEX " + cPhisicalName + " ON " + ::cQualifiedTableName + " (" + cList + ")"
          ::oSql:Commit()
          cSql +=  + IIf(::oSql:lComments, " /* Create regular Index */", "")
          lRet := ::oSql:Exec(cSql, .T.) == SQL_SUCCESS .OR. ::oSql:nRetCode == SQL_SUCCESS_WITH_INFO
-      ENDSWITCH
+      EndSwitch
 
       IF lRet
          ::oSql:Commit()
 
          IF lSyntheticVirtual    // Should we create the Virtual Index too ?
-            SWITCH ::oSql:nSystemID
-            CASE SQLRDD_RDBMS_ORACLE
+            Switch ::oSql:nSystemID
+            Case SQLRDD_RDBMS_ORACLE
                cSql := "CREATE INDEX " + ::cOwner + "A$" + cPhysicalVIndexName + " ON " + ::cQualifiedTableName + " (" + ::GetSyntheticVirtualExpr(aCols) + ")" +IIf(Empty(SR_SetTblSpaceIndx()), "", " TABLESPACE " + SR_SetTblSpaceIndx())
                lRet := ::oSql:Exec(cSql, .T.) == SQL_SUCCESS .OR. ::oSql:nRetCode == SQL_SUCCESS_WITH_INFO
                ::oSql:Commit()
@@ -8360,7 +8360,7 @@ METHOD SR_WORKAREA:sqlOrderCreate(cIndexName, cColumns, cTag, cConstraintName, c
                   lRet := ::oSql:Exec(cSql, .T.) == SQL_SUCCESS .OR. ::oSql:nRetCode == SQL_SUCCESS_WITH_INFO
                   ::oSql:Commit()
                ENDIF
-            ENDSWITCH
+            EndSwitch
          ENDIF
 
          IF lRet
@@ -8377,7 +8377,7 @@ METHOD SR_WORKAREA:sqlOrderCreate(cIndexName, cColumns, cTag, cConstraintName, c
       cConstraintName := Upper(AllTrim(cConstraintName))
       cTargetTable := Upper(AllTrim(cTargetTable))
 
-      FOR i := 1 TO Len(aTargetColumns)
+      For i := 1 To Len(aTargetColumns)
 
          cListConstraint += aTargetColumns[i]
          cListConstraint += IIf(i == Len(aTargetColumns), "", ",")
@@ -8385,7 +8385,7 @@ METHOD SR_WORKAREA:sqlOrderCreate(cIndexName, cColumns, cTag, cConstraintName, c
          cListConstraint_Source += aConstraintCols[i]
          cListConstraint_Source += IIf(i == Len(aTargetColumns), "", ",")
 
-      NEXT i
+      Next i
 
       IF Len(aTargetColumns) > Len(aConstraintCols)
 
@@ -8411,44 +8411,44 @@ METHOD SR_WORKAREA:sqlOrderCreate(cIndexName, cColumns, cTag, cConstraintName, c
 
    ::aLastOrdCond := NIL
 
-RETURN ::sqlOrderListAdd(cIndexName, cTag)
+Return ::sqlOrderListAdd(cIndexName, cTag)
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_WORKAREA:sqlClearScope()
 
-RETURN NIL
+Return NIL
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_WORKAREA:sqlSetScope(nType, uValue)
 
-   LOCAL uKey
-   LOCAL nLenKey
-   LOCAL cPart
-   LOCAL nCons
-   LOCAL nLen
-   LOCAL cSep2
-   LOCAL cExpr
-   LOCAL aNulls
-   LOCAL aNotNulls
-   LOCAL i
-   LOCAL j
-   LOCAL cType := ""
-   LOCAL lPartialSeek := .F.
-   LOCAL cRet
-   LOCAL cRet2
-   LOCAL nFDec
-   LOCAL nFLen
-   LOCAL nScoping
-   LOCAL nSimpl
-   LOCAL nThis
-   LOCAL cSep
-   LOCAL cQot
-   LOCAL cNam
-   LOCAL nFeitos
-   LOCAL lNull
-   LOCAL aFld
+   Local uKey
+   Local nLenKey
+   Local cPart
+   Local nCons
+   Local nLen
+   Local cSep2
+   Local cExpr
+   Local aNulls
+   Local aNotNulls
+   Local i
+   Local j
+   Local cType := ""
+   Local lPartialSeek := .F.
+   Local cRet
+   Local cRet2
+   Local nFDec
+   Local nFLen
+   Local nScoping
+   Local nSimpl
+   Local nThis
+   Local cSep
+   Local cQot
+   Local cNam
+   Local nFeitos
+   Local lNull
+   Local aFld
 
    HB_SYMBOL_UNUSED(cType)
 
@@ -8465,11 +8465,11 @@ METHOD SR_WORKAREA:sqlSetScope(nType, uValue)
          ENDIF
       ENDIF
 
-      SWITCH nType
-      CASE TOPSCOPE
+      Switch nType
+      Case TOPSCOPE
          ::aIndex[::aInfo[SR_AINFO_INDEXORD], SR_AINDEX_TOP_SCOPE] := uKey
-         EXIT
-      CASE BOTTOMSCOPE
+         Exit
+      Case BOTTOMSCOPE
          ::aIndex[::aInfo[SR_AINFO_INDEXORD], SR_AINDEX_BOTTOM_SCOPE] := uKey
 
          IF ::aIndex[::aInfo[SR_AINFO_INDEXORD], SR_AINDEX_TOP_SCOPE] == ::aIndex[::aInfo[SR_AINFO_INDEXORD], SR_AINDEX_BOTTOM_SCOPE]
@@ -8477,14 +8477,14 @@ METHOD SR_WORKAREA:sqlSetScope(nType, uValue)
                ::aIndex[::aInfo[SR_AINFO_INDEXORD], SR_AINDEX_BOTTOM_SCOPE] := uKey + "|"
             ENDIF
          ENDIF
-         EXIT
-      CASE TOP_BOTTOM_SCOPE
+         Exit
+      Case TOP_BOTTOM_SCOPE
          ::aIndex[::aInfo[SR_AINFO_INDEXORD], SR_AINDEX_TOP_SCOPE] := uKey
          ::aIndex[::aInfo[SR_AINFO_INDEXORD], SR_AINDEX_BOTTOM_SCOPE] := uKey
-         EXIT
+         Exit
       SR_OTHERWISE
-         RETURN -1         // Error
-      ENDSWITCH
+         Return -1         // Error
+      EndSwitch
 
       // Create the SQL expression based on the scope data
 
@@ -8497,11 +8497,11 @@ METHOD SR_WORKAREA:sqlSetScope(nType, uValue)
 
          nLen := Max(Len(::aIndex[::aInfo[SR_AINFO_INDEXORD], SR_AINDEX_INDEX_FIELDS]) - 1, 1)      // -1 to remove RECNO from index key
 
-         SWITCH ValType(uKey)
+         Switch ValType(uKey)
 
-         CASE "N"
-         CASE "D"
-         CASE "L"
+         Case "N"
+         Case "D"
+         Case "L"
 
             lNull := ::IndexFieldNul(::aIndex[::aInfo[SR_AINFO_INDEXORD], SR_AINDEX_INDEX_FIELDS, 1])
             nFDec := ::IndexFieldDec(::aIndex[::aInfo[SR_AINFO_INDEXORD], SR_AINDEX_INDEX_FIELDS, 1])
@@ -8525,9 +8525,9 @@ METHOD SR_WORKAREA:sqlSetScope(nType, uValue)
                ::aIndex[::aInfo[SR_AINFO_INDEXORD], SR_AINDEX_SCOPE_SQLEXPR] := " ( " + cRet + " ) "
             ENDIF
 
-            EXIT
+            Exit
 
-         CASE "C"
+         Case "C"
 
             ::aQuoted := {}
             ::aDat := {}
@@ -8540,7 +8540,7 @@ METHOD SR_WORKAREA:sqlSetScope(nType, uValue)
 
             // First, split uKey in fields and values according to current index
 
-            FOR i := 1 TO nLen
+            For i := 1 To nLen
 
                aFld := ::aIndex[::aInfo[SR_AINFO_INDEXORD], SR_AINDEX_INDEX_FIELDS, i]
 
@@ -8548,7 +8548,7 @@ METHOD SR_WORKAREA:sqlSetScope(nType, uValue)
                cPart := SubStr(uKey, nCons + 1, nThis)
 
                IF AllTrim(cPart) == "%"
-                  EXIT
+                  Exit
                ENDIF
 
                AAdd(::aPosition, aFld[SR_IDXFLD_POS])
@@ -8568,11 +8568,11 @@ METHOD SR_WORKAREA:sqlSetScope(nType, uValue)
 
                IF i == 1 .AND. nThis >= Len(uKey)
                   IF uKey == ""
-                     EXIT
+                     Exit
                   ENDIF
                ELSE
                   IF Len(cPart) == 0
-                     EXIT
+                     Exit
                   ENDIF
                ENDIF
 
@@ -8582,16 +8582,16 @@ METHOD SR_WORKAREA:sqlSetScope(nType, uValue)
                nCons += nThis
 
                IF nLenKey < nCons
-                  EXIT
+                  Exit
                ENDIF
 
-            NEXT i
+            Next i
 
             cRet := ""
             nLen := Min(nLen, Len(::aQuoted))
             nFeitos := 0
 
-            FOR i := 1 TO nLen
+            For i := 1 To nLen
                cQot := ::aQuoted[i]
                cNam := ::IndexFieldSQL(::aIndex[::aInfo[SR_AINFO_INDEXORD], SR_AINDEX_INDEX_FIELDS, i])
 
@@ -8611,24 +8611,24 @@ METHOD SR_WORKAREA:sqlSetScope(nType, uValue)
 
                nFeitos ++
                cRet += IIf(nFeitos > 1, " AND ", "") + cNam + cSep + cQot + " "
-            NEXT i
+            Next i
 
             IF !Empty(cRet)
                ::aIndex[::aInfo[SR_AINFO_INDEXORD], SR_AINDEX_SCOPE_SQLEXPR] := " ( " + cRet + " ) "
             ENDIF
 
-            EXIT
+            Exit
 
-         CASE "U"
+         Case "U"
             // Clear scope
-            EXIT
+            Exit
 
          SR_OTHERWISE
 
             ::RuntimeErr("26")
-            RETURN -1
+            Return -1
 
-         ENDSWITCH
+         EndSwitch
 
       ELSEIF ::aIndex[::aInfo[SR_AINFO_INDEXORD], SR_AINDEX_TOP_SCOPE] != NIL .OR. ::aIndex[::aInfo[SR_AINFO_INDEXORD], SR_AINDEX_BOTTOM_SCOPE] != NIL
 
@@ -8636,7 +8636,7 @@ METHOD SR_WORKAREA:sqlSetScope(nType, uValue)
          aNulls := {}
          aNotNulls := {}
 
-         FOR nScoping := TOPSCOPE TO BOTTOMSCOPE
+         For nScoping := TOPSCOPE TO BOTTOMSCOPE
 
             uKey := ::aIndex[::aInfo[SR_AINFO_INDEXORD], SR_AINDEX_TOP_SCOPE + nScoping]
             IF HB_IsString(uKey) //ValType(uKey) == "C"
@@ -8645,11 +8645,11 @@ METHOD SR_WORKAREA:sqlSetScope(nType, uValue)
                ENDIF
             ENDIF
 
-            SWITCH ValType(uKey)
+            Switch ValType(uKey)
 
-            CASE "N"
-            CASE "D"
-            CASE "L"
+            Case "N"
+            Case "D"
+            Case "L"
 
                lNull := ::IndexFieldNul(::aIndex[::aInfo[SR_AINFO_INDEXORD], SR_AINDEX_INDEX_FIELDS, 1])
                nFDec := ::IndexFieldDec(::aIndex[::aInfo[SR_AINFO_INDEXORD], SR_AINDEX_INDEX_FIELDS, 1])
@@ -8693,10 +8693,10 @@ METHOD SR_WORKAREA:sqlSetScope(nType, uValue)
                   ENDIF
                ENDIF
 
-               EXIT
+               Exit
 
-            CASE "C"
-            CASE "M"
+            Case "C"
+            Case "M"
 
                ::aQuoted := {}
                ::aDat := {}
@@ -8710,7 +8710,7 @@ METHOD SR_WORKAREA:sqlSetScope(nType, uValue)
 
                // First, split uKey in fields and values according to current index
 
-               FOR i := 1 TO nLen
+               For i := 1 To nLen
 
                   aFld := ::aIndex[::aInfo[SR_AINFO_INDEXORD], SR_AINDEX_INDEX_FIELDS, i]
 
@@ -8742,11 +8742,11 @@ METHOD SR_WORKAREA:sqlSetScope(nType, uValue)
 
                   IF i == 1 .AND. nThis >= Len(uKey)
                      IF uKey == ""
-                        EXIT
+                        Exit
                      ENDIF
                   ELSE
                      IF Len(cPart) == 0
-                        EXIT
+                        Exit
                      ENDIF
                   ENDIF
 
@@ -8756,10 +8756,10 @@ METHOD SR_WORKAREA:sqlSetScope(nType, uValue)
                   nCons += nThis
 
                   IF nLenKey < nCons
-                     EXIT
+                     Exit
                   ENDIF
 
-               NEXT i
+               Next i
 
                cRet := IIf(Empty(cRet), " (   ( ", cRet + " AND (   ( ")
                nLen := Min(nLen, Len(::aQuoted))
@@ -8767,12 +8767,12 @@ METHOD SR_WORKAREA:sqlSetScope(nType, uValue)
                nSimpl := nLen
                nSimpl := Min(nSimpl, 2)      // 3-key SET SCOPE not allowed.
 
-               FOR j := 1 TO nSimpl
+               For j := 1 To nSimpl
 
                   nFeitos := 0
                   cExpr := ""
 
-                  FOR i := 1 TO (nLen - j + 1)
+                  For i := 1 To (nLen - j + 1)
 
                      cQot := ::aQuoted[i]
                      cNam := ::IndexFieldSQL(::aIndex[::aInfo[SR_AINFO_INDEXORD], SR_AINDEX_INDEX_FIELDS, i])
@@ -8807,7 +8807,7 @@ METHOD SR_WORKAREA:sqlSetScope(nType, uValue)
                         cExpr += IIf(nFeitos > 1, " AND ", "") + cNam + cSep + cQot + " "
                      ENDIF
 
-                  NEXT i
+                  Next i
 
                   IF j < nSimpl
                      cRet += cExpr + e" ) OR \r\n ( "
@@ -8815,33 +8815,33 @@ METHOD SR_WORKAREA:sqlSetScope(nType, uValue)
                      cRet += cExpr
                   ENDIF
 
-               NEXT j
+               Next j
 
                cRet += " )   )"
 
-               EXIT
+               Exit
 
-            CASE "U"
+            Case "U"
                // Clear scope
-               EXIT
+               Exit
 
             SR_OTHERWISE
 
                ::RuntimeErr("26")
-               RETURN -1
+               Return -1
 
-            ENDSWITCH
+            EndSwitch
 
-         NEXT nScoping
+         Next nScoping
 
          IF Len(aNulls) > 0 .OR. Len(aNotNulls) > 0
             cRet := "(" + cRet + ") ) "
-            FOR i := 1 TO Len(aNulls)
+            For i := 1 To Len(aNulls)
                cRet := " " + aNulls[i] + " IS NULL OR " + cRet
-            NEXT i
-            FOR i := 1 TO Len(aNotNulls)
+            Next i
+            For i := 1 To Len(aNotNulls)
                cRet := " " + aNotNulls[i] + " IS NOT NULL OR " + cRet
-            NEXT i
+            Next i
             cRet := " (" + cRet
          ENDIF
 
@@ -8853,19 +8853,19 @@ METHOD SR_WORKAREA:sqlSetScope(nType, uValue)
 
       ::Refresh()
 
-      RETURN 0    // Success
+      Return 0    // Success
 
    ENDIF
 
-RETURN -1         // Failure
+Return -1         // Failure
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_WORKAREA:sqlLock(nType, uRecord)
 
-   LOCAL lRet := .T.
-   LOCAL aVet := {}
-   LOCAL aResultSet := {}
+   Local lRet := .T.
+   Local aVet := {}
+   Local aResultSet := {}
 
    HB_SYMBOL_UNUSED(aVet)
 
@@ -8873,7 +8873,7 @@ METHOD SR_WORKAREA:sqlLock(nType, uRecord)
 
    IF nType < 3 .AND. ::aInfo[SR_AINFO_SHARED]
       IF uRecord == NIL .OR. Empty(uRecord) .OR. AScan(::aLocked, uRecord) > 0 .OR. ::aInfo[SR_AINFO_ISINSERT]
-         RETURN .T.
+         Return .T.
       ENDIF
       IF nType != 2 .AND. Len(::aLocked) > 0
          ::sqlUnlock()
@@ -8886,10 +8886,10 @@ METHOD SR_WORKAREA:sqlLock(nType, uRecord)
 
    ::oSql:SetNextOpt(SQL_ATTR_QUERY_TIMEOUT, SR_LOCK_TIMEOUT)
 
-   SWITCH ::oSql:nSystemID
+   Switch ::oSql:nSystemID
 
-   CASE SQLRDD_RDBMS_ORACLE
-   CASE SQLRDD_RDBMS_POSTGR
+   Case SQLRDD_RDBMS_ORACLE
+   Case SQLRDD_RDBMS_POSTGR
       IF nType < 3
          IF ::oSql:Exec("SELECT * FROM " + ::cQualifiedTableName + ;
             IIf(nType < 3, " WHERE " + SR_DBQUALIFY(::cRecnoName, ::oSql:nSystemID) + " = " + ::Quoted(uRecord, , 15, 0), "") + " FOR UPDATE" + ::oSql:cLockWait + ;
@@ -8906,7 +8906,7 @@ METHOD SR_WORKAREA:sqlLock(nType, uRecord)
             lRet := .F.
          ENDIF
       ENDIF
-      EXIT
+      Exit
 
 #if 0
       // Commented 2005/02/04 - It's better to wait forever on a lock than have a corrupt transaction
@@ -8921,7 +8921,7 @@ METHOD SR_WORKAREA:sqlLock(nType, uRecord)
       ENDIF
 #endif
 
-   CASE SQLRDD_RDBMS_FIREBR
+   Case SQLRDD_RDBMS_FIREBR
       IF nType < 3
          IF ::oSql:Exec("SELECT * FROM " + ::cQualifiedTableName + ;
             IIf(nType < 3, " WHERE " + SR_DBQUALIFY(::cRecnoName, ::oSql:nSystemID) + " = " + ::Quoted(uRecord, , 15, 0), "") + " FOR UPDATE WITH LOCK" + ;
@@ -8938,11 +8938,11 @@ METHOD SR_WORKAREA:sqlLock(nType, uRecord)
             lRet := .F.
          ENDIF
       ENDIF
-      EXIT
+      Exit
 
-   CASE SQLRDD_RDBMS_IBMDB2
-   CASE SQLRDD_RDBMS_MYSQL
-   CASE SQLRDD_RDBMS_MARIADB
+   Case SQLRDD_RDBMS_IBMDB2
+   Case SQLRDD_RDBMS_MYSQL
+   Case SQLRDD_RDBMS_MARIADB
       IF nType < 3
          IF ::oSql:Exec("SELECT * FROM " + ::cQualifiedTableName + ;
             IIf(nType < 3, " WHERE " + SR_DBQUALIFY(::cRecnoName, ::oSql:nSystemID) + " = " + ::Quoted(uRecord, , 15, 0), "") + " FOR UPDATE" + ::oSql:cLockWait + ;
@@ -8959,9 +8959,9 @@ METHOD SR_WORKAREA:sqlLock(nType, uRecord)
             lRet := .F.
          ENDIF
       ENDIF
-      EXIT
+      Exit
 
-   CASE SQLRDD_RDBMS_INGRES
+   Case SQLRDD_RDBMS_INGRES
       IF ::oSql:Exec("SELECT * FROM " + ::cQualifiedTableName + ;
          IIf(nType < 3, " WHERE " + SR_DBQUALIFY(::cRecnoName, ::oSql:nSystemID) + " = " + ::Quoted(uRecord, , 15, 0), "") + ;
          IIf(::oSql:lComments, " /* Lock */", ""), .F., .T., @aResultSet, , , , , ::cRecnoName, ::cDeletedName, , ::nLogMode, SQLLOGCHANGES_TYPE_LOCK) != SQL_SUCCESS
@@ -8974,10 +8974,10 @@ METHOD SR_WORKAREA:sqlLock(nType, uRecord)
             lRet := .F.
          ENDIF
       ENDIF
-      EXIT
+      Exit
 
-   CASE SQLRDD_RDBMS_MSSQL7
-   CASE SQLRDD_RDBMS_AZURE
+   Case SQLRDD_RDBMS_MSSQL7
+   Case SQLRDD_RDBMS_AZURE
       IF nType < 3
          IF ::oSql:Exec("SELECT * FROM " + ::cQualifiedTableName  + " WITH (UPDLOCK) WHERE " + ;
             SR_DBQUALIFY(::cRecnoName, ::oSql:nSystemID) + " = " + ::Quoted(uRecord, , 15, 0) + ;
@@ -8994,9 +8994,9 @@ METHOD SR_WORKAREA:sqlLock(nType, uRecord)
             lRet := .F.
          ENDIF
       ENDIF
-      EXIT
+      Exit
 
-   CASE SQLRDD_RDBMS_SYBASE
+   Case SQLRDD_RDBMS_SYBASE
       IF ::oSql:Exec("UPDATE " + ::cQualifiedTableName + " SET " + SR_DBQUALIFY(::cRecnoName, ::oSql:nSystemID) + " = " + ::Quoted(uRecord, , 15, 0) + IIf(nType < 3, " WHERE " + SR_DBQUALIFY(::cRecnoName, ::oSql:nSystemID) + " = " + ::Quoted(uRecord, , 15, 0), "") + ;
          + IIf(::oSql:lComments, " /* Lock */", ""), .F., .T., @aResultSet, , , , , ::cRecnoName, ::cDeletedName, , ::nLogMode, SQLLOGCHANGES_TYPE_LOCK) != SQL_SUCCESS
          lRet := .F.
@@ -9031,7 +9031,7 @@ Quit 1
 }
 */
 
-   ENDSWITCH
+   EndSwitch
 
    IF ::aInfo[SR_AINFO_SHARED] .AND. lRet .AND. nType < 3
       AAdd(::aLocked, uRecord)
@@ -9044,7 +9044,7 @@ Quit 1
    // Reset stmt timeout
    ::oSql:SetNextOpt(SQL_ATTR_QUERY_TIMEOUT, 0)
 
-RETURN lRet
+Return lRet
 
 //----------------------------------------------------------------------------//
 
@@ -9067,7 +9067,7 @@ METHOD SR_WORKAREA:sqlUnLock(uRecord)
       ENDIF
    ENDIF
 
-RETURN NIL
+Return NIL
 
 //----------------------------------------------------------------------------//
 
@@ -9078,26 +9078,26 @@ METHOD SR_WORKAREA:sqlDrop(cFileName)
    ELSEIF SR_ExistIndex(cFileName)
       SR_DropIndex(cFileName)
    ELSE
-      RETURN .F.
+      Return .F.
    ENDIF
 
-RETURN .T.
+Return .T.
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_WORKAREA:sqlExists(cFileName)
 
-RETURN SR_File(cFileName)
+Return SR_File(cFileName)
 
 //----------------------------------------------------------------------------//
 
-STATIC FUNCTION aOrd(x, y, aPos)
+Static Function aOrd(x, y, aPos)
 
-   LOCAL i
-   LOCAL cStr1 := ""
-   LOCAL cStr2 := ""
+   Local i
+   Local cStr1 := ""
+   Local cStr2 := ""
 
-   FOR i := 1 TO Len(aPos)
+   For i := 1 To Len(aPos)
       IF HB_IsDate(x[aPos[i]])
          cStr1 += DToS(x[aPos[i]])
          cStr2 += DToS(y[aPos[i]])
@@ -9105,21 +9105,21 @@ STATIC FUNCTION aOrd(x, y, aPos)
          cStr1 += HB_VALTOSTR(x[aPos[i]])
          cStr2 += HB_VALTOSTR(y[aPos[i]])
       ENDIF
-   NEXT i
+   Next i
 
-RETURN cStr1 < cStr2
+Return cStr1 < cStr2
 
 //----------------------------------------------------------------------------//
 
-STATIC FUNCTION aOrdX(x, y, aPos, aXF)    // cache sort honoring expression index transforms
+Static Function aOrdX(x, y, aPos, aXF)    // cache sort honoring expression index transforms
 
-   LOCAL i
-   LOCAL u1
-   LOCAL u2
-   LOCAL cStr1 := ""
-   LOCAL cStr2 := ""
+   Local i
+   Local u1
+   Local u2
+   Local cStr1 := ""
+   Local cStr2 := ""
 
-   FOR i := 1 TO Len(aPos)
+   For i := 1 To Len(aPos)
       u1 := IIf(aXF[i] == NIL, x[aPos[i]], Eval(aXF[i], x[aPos[i]]))
       u2 := IIf(aXF[i] == NIL, y[aPos[i]], Eval(aXF[i], y[aPos[i]]))
       IF HB_IsDate(u1)
@@ -9129,67 +9129,67 @@ STATIC FUNCTION aOrdX(x, y, aPos, aXF)    // cache sort honoring expression inde
          cStr1 += HB_VALTOSTR(u1)
          cStr2 += HB_VALTOSTR(u2)
       ENDIF
-   NEXT i
+   Next i
 
-RETURN cStr1 < cStr2
+Return cStr1 < cStr2
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_WORKAREA:WhereMajor()
 
-   LOCAL i
-   LOCAL cRet := ""
-   LOCAL nLen
-   LOCAL cSep
-   LOCAL cNam
-   LOCAL c1 := ""
-   LOCAL c2 := ""
-   LOCAL cRet2
-   LOCAL j
+   Local i
+   Local cRet := ""
+   Local nLen
+   Local cSep
+   Local cNam
+   Local c1 := ""
+   Local c2 := ""
+   Local cRet2
+   Local j
 
    IF ::aInfo[SR_AINFO_INDEXORD] == 0
       cRet2 := ::SolveRestrictors()
       IF !Empty(cRet2)
          cRet2 := " AND " + cRet2
       ENDIF
-      RETURN " WHERE A." + SR_DBQUALIFY(::cRecnoName, ::oSql:nSystemID) + " >= " + ::QuotedNull(::aLocalBuffer[::hnRecno], .T., , , , .F.) + cRet2
+      Return " WHERE A." + SR_DBQUALIFY(::cRecnoName, ::oSql:nSystemID) + " >= " + ::QuotedNull(::aLocalBuffer[::hnRecno], .T., , , , .F.) + cRet2
    ENDIF
 
    IF !::lOrderValid
-      RETURN ""
+      Return ""
    ENDIF
 
    IF ::aIndex[::aInfo[SR_AINFO_INDEXORD], SR_AINDEX_ORDER_SKIP_UP] != NIL
-      RETURN ::aIndex[::aInfo[SR_AINFO_INDEXORD], SR_AINDEX_ORDER_SKIP_UP]
+      Return ::aIndex[::aInfo[SR_AINFO_INDEXORD], SR_AINDEX_ORDER_SKIP_UP]
    ENDIF
 
    nLen := Len(::aIndex[::aInfo[SR_AINFO_INDEXORD], SR_AINDEX_INDEX_FIELDS])
 
-   FOR i := 1 TO nLen
+   For i := 1 To nLen
       c1 += IIf(!Empty(c1), " AND ", "") + "A." + SR_DBQUALIFY(::aNames[::aIndex[::aInfo[SR_AINFO_INDEXORD], SR_AINDEX_INDEX_FIELDS, i, 2]], ::oSql:nSystemID) + " @3" + Str(i - 1, 1)
-   NEXT i
+   Next i
 
    cRet := "( " + c1 + ") "
 
-   FOR j := (nLen-1) TO 1 STEP -1
+   For j := (nLen-1) To 1 Step -1
       c2 := ""
-      FOR i := 1 TO j
+      For i := 1 To j
          cNam := "A." + SR_DBQUALIFY(::aNames[::aIndex[::aInfo[SR_AINFO_INDEXORD], SR_AINDEX_INDEX_FIELDS, i, 2]], ::oSql:nSystemID)
-         DO CASE
-         CASE i == j
+         Do Case
+         Case i == j
             cSep := " @1"  // " > "
-         CASE i + 1 == j
+         Case i + 1 == j
             cSep := " @2"  // " = "
-         OTHERWISE
+         Otherwise
             cSep := " @3"  // " >= "
-         ENDCASE
+         EndCase
          c2 += IIf(!Empty(c2), " AND ", "") + cNam + cSep + Str(i - 1, 1) + " "
-      NEXT i
+      Next i
 
       IF !Empty(c2)
          cRet += "OR ( " + c2 + ") "
       ENDIF
-   NEXT j
+   Next j
 
    cRet2 := ::SolveRestrictors()
 
@@ -9200,25 +9200,25 @@ METHOD SR_WORKAREA:WhereMajor()
    cRet := " WHERE ( " + cRet + " )" + cRet2
    ::aIndex[::aInfo[SR_AINFO_INDEXORD], SR_AINDEX_ORDER_SKIP_UP] := cRet
 
-RETURN cRet
+Return cRet
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_WORKAREA:WhereVMajor(cQot)
 
-   LOCAL cRet
-   LOCAL cRet2
+   Local cRet
+   Local cRet2
 
    IF ::aInfo[SR_AINFO_INDEXORD] == 0
       cRet2 := ::SolveRestrictors()
       IF !Empty(cRet2)
          cRet2 := " AND " + cRet2
       ENDIF
-      RETURN " WHERE A." + SR_DBQUALIFY(::cRecnoName, ::oSql:nSystemID) + " >= " + ::QuotedNull(::aLocalBuffer[::hnRecno], .T., , , , .F.) + cRet2
+      Return " WHERE A." + SR_DBQUALIFY(::cRecnoName, ::oSql:nSystemID) + " >= " + ::QuotedNull(::aLocalBuffer[::hnRecno], .T., , , , .F.) + cRet2
    ENDIF
 
    IF !::lOrderValid
-      RETURN ""
+      Return ""
    ENDIF
 
    DEFAULT cQot TO (::cAlias)->(&(::aIndex[::aInfo[SR_AINFO_INDEXORD], SR_AINDEX_INDEX_KEY])) + Str(::aInfo[SR_AINFO_RECNO], 15)
@@ -9232,24 +9232,24 @@ METHOD SR_WORKAREA:WhereVMajor(cQot)
 
    cRet := " WHERE ( " + cRet + " )" + cRet2
 
-RETURN cRet
+Return cRet
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_WORKAREA:WherePgsMajor(aQuotedCols, lPartialSeek)
 
-   LOCAL i
-   LOCAL aRet := {}
-   LOCAL nLen
-   LOCAL cSep
-   LOCAL cQot
-   LOCAL cNam
-   LOCAL lNull := NIL
-   LOCAL c2
-   LOCAL cRet := ""
-   LOCAL cRet2
-   LOCAL j
-   LOCAL aQuot := {}
+   Local i
+   Local aRet := {}
+   Local nLen
+   Local cSep
+   Local cQot
+   Local cNam
+   Local lNull := NIL
+   Local c2
+   Local cRet := ""
+   Local cRet2
+   Local j
+   Local aQuot := {}
 
    DEFAULT lPartialSeek TO .T.
 
@@ -9262,66 +9262,66 @@ METHOD SR_WORKAREA:WherePgsMajor(aQuotedCols, lPartialSeek)
    ELSE
 
       IF Empty(::aInfo[SR_AINFO_INDEXORD])
-         RETURN {}
+         Return {}
       ENDIF
 
       IF !::lOrderValid
-         RETURN {}
+         Return {}
       ENDIF
 
       IF aQuotedCols == NIL
          nLen := Len(::aIndex[::aInfo[SR_AINFO_INDEXORD], SR_AINDEX_INDEX_FIELDS])
-         FOR i := 1 TO nLen
+         For i := 1 To nLen
             AAdd(aQuot, ::Quoted(::IndexFieldVal(::aIndex[::aInfo[SR_AINFO_INDEXORD], SR_AINDEX_INDEX_FIELDS, i]), .T., , , , lNull))
-         NEXT i
+         Next i
       ELSE
          nLen := Len(aQuotedCols)
          aQuot := aQuotedCols
       ENDIF
 
-      FOR j := nLen TO 1 STEP -1
+      For j := nLen To 1 Step -1
 
          c2 := ""
 
-         FOR i := 1 TO j
+         For i := 1 To j
             //lNull := ::IndexFieldNul(::aIndex[::aInfo[SR_AINFO_INDEXORD], SR_AINDEX_INDEX_FIELDS, i]) (variable and value not used)
             cQot := aQuot[i]
             cNam := ::IndexFieldSQL(::aIndex[::aInfo[SR_AINFO_INDEXORD], SR_AINDEX_INDEX_FIELDS, i])
 
-            DO CASE
-            CASE !lPartialSeek
+            Do Case
+            Case !lPartialSeek
                cSep := " = "
-            CASE j == nLen .AND. cQot == "NULL"
-               LOOP
-            CASE j == nLen
+            Case j == nLen .AND. cQot == "NULL"
+               Loop
+            Case j == nLen
                cSep := " >= "
-            CASE i == j .AND. cQot == "NULL"
+            Case i == j .AND. cQot == "NULL"
                cSep := " IS NOT "
-            CASE i == j
+            Case i == j
                cSep := " > "
-            CASE i + 1 == j
+            Case i + 1 == j
                cSep := " = "
-            OTHERWISE
+            Otherwise
                IF cQot == "NULL"
-                  LOOP
+                  Loop
                ELSE
                   cSep := " >= "
                ENDIF
-            ENDCASE
+            EndCase
 
             c2 += IIf(!Empty(c2), " AND ", "") + cNam + cSep + cQot + " "
 
-         NEXT i
+         Next i
 
          IF !Empty(c2)
             AAdd(aRet, "( " + c2 + ") ")
          ENDIF
 
          IF !lPartialSeek
-            EXIT
+            Exit
          ENDIF
 
-      NEXT j
+      Next j
 
    ENDIF
 
@@ -9333,65 +9333,65 @@ METHOD SR_WORKAREA:WherePgsMajor(aQuotedCols, lPartialSeek)
 
    AEval(aRet, {|x, i|HB_SYMBOL_UNUSED(x), aRet[i] += cRet})
 
-RETURN aRet
+Return aRet
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_WORKAREA:WhereMinor()
 
-   LOCAL i
-   LOCAL cRet := ""
-   LOCAL nLen
-   LOCAL cSep
-   LOCAL cNam
-   LOCAL c1 := ""
-   LOCAL c2 := ""
-   LOCAL cRet2
-   LOCAL j
+   Local i
+   Local cRet := ""
+   Local nLen
+   Local cSep
+   Local cNam
+   Local c1 := ""
+   Local c2 := ""
+   Local cRet2
+   Local j
 
    IF ::aInfo[SR_AINFO_INDEXORD] == 0 .AND. ::aLocalBuffer[::hnRecno] != 0
       cRet2 := ::SolveRestrictors()
       IF !Empty(cRet2)
          cRet2 := " AND " + cRet2
       ENDIF
-      RETURN " WHERE A." + SR_DBQUALIFY(::cRecnoName, ::oSql:nSystemID) + " <= " + ::QuotedNull(::aLocalBuffer[::hnRecno], .T., , , , .F.) + cRet2
+      Return " WHERE A." + SR_DBQUALIFY(::cRecnoName, ::oSql:nSystemID) + " <= " + ::QuotedNull(::aLocalBuffer[::hnRecno], .T., , , , .F.) + cRet2
    ENDIF
 
    IF !::lOrderValid
-      RETURN ""
+      Return ""
    ENDIF
 
    IF ::aIndex[::aInfo[SR_AINFO_INDEXORD], SR_AINDEX_ORDER_SKIP_DOWN] != NIL
-      RETURN ::aIndex[::aInfo[SR_AINFO_INDEXORD], SR_AINDEX_ORDER_SKIP_DOWN]
+      Return ::aIndex[::aInfo[SR_AINFO_INDEXORD], SR_AINDEX_ORDER_SKIP_DOWN]
    ENDIF
 
    nLen := Len(::aIndex[::aInfo[SR_AINFO_INDEXORD], SR_AINDEX_INDEX_FIELDS])
 
-   FOR i := 1 TO nLen
+   For i := 1 To nLen
       c1 += IIf(!Empty(c1), " AND ", "") + "A." + SR_DBQUALIFY(::aNames[::aIndex[::aInfo[SR_AINFO_INDEXORD], SR_AINDEX_INDEX_FIELDS, i, 2]], ::oSql:nSystemID) + " @6" + Str(i - 1, 1)
-   NEXT i
+   Next i
 
    cRet += "( " + c1 + ") "
 
-   FOR j := (nLen-1) TO 1 STEP -1
+   For j := (nLen-1) To 1 Step -1
       c2 := ""
-      FOR i := 1 TO j
+      For i := 1 To j
          cNam := "A." + SR_DBQUALIFY(::aNames[::aIndex[::aInfo[SR_AINFO_INDEXORD], SR_AINDEX_INDEX_FIELDS, i, 2]], ::oSql:nSystemID)
-         DO CASE
-         CASE i == j
+         Do Case
+         Case i == j
             cSep := " @4"  // " < "
-         CASE i + 1 == j
+         Case i + 1 == j
             cSep := " @2"  // " = "
-         OTHERWISE
+         Otherwise
             cSep := " @6"  // " <= "
-         ENDCASE
+         EndCase
          c2 += IIf(!Empty(c2), " AND ", "") + cNam + cSep + Str(i - 1, 1) + " "
-      NEXT i
+      Next i
 
       IF !Empty(c2)
          cRet += IIf(Empty(cRet), "( ", "OR ( ") + c2 + ") "
       ENDIF
-   NEXT j
+   Next j
 
    cRet2 := ::SolveRestrictors()
 
@@ -9402,25 +9402,25 @@ METHOD SR_WORKAREA:WhereMinor()
    cRet := " WHERE ( " + cRet + " )" + cRet2
    ::aIndex[::aInfo[SR_AINFO_INDEXORD], SR_AINDEX_ORDER_SKIP_DOWN] := cRet
 
-RETURN cRet
+Return cRet
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_WORKAREA:WhereVMinor(cQot)
 
-   LOCAL cRet
-   LOCAL cRet2
+   Local cRet
+   Local cRet2
 
    IF ::aInfo[SR_AINFO_INDEXORD] == 0 .AND. ::aLocalBuffer[::hnRecno] != 0
       cRet2 := ::SolveRestrictors()
       IF !Empty(cRet2)
          cRet2 := " AND " + cRet2
       ENDIF
-      RETURN " WHERE A." + SR_DBQUALIFY(::cRecnoName, ::oSql:nSystemID) + " <= " + ::QuotedNull(::aLocalBuffer[::hnRecno], .T., , , , .F.) + cRet2
+      Return " WHERE A." + SR_DBQUALIFY(::cRecnoName, ::oSql:nSystemID) + " <= " + ::QuotedNull(::aLocalBuffer[::hnRecno], .T., , , , .F.) + cRet2
    ENDIF
 
    IF !::lOrderValid
-      RETURN ""
+      Return ""
    ENDIF
 
    DEFAULT cQot TO (::cAlias)->(&(::aIndex[::aInfo[SR_AINFO_INDEXORD], SR_AINDEX_INDEX_KEY])) + Str(::aInfo[SR_AINFO_RECNO], 15)
@@ -9437,24 +9437,24 @@ METHOD SR_WORKAREA:WhereVMinor(cQot)
 
    ::aIndex[::aInfo[SR_AINFO_INDEXORD], SR_AINDEX_ORDER_SKIP_DOWN] := cRet
 
-RETURN cRet
+Return cRet
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_WORKAREA:WherePgsMinor(aQuotedCols)
 
-   LOCAL i
-   LOCAL aRet := {}
-   LOCAL nLen
-   LOCAL cSep
-   LOCAL cQot
-   LOCAL cNam
-   LOCAL lNull := NIL
-   LOCAL c2 := ""
-   LOCAL cRet := ""
-   LOCAL cRet2
-   LOCAL j
-   LOCAL aQuot := {}
+   Local i
+   Local aRet := {}
+   Local nLen
+   Local cSep
+   Local cQot
+   Local cNam
+   Local lNull := NIL
+   Local c2 := ""
+   Local cRet := ""
+   Local cRet2
+   Local j
+   Local aQuot := {}
 
    IF ::aInfo[SR_AINFO_INDEXORD] == 0
       cRet2 := ::SolveRestrictors()
@@ -9465,49 +9465,49 @@ METHOD SR_WORKAREA:WherePgsMinor(aQuotedCols)
    ELSE
 
       IF Empty(::aInfo[SR_AINFO_INDEXORD])
-         RETURN {}
+         Return {}
       ENDIF
 
       IF !::lOrderValid
-         RETURN {}
+         Return {}
       ENDIF
 
       IF aQuotedCols == NIL
          nLen := Len(::aIndex[::aInfo[SR_AINFO_INDEXORD], SR_AINDEX_INDEX_FIELDS])
-         FOR i := 1 TO nLen
+         For i := 1 To nLen
             cQot := ::Quoted(::IndexFieldVal(::aIndex[::aInfo[SR_AINFO_INDEXORD], SR_AINDEX_INDEX_FIELDS, i]), .T., , , , lNull)
             AAdd(aQuot, cQot)
-         NEXT i
+         Next i
       ELSE
          nLen := Len(aQuotedCols)
          aQuot := aQuotedCols
       ENDIF
 
-      FOR j := nLen TO 1 STEP -1
+      For j := nLen To 1 Step -1
 
          c2 := ""
 
-         FOR i := 1 TO j
+         For i := 1 To j
 
             //lNull := ::IndexFieldNul(::aIndex[::aInfo[SR_AINFO_INDEXORD], SR_AINDEX_INDEX_FIELDS, i]) (variable and value not used)
             cQot := aQuot[i]
             cNam := ::IndexFieldSQL(::aIndex[::aInfo[SR_AINFO_INDEXORD], SR_AINDEX_INDEX_FIELDS, i])
 
-            DO CASE
-            CASE j == nLen .AND. cQot == "NULL"
+            Do Case
+            Case j == nLen .AND. cQot == "NULL"
                cSep := " IS "
-            CASE j == nLen
+            Case j == nLen
                cSep := " <= "
 //                IF 'INDKEY_' $ Upper(CNAM)
 //                altd()
 //                   cnam := "substr( " + cnam + ",1," + Str(Len(cQot) - 3) + ")"
 //                ENDIF
 
-            CASE i == j
+            Case i == j
                cSep := " < "
-            CASE i + 1 == j
+            Case i + 1 == j
                cSep := " = "
-            OTHERWISE
+            Otherwise
                IF cQot == "NULL"
                   cSep := " IS "
                ELSE
@@ -9517,16 +9517,16 @@ METHOD SR_WORKAREA:WherePgsMinor(aQuotedCols)
 //                   cnam := "substr( " + cnam + ",1," + Str(Len(cQot) - 3) + ")"
 //                   ENDIF
                ENDIF
-            ENDCASE
+            EndCase
 
             c2 += CatSep(IIf(!Empty(c2), " AND ", ""), cNam, cSep, cQot) + " "
 
-         NEXT i
+         Next i
 
          IF !Empty(c2)
             AAdd(aRet, "( " + c2 + ") ")
          ENDIF
-      NEXT j
+      Next j
 
    ENDIF
 
@@ -9538,18 +9538,18 @@ METHOD SR_WORKAREA:WherePgsMinor(aQuotedCols)
 
    AEval(aRet, {|x, i|HB_SYMBOL_UNUSED(x), aRet[i] += cRet})
 
-RETURN aRet
+Return aRet
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_WORKAREA:DropColRules(cColumn, lDisplayErrorMessage, aDeletedIndexes)
 
-   LOCAL aInd := NIL
-   LOCAL i
-   LOCAL cPhisicalName
-   LOCAL aIndexes
-   LOCAL nRet := SQL_SUCCESS
-   LOCAL cPhysicalVIndexName
+   Local aInd := NIL
+   Local i
+   Local cPhisicalName
+   Local aIndexes
+   Local nRet := SQL_SUCCESS
+   Local cPhysicalVIndexName
 
    cColumn := Upper(AllTrim(cColumn))
 
@@ -9559,7 +9559,7 @@ METHOD SR_WORKAREA:DropColRules(cColumn, lDisplayErrorMessage, aDeletedIndexes)
 
    // Check if column is used by any index and drop the index, if necessary.
 
-   FOR i := 1 TO Len(aIndexes)
+   For i := 1 To Len(aIndexes)
 
       IF At(Chr(34) + cColumn + Chr(34), aIndexes[i, 3]) > 0 .OR. At("+" + cColumn + "+", "+" + AllTrim(aIndexes[i, 3]) + "+") > 0 .OR. ;
          (Left(cColumn, 7) == "INDKEY_" .AND. SubStr(cColumn, 8, 3) == SubStr(aIndexes[i, 2], 1, 3))
@@ -9576,18 +9576,18 @@ METHOD SR_WORKAREA:DropColRules(cColumn, lDisplayErrorMessage, aDeletedIndexes)
                cPhysicalVIndexName := NIL
             ENDIF
 
-            SWITCH ::oSql:nSystemID
-            CASE SQLRDD_RDBMS_MSSQL6
-            CASE SQLRDD_RDBMS_MSSQL7
-            CASE SQLRDD_RDBMS_AZURE
-            CASE SQLRDD_RDBMS_SYBASE
+            Switch ::oSql:nSystemID
+            Case SQLRDD_RDBMS_MSSQL6
+            Case SQLRDD_RDBMS_MSSQL7
+            Case SQLRDD_RDBMS_AZURE
+            Case SQLRDD_RDBMS_SYBASE
                nRet := ::oSql:Exec("DROP INDEX " + ::cQualifiedTableName + "." + cPhisicalName + IIf(::oSql:lComments, " /* Drop index before drop column */", ""), lDisplayErrorMessage)
-               EXIT
-            CASE SQLRDD_RDBMS_MYSQL
-            CASE SQLRDD_RDBMS_MARIADB
+               Exit
+            Case SQLRDD_RDBMS_MYSQL
+            Case SQLRDD_RDBMS_MARIADB
                nRet := ::oSql:Exec("DROP INDEX " + cPhisicalName + " ON " + ::cQualifiedTableName + IIf(::oSql:lComments, " /* Drop index before drop column */", ""), lDisplayErrorMessage)
-               EXIT
-            CASE SQLRDD_RDBMS_ORACLE
+               Exit
+            Case SQLRDD_RDBMS_ORACLE
                IF cPhysicalVIndexName != NIL
                   ::oSql:Exec("DROP INDEX " + ::cOwner + "A$" + cPhysicalVIndexName + IIf(::oSql:lComments, " /* Drop VIndex before drop column */", ""), .F.)
                   ::oSql:Commit()
@@ -9595,18 +9595,18 @@ METHOD SR_WORKAREA:DropColRules(cColumn, lDisplayErrorMessage, aDeletedIndexes)
                   ::oSql:Commit()
                ENDIF
                nRet := ::oSql:Exec("DROP INDEX " + ::cOwner + cPhisicalName + IIf(::oSql:lComments, " /* Drop index before drop column */", ""), lDisplayErrorMessage)
-               EXIT
-            CASE SQLRDD_RDBMS_FIREBR
+               Exit
+            Case SQLRDD_RDBMS_FIREBR
                nRet := ::oSql:Exec("DROP INDEX " + cPhisicalName + IIf(::oSql:lComments, " /* Drop index before drop column */", ""), lDisplayErrorMessage)
                HB_SYMBOL_UNUSED(nRet)
                ::oSql:Commit()
                // DELETED THE DESCENDING INDEX
                nRet := ::oSql:Exec("DROP INDEX " + cPhisicalName + "R" + IIf(::oSql:lComments, " /* Drop index before drop column */", ""), lDisplayErrorMessage)
                ::oSql:Commit()
-               EXIT
+               Exit
             SR_OTHERWISE
                nRet := ::oSql:Exec("DROP INDEX " + cPhisicalName + IIf(::oSql:lComments, " /* Drop index before drop column */", ""), lDisplayErrorMessage)
-            ENDSWITCH
+            EndSwitch
 
             ::oSql:Commit()
 
@@ -9633,16 +9633,16 @@ METHOD SR_WORKAREA:DropColRules(cColumn, lDisplayErrorMessage, aDeletedIndexes)
          ::oSql:Commit()
 
       ENDIF
-   NEXT i
+   Next i
 
-RETURN nRet == SQL_SUCCESS .OR. nRet == SQL_SUCCESS_WITH_INFO .OR. nRet == SQL_NO_DATA_FOUND
+Return nRet == SQL_SUCCESS .OR. nRet == SQL_SUCCESS_WITH_INFO .OR. nRet == SQL_NO_DATA_FOUND
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_WORKAREA:DropColumn(cColumn, lDisplayErrorMessage, lRemoveFromWA)
 
-   LOCAL i
-   LOCAL nRet := SQL_SUCCESS
+   Local i
+   Local nRet := SQL_SUCCESS
 
    DEFAULT lRemoveFromWA TO .F.
 
@@ -9650,30 +9650,30 @@ METHOD SR_WORKAREA:DropColumn(cColumn, lDisplayErrorMessage, lRemoveFromWA)
 
    ::DropColRules(cColumn, .F.)
 
-   SWITCH ::oSql:nSystemID
-   CASE SQLRDD_RDBMS_ORACLE
-   CASE SQLRDD_RDBMS_MSSQL6
-   CASE SQLRDD_RDBMS_MSSQL7
-   CASE SQLRDD_RDBMS_SQLANY
-   CASE SQLRDD_RDBMS_SYBASE
-   CASE SQLRDD_RDBMS_ACCESS
-   CASE SQLRDD_RDBMS_INGRES
-   CASE SQLRDD_RDBMS_SQLBAS
-   CASE SQLRDD_RDBMS_ADABAS
-   CASE SQLRDD_RDBMS_INFORM
-   CASE SQLRDD_RDBMS_IBMDB2
-   CASE SQLRDD_RDBMS_MYSQL
-   CASE SQLRDD_RDBMS_MARIADB
-   CASE SQLRDD_RDBMS_POSTGR
-   CASE SQLRDD_RDBMS_CACHE
-   CASE SQLRDD_RDBMS_AZURE
+   Switch ::oSql:nSystemID
+   Case SQLRDD_RDBMS_ORACLE
+   Case SQLRDD_RDBMS_MSSQL6
+   Case SQLRDD_RDBMS_MSSQL7
+   Case SQLRDD_RDBMS_SQLANY
+   Case SQLRDD_RDBMS_SYBASE
+   Case SQLRDD_RDBMS_ACCESS
+   Case SQLRDD_RDBMS_INGRES
+   Case SQLRDD_RDBMS_SQLBAS
+   Case SQLRDD_RDBMS_ADABAS
+   Case SQLRDD_RDBMS_INFORM
+   Case SQLRDD_RDBMS_IBMDB2
+   Case SQLRDD_RDBMS_MYSQL
+   Case SQLRDD_RDBMS_MARIADB
+   Case SQLRDD_RDBMS_POSTGR
+   Case SQLRDD_RDBMS_CACHE
+   Case SQLRDD_RDBMS_AZURE
       nRet := ::oSql:Exec("ALTER TABLE " + ::cQualifiedTableName + " DROP COLUMN " + SR_DBQUALIFY(cColumn, ::oSql:nSystemID), lDisplayErrorMessage)
       ::oSql:Commit()
-      EXIT
-   CASE SQLRDD_RDBMS_FIREBR
+      Exit
+   Case SQLRDD_RDBMS_FIREBR
       nRet := ::oSql:Exec("ALTER TABLE " + ::cQualifiedTableName + " DROP " + SR_DBQUALIFY(cColumn, ::oSql:nSystemID), lDisplayErrorMessage)
       ::oSql:Commit()
-   ENDSWITCH
+   EndSwitch
 
    IF !lDisplayErrorMessage .AND. nRet != SQL_SUCCESS .AND. nRet != SQL_SUCCESS_WITH_INFO
       SR_LogFile("changestruct.log", {::cFileName, "Warning: DROP COLUMN:", cColumn, ::oSql:cSQLError})
@@ -9691,28 +9691,28 @@ METHOD SR_WORKAREA:DropColumn(cColumn, lDisplayErrorMessage, lRemoveFromWA)
       ENDIF
    ENDIF
 
-RETURN nRet == SQL_SUCCESS .OR. nRet == SQL_SUCCESS_WITH_INFO .OR. nRet == SQL_NO_DATA_FOUND
+Return nRet == SQL_SUCCESS .OR. nRet == SQL_SUCCESS_WITH_INFO .OR. nRet == SQL_NO_DATA_FOUND
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_WORKAREA:AlterColumns(aCreate, lDisplayErrorMessage, lBakcup)
 
-   LOCAL lRet := .T.
-   LOCAL i
-   LOCAL cSql
-   LOCAL cField
-   LOCAL lPrimary
-   LOCAL lNotNull
-   LOCAL lRet2
-   LOCAL aInfo
-   LOCAL aMultilang := {}
-   LOCAL aField
-   LOCAL nPos_
-   LOCAL aBack
-   LOCAL lDataInBackup := .F.
-   LOCAL cLobs := ""
-   LOCAL cTblName := NIL
-   LOCAL lCurrentIsMultLang := .F.
+   Local lRet := .T.
+   Local i
+   Local cSql
+   Local cField
+   Local lPrimary
+   Local lNotNull
+   Local lRet2
+   Local aInfo
+   Local aMultilang := {}
+   Local aField
+   Local nPos_
+   Local aBack
+   Local lDataInBackup := .F.
+   Local cLobs := ""
+   Local cTblName := NIL
+   Local lCurrentIsMultLang := .F.
 
    HB_SYMBOL_UNUSED(lCurrentIsMultLang)
 
@@ -9729,7 +9729,7 @@ METHOD SR_WORKAREA:AlterColumns(aCreate, lDisplayErrorMessage, lBakcup)
 
    // Check existing column
 
-   FOR i := 1 TO Len(aCreate)
+   For i := 1 To Len(aCreate)
 
       ASize(aCreate[i], SR_FIELD_INFO_SIZE)
       cLobs := ""
@@ -9791,13 +9791,13 @@ METHOD SR_WORKAREA:AlterColumns(aCreate, lDisplayErrorMessage, lBakcup)
             aCreate[i, SR_FIELD_TYPE] := "M"
          ENDIF
 
-         SWITCH aCreate[i, SR_FIELD_TYPE]
+         Switch aCreate[i, SR_FIELD_TYPE]
 
 #define SR_FIELD_SIZE LTrim(Str(aCreate[i, SR_FIELD_LEN], 9, 0))
 
-         CASE "C"
-            SWITCH ::oSql:nSystemID
-            CASE SQLRDD_RDBMS_ORACLE
+         Case "C"
+            Switch ::oSql:nSystemID
+            Case SQLRDD_RDBMS_ORACLE
                IF aCreate[i, SR_FIELD_LEN] > 30
                   cSql += "VARCHAR2(" + LTrim(Str(Min(aCreate[i, SR_FIELD_LEN], 4000), 9, 0)) + ")" + IIf(lNotNull, " NOT NULL", "")
                ELSE
@@ -9807,20 +9807,20 @@ METHOD SR_WORKAREA:AlterColumns(aCreate, lDisplayErrorMessage, lBakcup)
                      cSql += "CHAR(" + SR_FIELD_SIZE + ")" + IIf(lNotNull, " NOT NULL", "")
                   ENDIF
                ENDIF
-               EXIT
-            CASE SQLRDD_RDBMS_SQLBAS
+               Exit
+            Case SQLRDD_RDBMS_SQLBAS
                IF aCreate[i, SR_FIELD_LEN] > 254
                   cSql += "LONG VARCHAR"
                ELSE
                   cSql += "VARCHAR(" + SR_FIELD_SIZE + ")" + IIf(lPrimary, " NOT NULL", "")
                ENDIF
-               EXIT
-            CASE SQLRDD_RDBMS_MSSQL6
-            CASE SQLRDD_RDBMS_MSSQL7
-            CASE SQLRDD_RDBMS_POSTGR
-            CASE SQLRDD_RDBMS_CACHE
-            CASE SQLRDD_RDBMS_ADABAS
-            CASE SQLRDD_RDBMS_AZURE
+               Exit
+            Case SQLRDD_RDBMS_MSSQL6
+            Case SQLRDD_RDBMS_MSSQL7
+            Case SQLRDD_RDBMS_POSTGR
+            Case SQLRDD_RDBMS_CACHE
+            Case SQLRDD_RDBMS_ADABAS
+            Case SQLRDD_RDBMS_AZURE
                IF ISMSSQL7() .OR. ISAZURE()
                   IF ::OSQL:lSqlServer2008 .AND. SR_Getsql2008newTypes()
                      IF aCreate[i, SR_FIELD_LEN] > 10
@@ -9836,316 +9836,316 @@ METHOD SR_WORKAREA:AlterColumns(aCreate, lDisplayErrorMessage, lBakcup)
                ELSE
                   cSql += "CHAR (" + SR_FIELD_SIZE + ") " + IIf(lNotNull, " NOT NULL", "")
                ENDIF
-               EXIT
-            CASE SQLRDD_RDBMS_MYSQL
-            CASE SQLRDD_RDBMS_MARIADB
+               Exit
+            Case SQLRDD_RDBMS_MYSQL
+            Case SQLRDD_RDBMS_MARIADB
                IF aCreate[i, SR_FIELD_LEN] > 255
                   cSql += "VARCHAR (" + SR_FIELD_SIZE + ") " + IIf(lNotNull, " NOT NULL", "")
                ELSE
                   cSql += "CHAR (" + SR_FIELD_SIZE + ") " + IIf(lNotNull, " NOT NULL", "")
                ENDIF
-               EXIT
-            CASE SQLRDD_RDBMS_IBMDB2
+               Exit
+            Case SQLRDD_RDBMS_IBMDB2
                IF aCreate[i, SR_FIELD_LEN] > 255
                   cSql += "VARCHAR (" + SR_FIELD_SIZE + ") " + IIf(lNotNull, " NOT NULL", "")
                ELSE
                   cSql += "CHARACTER (" + SR_FIELD_SIZE + ") " + IIf(lNotNull, " NOT NULL", "")
                ENDIF
-               EXIT
-            CASE SQLRDD_RDBMS_INGRES
+               Exit
+            Case SQLRDD_RDBMS_INGRES
                cSql += "varchar(" + SR_FIELD_SIZE + ") " + IIf(lPrimary, "NOT NULL PRIMARY KEY", IIf(lNotNull, " NOT NULL", ""))
-               EXIT
-            CASE SQLRDD_RDBMS_INFORM
+               Exit
+            Case SQLRDD_RDBMS_INFORM
                cSql += "CHARACTER (" + SR_FIELD_SIZE + ") " + IIf(lPrimary, "NOT NULL PRIMARY KEY", IIf(lNotNull, " NOT NULL", ""))
-               EXIT
-            CASE SQLRDD_RDBMS_ACCESS
+               Exit
+            Case SQLRDD_RDBMS_ACCESS
                IF aCreate[i, SR_FIELD_LEN] > 254
                   cSql += "TEXT"
                ELSE
                   cSql += "CHAR (" + SR_FIELD_SIZE + ")"
                ENDIF
-               EXIT
-            CASE SQLRDD_RDBMS_SQLANY
+               Exit
+            Case SQLRDD_RDBMS_SQLANY
                IF aCreate[i, SR_FIELD_LEN] > 254
                   cSql += "LONG VARCHAR "
                ELSE
                   cSql += "CHAR (" + SR_FIELD_SIZE + ")" + "  " + IIf(lNotNull, " NOT NULL", "")
                ENDIF
-               EXIT
-            CASE SQLRDD_RDBMS_FIREBR
-            CASE SQLRDD_RDBMS_FIREBR3
-            CASE SQLRDD_RDBMS_FIREBR4
-            CASE SQLRDD_RDBMS_FIREBR5
+               Exit
+            Case SQLRDD_RDBMS_FIREBR
+            Case SQLRDD_RDBMS_FIREBR3
+            Case SQLRDD_RDBMS_FIREBR4
+            Case SQLRDD_RDBMS_FIREBR5
                IF aCreate[i, SR_FIELD_LEN] > 254
                   cSql += "VARCHAR (" + SR_FIELD_SIZE + ")" + IIf(!Empty(::oSql:cCharSet), " CHARACTER SET " + ::oSql:cCharSet, "") + IIf(lNotNull, " NOT NULL", "")
                ELSE
                   cSql += "CHAR (" + SR_FIELD_SIZE + ")" + IIf(!Empty(::oSql:cCharSet), " CHARACTER SET " + ::oSql:cCharSet, "")  + IIf(lNotNull, " NOT NULL", "")
                ENDIF
-               EXIT
-            CASE SQLRDD_RDBMS_SYBASE
+               Exit
+            Case SQLRDD_RDBMS_SYBASE
                IF aCreate[i, SR_FIELD_LEN] > 30
                   cSql += "VARCHAR (" + SR_FIELD_SIZE + ")" + IIf(lNotNull, " NOT NULL", "")
                ELSE
                  cSql += "CHAR (" + SR_FIELD_SIZE + ")" + IIf(lNotNull, " NOT NULL", "")
                ENDIF
-               EXIT
+               Exit
             SR_OTHERWISE
                SR_MsgLogFile(SR_Msg(9) + cField + " (C)")
-            ENDSWITCH
-            EXIT
+            EndSwitch
+            Exit
 
 #undef SR_FIELD_SIZE
 
-         CASE "D"
-            SWITCH ::oSql:nSystemID
-            CASE SQLRDD_RDBMS_ORACLE
-            CASE SQLRDD_RDBMS_SQLBAS
-            CASE SQLRDD_RDBMS_INFORM
-            CASE SQLRDD_RDBMS_INGRES
-            CASE SQLRDD_RDBMS_MYSQL
-            CASE SQLRDD_RDBMS_MARIADB
-            CASE SQLRDD_RDBMS_FIREBR
-            CASE SQLRDD_RDBMS_FIREBR3
-            CASE SQLRDD_RDBMS_FIREBR4
-            CASE SQLRDD_RDBMS_FIREBR5
-            CASE SQLRDD_RDBMS_CACHE
-            CASE SQLRDD_RDBMS_IBMDB2
-            CASE SQLRDD_RDBMS_POSTGR
-            CASE SQLRDD_RDBMS_ADABAS
+         Case "D"
+            Switch ::oSql:nSystemID
+            Case SQLRDD_RDBMS_ORACLE
+            Case SQLRDD_RDBMS_SQLBAS
+            Case SQLRDD_RDBMS_INFORM
+            Case SQLRDD_RDBMS_INGRES
+            Case SQLRDD_RDBMS_MYSQL
+            Case SQLRDD_RDBMS_MARIADB
+            Case SQLRDD_RDBMS_FIREBR
+            Case SQLRDD_RDBMS_FIREBR3
+            Case SQLRDD_RDBMS_FIREBR4
+            Case SQLRDD_RDBMS_FIREBR5
+            Case SQLRDD_RDBMS_CACHE
+            Case SQLRDD_RDBMS_IBMDB2
+            Case SQLRDD_RDBMS_POSTGR
+            Case SQLRDD_RDBMS_ADABAS
                cSql += "DATE"
-               EXIT
-            CASE SQLRDD_RDBMS_SYBASE
+               Exit
+            Case SQLRDD_RDBMS_SYBASE
                cSql += "DATETIME"
-               EXIT
-            CASE SQLRDD_RDBMS_ACCESS
-            CASE SQLRDD_RDBMS_MSSQL6
-            CASE SQLRDD_RDBMS_MSSQL7
-            CASE SQLRDD_RDBMS_AZURE
+               Exit
+            Case SQLRDD_RDBMS_ACCESS
+            Case SQLRDD_RDBMS_MSSQL6
+            Case SQLRDD_RDBMS_MSSQL7
+            Case SQLRDD_RDBMS_AZURE
                cSql += "DATETIME NULL"
-               EXIT
-            CASE SQLRDD_RDBMS_SQLANY
+               Exit
+            Case SQLRDD_RDBMS_SQLANY
                cSql += "TIMESTAMP"
-               EXIT
+               Exit
             SR_OTHERWISE
                SR_MsgLogFile(SR_Msg(9) + cField + " (D)")
-            ENDSWITCH
-            EXIT
+            EndSwitch
+            Exit
 
-         CASE "L"
-            SWITCH ::oSql:nSystemID
-            CASE SQLRDD_RDBMS_MSSQL6
-            CASE SQLRDD_RDBMS_MSSQL7
-            CASE SQLRDD_RDBMS_CACHE
-            CASE SQLRDD_RDBMS_AZURE
+         Case "L"
+            Switch ::oSql:nSystemID
+            Case SQLRDD_RDBMS_MSSQL6
+            Case SQLRDD_RDBMS_MSSQL7
+            Case SQLRDD_RDBMS_CACHE
+            Case SQLRDD_RDBMS_AZURE
                cSql += "BIT"
-               EXIT
-            CASE SQLRDD_RDBMS_POSTGR
-            CASE SQLRDD_RDBMS_ADABAS
-            CASE SQLRDD_RDBMS_FIREBR3
-            CASE SQLRDD_RDBMS_FIREBR4
-            CASE SQLRDD_RDBMS_FIREBR5
-            CASE SQLRDD_RDBMS_INFORM
+               Exit
+            Case SQLRDD_RDBMS_POSTGR
+            Case SQLRDD_RDBMS_ADABAS
+            Case SQLRDD_RDBMS_FIREBR3
+            Case SQLRDD_RDBMS_FIREBR4
+            Case SQLRDD_RDBMS_FIREBR5
+            Case SQLRDD_RDBMS_INFORM
                cSql += "BOOLEAN"
-               EXIT
-            CASE SQLRDD_RDBMS_MYSQL
-            CASE SQLRDD_RDBMS_MARIADB
+               Exit
+            Case SQLRDD_RDBMS_MYSQL
+            Case SQLRDD_RDBMS_MARIADB
                cSql += "TINYINT"
-               EXIT
-            CASE SQLRDD_RDBMS_IBMDB2
-            CASE SQLRDD_RDBMS_FIREBR
-            CASE SQLRDD_RDBMS_ORACLE
+               Exit
+            Case SQLRDD_RDBMS_IBMDB2
+            Case SQLRDD_RDBMS_FIREBR
+            Case SQLRDD_RDBMS_ORACLE
                cSql += "SMALLINT"
-               EXIT
-            CASE SQLRDD_RDBMS_SYBASE
+               Exit
+            Case SQLRDD_RDBMS_SYBASE
                cSql += "BIT NOT NULL"
-               EXIT
-            CASE SQLRDD_RDBMS_SQLANY
+               Exit
+            Case SQLRDD_RDBMS_SQLANY
                cSql += "NUMERIC (1) NULL"
-               EXIT
-            CASE SQLRDD_RDBMS_INGRES
+               Exit
+            Case SQLRDD_RDBMS_INGRES
                cSql += "tinyint"
-               EXIT
+               Exit
             SR_OTHERWISE
                SR_MsgLogFile(SR_Msg(9) + cField + " (L)")
-            ENDSWITCH
-            EXIT
+            EndSwitch
+            Exit
 
-         CASE "M"
-            SWITCH ::oSql:nSystemID
-            CASE SQLRDD_RDBMS_SQLBAS
+         Case "M"
+            Switch ::oSql:nSystemID
+            Case SQLRDD_RDBMS_SQLBAS
                IF aCreate[i, SR_FIELD_LEN] > 254
                   cSql += "LONG VARCHAR"
                ELSE
                   cSql += "VARCHAR(" + LTrim(Str(aCreate[i, SR_FIELD_LEN], 9, 0)) + ")" + IIf(lPrimary, " NOT NULL", "")
                ENDIF
-               EXIT
-            CASE SQLRDD_RDBMS_ORACLE
+               Exit
+            Case SQLRDD_RDBMS_ORACLE
                cSql += "CLOB"
                cLobs += IIf(Empty(cLobs), "", ",") + SR_DBQUALIFY(AllTrim(cField), ::oSql:nSystemID)
-               EXIT
-            CASE SQLRDD_RDBMS_IBMDB2
+               Exit
+            Case SQLRDD_RDBMS_IBMDB2
                cSql += "CLOB (256000) " + IIf("DB2/400" $ ::oSql:cSystemName, "",  " NOT LOGGED COMPACT")
-               EXIT
-            CASE SQLRDD_RDBMS_MSSQL6
-            CASE SQLRDD_RDBMS_MSSQL7
-            CASE SQLRDD_RDBMS_POSTGR
-            CASE SQLRDD_RDBMS_INFORM
-            CASE SQLRDD_RDBMS_CACHE
-            CASE SQLRDD_RDBMS_AZURE
-            CASE SQLRDD_RDBMS_SYBASE
+               Exit
+            Case SQLRDD_RDBMS_MSSQL6
+            Case SQLRDD_RDBMS_MSSQL7
+            Case SQLRDD_RDBMS_POSTGR
+            Case SQLRDD_RDBMS_INFORM
+            Case SQLRDD_RDBMS_CACHE
+            Case SQLRDD_RDBMS_AZURE
+            Case SQLRDD_RDBMS_SYBASE
                cSql += "TEXT"
-               EXIT
-            CASE SQLRDD_RDBMS_MYSQL
-            CASE SQLRDD_RDBMS_MARIADB
+               Exit
+            Case SQLRDD_RDBMS_MYSQL
+            Case SQLRDD_RDBMS_MARIADB
                cSql += SR_GetMySqlMemoDataType()
-               EXIT
-            CASE SQLRDD_RDBMS_ADABAS
+               Exit
+            Case SQLRDD_RDBMS_ADABAS
                cSql += "LONG"
-               EXIT
-            CASE SQLRDD_RDBMS_INGRES
+               Exit
+            Case SQLRDD_RDBMS_INGRES
                cSql += "long varchar"
-               EXIT
-            CASE SQLRDD_RDBMS_ACCESS
+               Exit
+            Case SQLRDD_RDBMS_ACCESS
                cSql += "TEXT NULL"
-               EXIT
-            CASE SQLRDD_RDBMS_SQLANY
+               Exit
+            Case SQLRDD_RDBMS_SQLANY
                cSql += "LONG VARCHAR"
-               EXIT
-            CASE SQLRDD_RDBMS_FIREBR
-            CASE SQLRDD_RDBMS_FIREBR3
-            CASE SQLRDD_RDBMS_FIREBR4
-            CASE SQLRDD_RDBMS_FIREBR5
+               Exit
+            Case SQLRDD_RDBMS_FIREBR
+            Case SQLRDD_RDBMS_FIREBR3
+            Case SQLRDD_RDBMS_FIREBR4
+            Case SQLRDD_RDBMS_FIREBR5
                cSql += "BLOB SUB_TYPE 1" + IIf(!Empty(::oSql:cCharSet), " CHARACTER SET " + ::oSql:cCharSet, "")
-               EXIT
+               Exit
             SR_OTHERWISE
                SR_MsgLogFile(SR_Msg(9) + cField + " (M)")
-            ENDSWITCH
-            EXIT
+            EndSwitch
+            Exit
 
 #define SR_FIELD_SIZE LTrim(Str(aCreate[i, SR_FIELD_LEN], 9, 0)) + "," + LTrim(Str(aCreate[i, SR_FIELD_DEC], 9, 0))
 
-         CASE "N"
-            DO CASE // TODO: change to SWITCH
-            CASE (ISMSSQL6() .OR. ISMSSQL7() .OR. ISSYBASE() .OR. ISAZURE()) .AND. cField == ::cRecnoName
+         Case "N"
+            Do Case // TODO: change to SWITCH
+            Case (ISMSSQL6() .OR. ISMSSQL7() .OR. ISSYBASE() .OR. ISAZURE()) .AND. cField == ::cRecnoName
                IF ::oSql:lUseSequences
                   cSql += "NUMERIC (" + SR_FIELD_SIZE + ") IDENTITY"
                ELSE
                   cSql += "NUMERIC (" + SR_FIELD_SIZE + ") NOT NULL UNIQUE"
                ENDIF
-            CASE ISCACHE() .AND. cField == ::cRecnoName
+            Case ISCACHE() .AND. cField == ::cRecnoName
                cSql += "NUMERIC (" + SR_FIELD_SIZE + ") UNIQUE " + [default objectscript '##class(] + SR_GetToolsOwner() + [SequenceControler).NEXTVAL("] + ::cFileName + [")']
-            CASE (ISMSSQL6() .OR. ISMSSQL7() .OR. ISSYBASE() .OR. ISCACHE() .OR. ISAZURE())
+            Case (ISMSSQL6() .OR. ISMSSQL7() .OR. ISSYBASE() .OR. ISCACHE() .OR. ISAZURE())
                cSql += "NUMERIC (" + SR_FIELD_SIZE + ") " + IIf(lNotNull, " NOT NULL ", "")
-            CASE ISPOSTGRESQL() .AND. cField == ::cRecnoName
+            Case ISPOSTGRESQL() .AND. cField == ::cRecnoName
                cSql += "NUMERIC (" + SR_FIELD_SIZE + ") default (nextval('" + ::cOwner + LimitLen(::cFileName, 3) + "_SQ')) NOT NULL UNIQUE"
-            CASE ISPOSTGRESQL()
+            Case ISPOSTGRESQL()
                cSql += "NUMERIC (" + SR_FIELD_SIZE + ")  default 0 " + IIf(lNotNull, " NOT NULL ", "")
-            CASE (ISMYSQL() .OR. ISMARIADB()) .AND. cField == ::cRecnoName
+            Case (ISMYSQL() .OR. ISMARIADB()) .AND. cField == ::cRecnoName
                cSql += "BIGINT (" + LTrim(Str(aCreate[i, SR_FIELD_LEN], 9, 0)) + ") NOT NULL UNIQUE AUTO_INCREMENT "
-            CASE (ISMYSQL() .OR. ISMARIADB())
+            Case (ISMYSQL() .OR. ISMARIADB())
               cSql += SR_GetMySqlNumericDataType() + " (" + SR_FIELD_SIZE + ") " + IIf(lNotNull, " NOT NULL ", "")
-            CASE ISORACLE() .AND. cField == ::cRecnoName
+            Case ISORACLE() .AND. cField == ::cRecnoName
                cSql += "NUMBER (" + SR_FIELD_SIZE + ")" +;
                     IIf(lNotNull, " NOT NULL UNIQUE USING INDEX ( CREATE INDEX " + ::cOwner + LimitLen(::cFileName, 3) + "_UK ON " + ::cOwner + SR_DBQUALIFY(cTblName, ::oSql:nSystemID) + "( " + ::cRecnoName + ")" +;
                     IIf(Empty(SR_SetTblSpaceIndx()), "", " TABLESPACE " + SR_SetTblSpaceIndx()) , "") + ")"
-            CASE ISORACLE()
+            Case ISORACLE()
                cSql += "NUMBER (" + SR_FIELD_SIZE + ")" + IIf(lNotNull, " NOT NULL", "")
-            CASE ISIBMDB2() .AND. cField == ::cRecnoName
+            Case ISIBMDB2() .AND. cField == ::cRecnoName
                IF ::oSql:lUseSequences
                   cSql += "DECIMAL (" + SR_FIELD_SIZE + ") NOT NULL GENERATED ALWAYS AS IDENTITY (START WITH 1, INCREMENT BY 1, NO CACHE)"
                ELSE
                   cSql += "DECIMAL (" + SR_FIELD_SIZE + ") NOT NULL"
                ENDIF
-            CASE ISADABAS() .AND. cField == ::cRecnoName
+            Case ISADABAS() .AND. cField == ::cRecnoName
                cSql += "DECIMAL (" + SR_FIELD_SIZE + ") NOT NULL DEFAULT SERIAL"
-            CASE (ISIBMDB2() .OR. ISADABAS())
+            Case (ISIBMDB2() .OR. ISADABAS())
                cSql += "DECIMAL(" + SR_FIELD_SIZE + ")" + IIf(lNotNull, " NOT NULL", "")
-            CASE ISINGRES() .AND. cField == ::cRecnoName
+            Case ISINGRES() .AND. cField == ::cRecnoName
                cSql += "DECIMAL (" + SR_FIELD_SIZE + ") NOT NULL UNIQUE "
-            CASE ISINFORM() .AND. cField == ::cRecnoName
+            Case ISINFORM() .AND. cField == ::cRecnoName
                cSql += "SERIAL NOT NULL UNIQUE"
-            CASE (ISINFORM() .OR. ISINGRES())
+            Case (ISINFORM() .OR. ISINGRES())
                cSql += "DECIMAL (" + SR_FIELD_SIZE + ") " + IIf(lPrimary, "NOT NULL PRIMARY KEY ", IIf(lNotNull, " NOT NULL", ""))
-            CASE ISSQLBAS()
+            Case ISSQLBAS()
                IF aCreate[i, SR_FIELD_LEN] > 15
                   cSql += "NUMBER" + IIf(lPrimary, " NOT NULL", " ")
                ELSE
                   cSql += "DECIMAL (" + SR_FIELD_SIZE + ")" + IIf(lPrimary, " NOT NULL", " ")
                ENDIF
-            CASE ISSQLANY()
+            Case ISSQLANY()
                cSql += "NUMERIC (" + SR_FIELD_SIZE + ") " + IIf(lNotNull, " NOT NULL", "")
-            CASE ISACCESS()
+            Case ISACCESS()
                cSql += "NUMERIC"
-            CASE ISFIREBIRD() .AND. cField == ::cRecnoName
+            Case ISFIREBIRD() .AND. cField == ::cRecnoName
                cSql += "DECIMAL (" + SR_FIELD_SIZE + ") NOT NULL UNIQUE "
-            CASE (ISFIREBIRD3() .OR. ISFIREBIRD4() .OR. ISFIREBIRD5()) .AND. cField == ::cRecnoName
+            Case (ISFIREBIRD3() .OR. ISFIREBIRD4() .OR. ISFIREBIRD5()) .AND. cField == ::cRecnoName
                cSql += "DECIMAL (" + SR_FIELD_SIZE + ") GENERATED BY DEFAULT AS IDENTITY  NOT NULL UNIQUE "
-            CASE (ISFIREBIRD() .OR. ISFIREBIRD3() .OR. ISFIREBIRD4() .OR. ISFIREBIRD5())
+            Case (ISFIREBIRD() .OR. ISFIREBIRD3() .OR. ISFIREBIRD4() .OR. ISFIREBIRD5())
                IF aCreate[i, SR_FIELD_LEN] > 18
                   cSql += "DOUBLE PRECISION" + IIf(lPrimary .OR. lNotNull, " NOT NULL", " ")
                ELSE
                   cSql += "DECIMAL (" + SR_FIELD_SIZE +  ")" + IIf(lPrimary .OR. lNotNull, " NOT NULL", " ")
                ENDIF
-            OTHERWISE
+            Otherwise
                SR_MsgLogFile(SR_Msg(9) + cField + " (N)")
-            ENDCASE
-            EXIT
+            EndCase
+            Exit
 
 #undef SR_FIELD_SIZE
 
-         CASE "T"
+         Case "T"
             // including xml data type
             // postgresql datetime
-            SWITCH ::oSql:nSystemID
-            CASE SQLRDD_RDBMS_POSTGR
+            Switch ::oSql:nSystemID
+            Case SQLRDD_RDBMS_POSTGR
                IF aCreate[i, SR_FIELD_LEN] == 4
                   cSql += "time  without time zone "
                ELSE
                   cSql += "timestamp  without time zone "
                ENDIF
-               EXIT
-            CASE SQLRDD_RDBMS_MYSQL
-            CASE SQLRDD_RDBMS_MARIADB
+               Exit
+            Case SQLRDD_RDBMS_MYSQL
+            Case SQLRDD_RDBMS_MARIADB
                IF aCreate[i, SR_FIELD_LEN] == 4
                   cSql += "time "
                ELSE
                   cSql += "DATETIME "
                ENDIF
-               EXIT
+               Exit
             // oracle datetime
-            CASE SQLRDD_RDBMS_ORACLE
-            CASE SQLRDD_RDBMS_FIREBR
-            CASE SQLRDD_RDBMS_FIREBR3
-            CASE SQLRDD_RDBMS_FIREBR4
-            CASE SQLRDD_RDBMS_FIREBR5
+            Case SQLRDD_RDBMS_ORACLE
+            Case SQLRDD_RDBMS_FIREBR
+            Case SQLRDD_RDBMS_FIREBR3
+            Case SQLRDD_RDBMS_FIREBR4
+            Case SQLRDD_RDBMS_FIREBR5
                cSql += "TIMESTAMP "
-               EXIT
-            CASE SQLRDD_RDBMS_MSSQL7 // .AND. ::OSQL:lSqlServer2008 .AND. SR_Getsql2008newTypes()
+               Exit
+            Case SQLRDD_RDBMS_MSSQL7 // .AND. ::OSQL:lSqlServer2008 .AND. SR_Getsql2008newTypes()
                cSql += "DATETIME NULL "
-               EXIT
+               Exit
             //CASE SQLRDD_RDBMS_MYSQL
             //CASE SQLRDD_RDBMS_MARIADB // TODO: why duplicated ?
             //   cSql += "DATETIME "
-            //   EXIT
+            //   Exit
             SR_OTHERWISE
                SR_MsgLogFile(SR_Msg(9) + cField + " (T)")
-            ENDSWITCH
-            EXIT
+            EndSwitch
+            Exit
 
-         CASE "V"
-            SWITCH ::oSql:nSystemID
-            CASE SQLRDD_RDBMS_MSSQL7
+         Case "V"
+            Switch ::oSql:nSystemID
+            Case SQLRDD_RDBMS_MSSQL7
                cSql += " VARBINARY(MAX) "
-               EXIT
+               Exit
             SR_OTHERWISE
                SR_MsgLogFile(SR_Msg(9) + cField + " (V)")
-            ENDSWITCH
-            EXIT
+            EndSwitch
+            Exit
 
          SR_OTHERWISE
             SR_MsgLogFile(SR_Msg(9) + cField + " (" + aCreate[i, SR_FIELD_TYPE] + ")")
 
-         ENDSWITCH
+         EndSwitch
 
          IF ISORACLE() .AND. (!Empty(SR_SetTblSpaceLob())) .AND. (!Empty(cLobs))
             cSql += " LOB (" + cLobs + ") STORE AS (TABLESPACE " + SR_SetTblSpaceLob() + ")"
@@ -10181,12 +10181,12 @@ METHOD SR_WORKAREA:AlterColumns(aCreate, lDisplayErrorMessage, lBakcup)
 
       // Add multilang columns in catalog
 
-      FOR EACH aField IN aMultilang
+      For Each aField In aMultilang
          ::oSql:Exec("INSERT INTO " + SR_GetToolsOwner() + "SR_MGMNTLANG ( TABLE_ , COLUMN_, TYPE_, LEN_, DEC_ ) VALUES ( '" + Upper(::cFileName) + "','" + aField[SR_FIELD_NAME] + "', '" + aField[SR_FIELD_TYPE] + "','" + AllTrim(Str(aField[SR_FIELD_LEN], 8)) + "','" + AllTrim(Str(aField[SR_FIELD_DEC], 8)) + "' )")
          ::oSql:Commit()
          SR_LogFile("changestruct.log", {::cFileName, "Adding MLANG column:", "'" + aField[SR_FIELD_NAME] + "', '" + aField[SR_FIELD_TYPE] + "','" + AllTrim(Str(aField[SR_FIELD_LEN], 8)) + "'"})
          SR_ReloadMLHash(::oSql)
-      NEXT
+      Next
 
       aMultilang := {}
 
@@ -10217,33 +10217,33 @@ METHOD SR_WORKAREA:AlterColumns(aCreate, lDisplayErrorMessage, lBakcup)
          ::AddRuleNotNull(aCreate[i, SR_FIELD_NAME])
       ENDIF
 
-   NEXT i
+   Next i
 
-RETURN lRet
+Return lRet
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_WORKAREA:AlterColumnsDirect(aCreate, lDisplayErrorMessage, lBakcup, aRemove)
 
-   LOCAL lRet := .T.
-   LOCAL i
-   LOCAL cSql
-   LOCAL cField
-   LOCAL lPrimary
-   LOCAL lNotNull
-   LOCAL lRet2
-   LOCAL aInfo
-   LOCAL aMultilang := {}
-   LOCAL aField
-   LOCAL nPos_
-   LOCAL aBack
-   LOCAL lDataInBackup := .F.
-   LOCAL cLobs := ""
-   LOCAL cTblName := NIL
-   LOCAL lCurrentIsMultLang := .F.
-   LOCAL nPos
-   LOCAL cSql2 := ""
-   LOCAL cSql3 := ""
+   Local lRet := .T.
+   Local i
+   Local cSql
+   Local cField
+   Local lPrimary
+   Local lNotNull
+   Local lRet2
+   Local aInfo
+   Local aMultilang := {}
+   Local aField
+   Local nPos_
+   Local aBack
+   Local lDataInBackup := .F.
+   Local cLobs := ""
+   Local cTblName := NIL
+   Local lCurrentIsMultLang := .F.
+   Local nPos
+   Local cSql2 := ""
+   Local cSql3 := ""
 
    HB_SYMBOL_UNUSED(lCurrentIsMultLang)
 
@@ -10260,7 +10260,7 @@ METHOD SR_WORKAREA:AlterColumnsDirect(aCreate, lDisplayErrorMessage, lBakcup, aR
 
    // Check existing column
 
-   FOR i := 1 TO Len(aCreate)
+   For i := 1 To Len(aCreate)
 
       ASize(aCreate[i], SR_FIELD_INFO_SIZE)
       cLobs := ""
@@ -10328,8 +10328,8 @@ METHOD SR_WORKAREA:AlterColumnsDirect(aCreate, lDisplayErrorMessage, lBakcup, aR
             aCreate[i, SR_FIELD_TYPE] := "M"
          ENDIF
 
-         DO CASE // TODO: switch ?
-         CASE (aCreate[i, SR_FIELD_TYPE] == "C") .AND. ISORACLE()
+         Do Case // TODO: switch ?
+         Case (aCreate[i, SR_FIELD_TYPE] == "C") .AND. ISORACLE()
             IF aCreate[i, SR_FIELD_LEN] > 30
                cSql += "VARCHAR2(" + LTrim(Str(Min(aCreate[i, SR_FIELD_LEN], 4000), 9, 0)) + ")" + IIf(lNotNull, " NOT NULL )", ") ")
             ELSE
@@ -10340,14 +10340,14 @@ METHOD SR_WORKAREA:AlterColumnsDirect(aCreate, lDisplayErrorMessage, lBakcup, aR
             ENDIF
             ENDIF
 
-         CASE (aCreate[i, SR_FIELD_TYPE] == "C" .OR. aCreate[i, SR_FIELD_TYPE] == "M") .AND. ISSQLBAS()
+         Case (aCreate[i, SR_FIELD_TYPE] == "C" .OR. aCreate[i, SR_FIELD_TYPE] == "M") .AND. ISSQLBAS()
             IF aCreate[i, SR_FIELD_LEN] > 254 .OR. aCreate[i, SR_FIELD_TYPE] == "M"
                cSql += "LONG VARCHAR"
             ELSE
                cSql += "VARCHAR(" + LTrim(Str(aCreate[i, SR_FIELD_LEN], 9, 0)) + ")" + IIf(lPrimary, " NOT NULL", "")
             ENDIF
 
-         CASE (aCreate[i, SR_FIELD_TYPE] == "C") .AND. (ISMSSQL6() .OR. ISMSSQL7() .OR. ISPOSTGRESQL() .OR. ISCACHE() .OR. ISADABAS() .OR. ISAZURE())
+         Case (aCreate[i, SR_FIELD_TYPE] == "C") .AND. (ISMSSQL6() .OR. ISMSSQL7() .OR. ISPOSTGRESQL() .OR. ISCACHE() .OR. ISADABAS() .OR. ISAZURE())
             IF ISMSSQL7() .OR. ISAZURE()
                cSql += "CHAR (" + LTrim(Str(aCreate[i, SR_FIELD_LEN], 9, 0)) + ") " + IIf(!Empty(SR_SetCollation()), "COLLATE " + SR_SetCollation() + " " , "")  + IIf(lNotNull, " NOT NULL", "")
             ELSEIF ISPOSTGRESQL() .AND. aCreate[i, SR_FIELD_LEN] > 10
@@ -10356,101 +10356,101 @@ METHOD SR_WORKAREA:AlterColumnsDirect(aCreate, lDisplayErrorMessage, lBakcup, aR
                cSql += "CHAR (" + LTrim(Str(aCreate[i, SR_FIELD_LEN], 9, 0)) + ") " + IIf(lNotNull, " NOT NULL", "")
             ENDIF
 
-         CASE aCreate[i, SR_FIELD_TYPE] == "C" .AND. (ISMYSQL() .OR. ISMARIADB())
+         Case aCreate[i, SR_FIELD_TYPE] == "C" .AND. (ISMYSQL() .OR. ISMARIADB())
             IF aCreate[i, SR_FIELD_LEN] > 255
                cSql += "VARCHAR (" + LTrim(Str(aCreate[i, SR_FIELD_LEN], 9, 0)) + ") " + IIf(lNotNull, " NOT NULL", "")
             ELSE
                cSql += "CHAR (" + LTrim(Str(aCreate[i, SR_FIELD_LEN], 9, 0)) + ") " + IIf(lNotNull, " NOT NULL", "")
             ENDIF
 
-         CASE (aCreate[i, SR_FIELD_TYPE] == "C") .AND. (ISIBMDB2())
+         Case (aCreate[i, SR_FIELD_TYPE] == "C") .AND. (ISIBMDB2())
             IF aCreate[i, SR_FIELD_LEN] > 255
                cSql += "VARCHAR (" + LTrim(Str(aCreate[i, SR_FIELD_LEN], 9, 0)) + ") " + IIf(lNotNull, " NOT NULL", "")
             ELSE
                cSql += "CHARACTER (" + LTrim(Str(aCreate[i, SR_FIELD_LEN], 9, 0)) + ") " + IIf(lNotNull, " NOT NULL", "")
             ENDIF
 
-         CASE (aCreate[i, SR_FIELD_TYPE] == "C") .AND. ISINGRES()
+         Case (aCreate[i, SR_FIELD_TYPE] == "C") .AND. ISINGRES()
             cSql += "varchar(" + LTrim(Str(aCreate[i, SR_FIELD_LEN], 9, 0)) + ") " + IIf(lPrimary, "NOT NULL PRIMARY KEY", IF(lNotNull, " NOT NULL", ""))
 
-         CASE (aCreate[i, SR_FIELD_TYPE] == "C") .AND. ISINFORM()
+         Case (aCreate[i, SR_FIELD_TYPE] == "C") .AND. ISINFORM()
             cSql += "CHARACTER (" + LTrim(Str(aCreate[i, SR_FIELD_LEN], 9, 0)) + ") " + IIf(lPrimary, "NOT NULL PRIMARY KEY", IF(lNotNull, " NOT NULL", ""))
 
-         CASE (aCreate[i, SR_FIELD_TYPE] == "C") .AND. ISACCESS()
+         Case (aCreate[i, SR_FIELD_TYPE] == "C") .AND. ISACCESS()
             IF aCreate[i, SR_FIELD_LEN] > 254
                cSql += "TEXT"
             ELSE
                cSql += "CHAR (" + LTrim(Str(aCreate[i, SR_FIELD_LEN], 9, 0)) + ")"
             ENDIF
 
-         CASE (aCreate[i, SR_FIELD_TYPE] == "C") .AND. ISSQLANY()
+         Case (aCreate[i, SR_FIELD_TYPE] == "C") .AND. ISSQLANY()
             IF aCreate[i, SR_FIELD_LEN] > 254
                cSql += "LONG VARCHAR "
             ELSE
                cSql += "CHAR (" + LTrim(Str(aCreate[i, SR_FIELD_LEN], 9, 0)) + ")" + "  " + IIf(lNotNull, " NOT NULL", "")
             ENDIF
 
-         CASE (aCreate[i, SR_FIELD_TYPE] == "C") .AND. ( ISFIREBIRD() .OR. ISFIREBIRD3() .OR. ISFIREBIRD4() .OR. ISFIREBIRD5())
+         Case (aCreate[i, SR_FIELD_TYPE] == "C") .AND. ( ISFIREBIRD() .OR. ISFIREBIRD3() .OR. ISFIREBIRD4() .OR. ISFIREBIRD5())
             IF aCreate[i, SR_FIELD_LEN] > 254
                cSql += "VARCHAR (" + LTrim(Str(aCreate[i, SR_FIELD_LEN], 9, 0)) + ")" + IIf(!Empty(::oSql:cCharSet), " CHARACTER SET " + ::oSql:cCharSet, "") + IIf(lNotNull, " NOT NULL", "")
             ELSE
                cSql += "CHAR (" + LTrim(Str(aCreate[i, SR_FIELD_LEN], 9, 0)) + ")" + IIf(!Empty(::oSql:cCharSet), " CHARACTER SET " + ::oSql:cCharSet, "")  + IIf(lNotNull, " NOT NULL", "")
             ENDIF
 
-         CASE (aCreate[i, SR_FIELD_TYPE] == "C") .AND. ISSYBASE()
+         Case (aCreate[i, SR_FIELD_TYPE] == "C") .AND. ISSYBASE()
             IF aCreate[i, SR_FIELD_LEN] > 30
                cSql += "VARCHAR (" + LTrim(Str(aCreate[i, SR_FIELD_LEN], 9, 0)) + ")" + IIf(lNotNull, " NOT NULL", "")
             ELSE
                cSql += "CHAR (" + LTrim(Str(aCreate[i, SR_FIELD_LEN], 9, 0)) + ")" + IIf(lNotNull, " NOT NULL", "")
             ENDIF
 
-         CASE (aCreate[i, SR_FIELD_TYPE] == "M") .AND. ISORACLE()
+         Case (aCreate[i, SR_FIELD_TYPE] == "M") .AND. ISORACLE()
             cSql += "CLOB"
             cLobs += IIf(Empty(cLobs), "", ",") + SR_DBQUALIFY(AllTrim(cField), ::oSql:nSystemID)
 
-         CASE (aCreate[i, SR_FIELD_TYPE] == "M") .AND. ISIBMDB2()
+         Case (aCreate[i, SR_FIELD_TYPE] == "M") .AND. ISIBMDB2()
             cSql += "CLOB (256000) " + IIf("DB2/400" $ ::oSql:cSystemName, "",  " NOT LOGGED COMPACT")
 
-         CASE (aCreate[i, SR_FIELD_TYPE] == "M") .AND. (ISMSSQL6() .OR. ISMSSQL7() .OR. ISPOSTGRESQL() .OR. ISINFORM() .OR. ISCACHE() .OR. ISAZURE())
+         Case (aCreate[i, SR_FIELD_TYPE] == "M") .AND. (ISMSSQL6() .OR. ISMSSQL7() .OR. ISPOSTGRESQL() .OR. ISINFORM() .OR. ISCACHE() .OR. ISAZURE())
             cSql += "TEXT"
 
-         CASE (aCreate[i, SR_FIELD_TYPE] == "M") .AND. (ISMYSQL() .OR. ISMARIADB())
+         Case (aCreate[i, SR_FIELD_TYPE] == "M") .AND. (ISMYSQL() .OR. ISMARIADB())
             cSql += SR_GetMySqlMemoDataType()
 
-         CASE (aCreate[i, SR_FIELD_TYPE] == "M") .AND. ISADABAS()
+         Case (aCreate[i, SR_FIELD_TYPE] == "M") .AND. ISADABAS()
             cSql += "LONG"
 
-         CASE (aCreate[i, SR_FIELD_TYPE] == "M") .AND. ISINGRES()
+         Case (aCreate[i, SR_FIELD_TYPE] == "M") .AND. ISINGRES()
             cSql += "long varchar"
 
-         CASE (aCreate[i, SR_FIELD_TYPE] == "M") .AND. ISACCESS()
+         Case (aCreate[i, SR_FIELD_TYPE] == "M") .AND. ISACCESS()
             cSql += "TEXT NULL"
 
-         CASE (aCreate[i, SR_FIELD_TYPE] == "M") .AND. ISSYBASE()
+         Case (aCreate[i, SR_FIELD_TYPE] == "M") .AND. ISSYBASE()
             cSql += "TEXT"
 
-         CASE (aCreate[i, SR_FIELD_TYPE] == "M") .AND. ISSQLANY()
+         Case (aCreate[i, SR_FIELD_TYPE] == "M") .AND. ISSQLANY()
             cSql += "LONG VARCHAR"
 
-         CASE (aCreate[i, SR_FIELD_TYPE] == "M") .AND. (ISFIREBIRD() .OR. ISFIREBIRD3() .OR. ISFIREBIRD4() .OR. ISFIREBIRD5())
+         Case (aCreate[i, SR_FIELD_TYPE] == "M") .AND. (ISFIREBIRD() .OR. ISFIREBIRD3() .OR. ISFIREBIRD4() .OR. ISFIREBIRD5())
             cSql += "BLOB SUB_TYPE 1" + IIf(!Empty(::oSql:cCharSet), " CHARACTER SET " + ::oSql:cCharSet, "")
 
-         CASE (aCreate[i, SR_FIELD_TYPE] == "N") .AND. (ISMSSQL6() .OR. ISMSSQL7() .OR. ISSYBASE() .OR. ISAZURE()) .AND. cField == ::cRecnoName
+         Case (aCreate[i, SR_FIELD_TYPE] == "N") .AND. (ISMSSQL6() .OR. ISMSSQL7() .OR. ISSYBASE() .OR. ISAZURE()) .AND. cField == ::cRecnoName
             IF ::oSql:lUseSequences
                cSql += "NUMERIC (" + LTrim(Str(aCreate[i, SR_FIELD_LEN], 9, 0)) + "," + LTrim(Str(aCreate[i, SR_FIELD_DEC], 9, 0)) + ") IDENTITY"
             ELSE
                cSql += "NUMERIC (" + LTrim(Str(aCreate[i, SR_FIELD_LEN], 9, 0)) + "," + LTrim(Str(aCreate[i, SR_FIELD_DEC], 9, 0)) + ") NOT NULL UNIQUE"
             ENDIF
 
-         CASE (aCreate[i, SR_FIELD_TYPE] == "N") .AND. ISCACHE() .AND. cField == ::cRecnoName
+         Case (aCreate[i, SR_FIELD_TYPE] == "N") .AND. ISCACHE() .AND. cField == ::cRecnoName
             cSql += "NUMERIC (" + LTrim(Str(aCreate[i, SR_FIELD_LEN], 9, 0)) + "," + LTrim(Str(aCreate[i, SR_FIELD_DEC], 9, 0)) + ") UNIQUE " + [default objectscript '##class(] + SR_GetToolsOwner() + [SequenceControler).NEXTVAL("] + ::cFileName + [")']
 
-         CASE (aCreate[i, SR_FIELD_TYPE] == "N") .AND. (ISMSSQL6() .OR. ISMSSQL7() .OR. ISSYBASE() .OR. ISCACHE() .OR. ISAZURE())
+         Case (aCreate[i, SR_FIELD_TYPE] == "N") .AND. (ISMSSQL6() .OR. ISMSSQL7() .OR. ISSYBASE() .OR. ISCACHE() .OR. ISAZURE())
             cSql += "NUMERIC (" + LTrim(Str(aCreate[i, SR_FIELD_LEN], 9, 0)) + "," + LTrim(Str (aCreate[i, SR_FIELD_DEC])) + ") " + IIf(lNotNull, " NOT NULL ", "")
 
-         CASE (aCreate[i, SR_FIELD_TYPE] == "N") .AND. ISPOSTGRESQL() .AND. cField == ::cRecnoName
+         Case (aCreate[i, SR_FIELD_TYPE] == "N") .AND. ISPOSTGRESQL() .AND. cField == ::cRecnoName
             cSql += "NUMERIC (" + LTrim(Str(aCreate[i, SR_FIELD_LEN], 9, 0)) + "," + LTrim(Str(aCreate[i, SR_FIELD_DEC], 9, 0)) + ") default (nextval('" + ::cOwner + LimitLen(::cFileName, 3) + "_SQ')) NOT NULL UNIQUE"
-         CASE (aCreate[i, SR_FIELD_TYPE] == "N") .AND. ISPOSTGRESQL()
+         Case (aCreate[i, SR_FIELD_TYPE] == "N") .AND. ISPOSTGRESQL()
 
             cSql += "NUMERIC (" + LTrim(Str(aCreate[i, SR_FIELD_LEN], 9, 0)) + "," + LTrim(Str(aCreate[i, SR_FIELD_DEC])) + ")" //
             nPos := AScan(::aFields, {|x|AllTrim(Upper(x[1])) == AllTrim(Upper(cField))})
@@ -10468,70 +10468,70 @@ METHOD SR_WORKAREA:AlterColumnsDirect(aCreate, lDisplayErrorMessage, lBakcup, aR
                cSql3 := cSql3 + " NOT NULL "
             ENDIF
 
-         CASE (aCreate[i, SR_FIELD_TYPE] == "N") .AND. (ISMYSQL() .OR. ISMARIADB()) .AND. cField == ::cRecnoName
+         Case (aCreate[i, SR_FIELD_TYPE] == "N") .AND. (ISMYSQL() .OR. ISMARIADB()) .AND. cField == ::cRecnoName
             cSql += "BIGINT (" + LTrim(Str(aCreate[i, SR_FIELD_LEN], 9, 0)) + ") NOT NULL UNIQUE AUTO_INCREMENT "
-         CASE (aCreate[i, SR_FIELD_TYPE] == "N") .AND. (ISMYSQL() .OR. ISMARIADB())
+         Case (aCreate[i, SR_FIELD_TYPE] == "N") .AND. (ISMYSQL() .OR. ISMARIADB())
             cSql += SR_GetMySqlNumericDataType() + " (" + LTrim(Str(aCreate[i, SR_FIELD_LEN], 9, 0)) + "," + LTrim(Str(aCreate[i, SR_FIELD_DEC])) + ") " + IIf(lNotNull, " NOT NULL ", "")
 
-         CASE (aCreate[i, SR_FIELD_TYPE] == "N") .AND. ISORACLE() .AND. cField == ::cRecnoName
+         Case (aCreate[i, SR_FIELD_TYPE] == "N") .AND. ISORACLE() .AND. cField == ::cRecnoName
             cSql += "NUMBER (" + LTrim(Str(aCreate[i, SR_FIELD_LEN], 9, 0)) + "," + LTrim(Str(aCreate[i, SR_FIELD_DEC], 9, 0)) + ")" +;
                  IIf(lNotNull, " NOT NULL UNIQUE USING INDEX ( CREATE INDEX " + ::cOwner + LimitLen(::cFileName, 3) + "_UK ON " + ::cOwner + SR_DBQUALIFY(cTblName, ::oSql:nSystemID) + "( " + ::cRecnoName + ")" +;
                  IIf(Empty(SR_SetTblSpaceIndx()), "", " TABLESPACE " + SR_SetTblSpaceIndx()) , "") + ")"
-         CASE (aCreate[i, SR_FIELD_TYPE] == "N") .AND. ISORACLE()
+         Case (aCreate[i, SR_FIELD_TYPE] == "N") .AND. ISORACLE()
             cSql += "NUMBER (" + LTrim(Str(aCreate[i, SR_FIELD_LEN], 9, 0)) + "," + LTrim(Str(aCreate[i, SR_FIELD_DEC], 9, 0)) + ")" + IIf(lNotNull, " NOT NULL", "")
 
-         CASE (aCreate[i, SR_FIELD_TYPE] == "N") .AND. ISIBMDB2() .AND. cField == ::cRecnoName
+         Case (aCreate[i, SR_FIELD_TYPE] == "N") .AND. ISIBMDB2() .AND. cField == ::cRecnoName
             IF ::oSql:lUseSequences
                cSql += "DECIMAL (" + LTrim(Str(aCreate[i, SR_FIELD_LEN], 9, 0)) + "," + LTrim(Str(aCreate[i, SR_FIELD_DEC], 9, 0)) + ") NOT NULL GENERATED ALWAYS AS IDENTITY (START WITH 1, INCREMENT BY 1, NO CACHE)"
             ELSE
                cSql += "DECIMAL (" + LTrim(Str(aCreate[i, SR_FIELD_LEN], 9, 0)) + "," + LTrim(Str(aCreate[i, SR_FIELD_DEC], 9, 0)) + ") NOT NULL"
             ENDIF
 
-         CASE (aCreate[i, SR_FIELD_TYPE] == "N") .AND. ISADABAS() .AND. cField == ::cRecnoName
+         Case (aCreate[i, SR_FIELD_TYPE] == "N") .AND. ISADABAS() .AND. cField == ::cRecnoName
             cSql += "DECIMAL (" + LTrim(Str(aCreate[i, SR_FIELD_LEN], 9, 0)) + "," + LTrim(Str(aCreate[i, SR_FIELD_DEC], 9, 0)) + ") NOT NULL DEFAULT SERIAL"
 
-         CASE (aCreate[i, SR_FIELD_TYPE] == "N") .AND. (ISIBMDB2() .OR. ISADABAS())
+         Case (aCreate[i, SR_FIELD_TYPE] == "N") .AND. (ISIBMDB2() .OR. ISADABAS())
             cSql += "DECIMAL(" + LTrim(Str(aCreate[i, SR_FIELD_LEN], 9, 0)) + "," + LTrim(Str(aCreate[i, SR_FIELD_DEC], 9, 0)) + ")" + IIf(lNotNull, " NOT NULL", "")
 
-         CASE (aCreate[i, SR_FIELD_TYPE] == "N") .AND. ISINGRES() .AND. cField == ::cRecnoName
+         Case (aCreate[i, SR_FIELD_TYPE] == "N") .AND. ISINGRES() .AND. cField == ::cRecnoName
             cSql += "DECIMAL (" + LTrim(Str(aCreate[i, SR_FIELD_LEN])) + "," + LTrim(Str(aCreate[i, SR_FIELD_DEC], 9, 0)) + ") NOT NULL UNIQUE "
 
-         CASE (aCreate[i, SR_FIELD_TYPE] == "N") .AND. ISINFORM() .AND. cField == ::cRecnoName
+         Case (aCreate[i, SR_FIELD_TYPE] == "N") .AND. ISINFORM() .AND. cField == ::cRecnoName
             cSql += "SERIAL NOT NULL UNIQUE"
 
-         CASE (aCreate[i, SR_FIELD_TYPE] == "N") .AND. (ISINFORM() .OR. ISINGRES())
+         Case (aCreate[i, SR_FIELD_TYPE] == "N") .AND. (ISINFORM() .OR. ISINGRES())
             cSql += "DECIMAL (" + LTrim(Str(aCreate[i, SR_FIELD_LEN])) + "," + LTrim(Str(aCreate[i, SR_FIELD_DEC], 9, 0)) + ") " + IIf(lPrimary, "NOT NULL PRIMARY KEY ", IIf(lNotNull, " NOT NULL", ""))
 
-         CASE (aCreate[i, SR_FIELD_TYPE] == "N") .AND. ISSQLBAS()
+         Case (aCreate[i, SR_FIELD_TYPE] == "N") .AND. ISSQLBAS()
             IF aCreate[i, SR_FIELD_LEN] > 15
                cSql += "NUMBER" + IIf(lPrimary, " NOT NULL", " ")
             ELSE
                cSql += "DECIMAL (" + LTrim(Str(aCreate[i, SR_FIELD_LEN], 9, 0)) + "," + LTrim(Str(aCreate[i, SR_FIELD_DEC], 9, 0)) + ")" + IIf(lPrimary, " NOT NULL", " ")
             ENDIF
 
-         CASE (aCreate[i, SR_FIELD_TYPE] == "N") .AND. ISSQLANY()
+         Case (aCreate[i, SR_FIELD_TYPE] == "N") .AND. ISSQLANY()
             cSql += "NUMERIC (" + LTrim(Str(aCreate[i, SR_FIELD_LEN], 9, 0)) + "," + LTrim(Str(aCreate[i, SR_FIELD_DEC], 9, 0)) + ") " + IIf(lNotNull, " NOT NULL", "")
 
-         CASE (aCreate[i, SR_FIELD_TYPE] == "N") .AND. ISACCESS()
+         Case (aCreate[i, SR_FIELD_TYPE] == "N") .AND. ISACCESS()
             cSql += "NUMERIC"
 
-         CASE (aCreate[i, SR_FIELD_TYPE] == "N") .AND. (ISFIREBIRD3() .OR. ISFIREBIRD4() .OR. ISFIREBIRD5()) .AND. cField == ::cRecnoName
+         Case (aCreate[i, SR_FIELD_TYPE] == "N") .AND. (ISFIREBIRD3() .OR. ISFIREBIRD4() .OR. ISFIREBIRD5()) .AND. cField == ::cRecnoName
            cSql += "DECIMAL (" + LTrim(Str(aCreate[i, SR_FIELD_LEN])) + "," + LTrim(Str(aCreate[i, SR_FIELD_DEC], 9, 0)) + ") GENERATED BY DEFAULT AS IDENTITY  NOT NULL UNIQUE "
 
-         CASE (aCreate[i, SR_FIELD_TYPE] == "N") .AND. ISFIREBIRD() .AND. cField == ::cRecnoName
+         Case (aCreate[i, SR_FIELD_TYPE] == "N") .AND. ISFIREBIRD() .AND. cField == ::cRecnoName
            cSql += "DECIMAL (" + LTrim(Str(aCreate[i, SR_FIELD_LEN])) + "," + LTrim(Str(aCreate[i, SR_FIELD_DEC], 9, 0)) + ") NOT NULL UNIQUE "
 
-         CASE (aCreate[i, SR_FIELD_TYPE] == "N") .AND. ( ISFIREBIRD() .OR. ISFIREBIRD3() .OR. ISFIREBIRD4() .OR. ISFIREBIRD5())
+         Case (aCreate[i, SR_FIELD_TYPE] == "N") .AND. ( ISFIREBIRD() .OR. ISFIREBIRD3() .OR. ISFIREBIRD4() .OR. ISFIREBIRD5())
             IF aCreate[i, SR_FIELD_LEN] > 18
                cSql += "DOUBLE PRECISION" + IIf(lPrimary .OR. lNotNull, " NOT NULL", " ")
             ELSE
                cSql += "DECIMAL (" + LTrim(Str(aCreate[i, SR_FIELD_LEN], 9, 0)) + "," + LTrim(Str(aCreate[i, SR_FIELD_DEC], 9, 0)) +  ")" + IIf(lPrimary .OR. lNotNull, " NOT NULL", " ")
             ENDIF
 
-         OTHERWISE
+         Otherwise
             SR_MsgLogFile(SR_Msg(9) + cField + " (" + aCreate[i, SR_FIELD_TYPE] + ")")
 
-         ENDCASE
+         EndCase
 
          IF ISORACLE() .AND. (!Empty(SR_SetTblSpaceLob())) .AND. (!Empty(cLobs))
             cSql += " LOB (" + cLobs + ") STORE AS (TABLESPACE " + SR_SetTblSpaceLob() + ")"
@@ -10575,12 +10575,12 @@ METHOD SR_WORKAREA:AlterColumnsDirect(aCreate, lDisplayErrorMessage, lBakcup, aR
 
       // Add multilang columns in catalog
 
-      FOR EACH aField IN aMultilang
+      For Each aField In aMultilang
          ::oSql:Exec("INSERT INTO " + SR_GetToolsOwner() + "SR_MGMNTLANG ( TABLE_ , COLUMN_, TYPE_, LEN_, DEC_ ) VALUES ( '" + Upper(::cFileName) + "','" + aField[SR_FIELD_NAME] + "', '" + aField[SR_FIELD_TYPE] + "','" + AllTrim(Str(aField[SR_FIELD_LEN], 8)) + "','" + AllTrim(Str(aField[SR_FIELD_DEC], 8)) + "' )")
          ::oSql:Commit()
          SR_LogFile("changestruct.log", {::cFileName, "Adding MLANG column:", "'" + aField[SR_FIELD_NAME] + "', '" + aField[SR_FIELD_TYPE] + "','" + AllTrim(Str(aField[SR_FIELD_LEN], 8)) + "'"})
          SR_ReloadMLHash(::oSql)
-      NEXT
+      Next
 
       aMultilang := {}
 
@@ -10608,18 +10608,18 @@ METHOD SR_WORKAREA:AlterColumnsDirect(aCreate, lDisplayErrorMessage, lBakcup, aR
          ENDIF
       ENDIF
 
-   NEXT i
+   Next i
 
-RETURN lRet
+Return lRet
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_WORKAREA:OrdSetForClause(cFor, cForxBase)
 
-   LOCAL i
-   LOCAL cOut := ""
-   LOCAL cWord := ""
-   LOCAL cWordUpper
+   Local i
+   Local cOut := ""
+   Local cWord := ""
+   Local cWordUpper
 
    HB_SYMBOL_UNUSED(cForxBase)
 
@@ -10627,7 +10627,7 @@ METHOD SR_WORKAREA:OrdSetForClause(cFor, cForxBase)
 
    IF ::aInfo[SR_AINFO_INDEXORD] > 0
 
-      FOR i := 1 TO Len(cFor)
+      For i := 1 To Len(cFor)
          IF !IsDigit(SubStr(cFor, i, 1)) .AND. !IsAlpha(SubStr(cFor, i, 1)) .AND. SubStr(cFor, i, 1) != "_"
             cWordUpper := Upper(cWord)
             IF Len(cWord) > 0 .AND. AScan(::aNames, {|x|x == cWordUpper}) > 0
@@ -10641,7 +10641,7 @@ METHOD SR_WORKAREA:OrdSetForClause(cFor, cForxBase)
          ELSE
            cOut += SubStr(cFor, i, 1)
          ENDIF
-      NEXT i
+      Next i
 
       IF Len(cWord) > 0
          cWordUpper := Upper(cWord)
@@ -10656,20 +10656,20 @@ METHOD SR_WORKAREA:OrdSetForClause(cFor, cForxBase)
       ::aIndex[::aInfo[SR_AINFO_INDEXORD], SR_AINDEX_FOR_CLAUSE] := cOut
    ENDIF
 
-RETURN NIL
+Return NIL
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_WORKAREA:ParseForClause(cFor)
 
-   LOCAL i
-   LOCAL cOut := ""
-   LOCAL cWord := ""
-   LOCAL cWordUpper
+   Local i
+   Local cOut := ""
+   Local cWord := ""
+   Local cWordUpper
 
    cFor := AllTrim(cFor)
 
-   FOR i := 1 TO Len(cFor)
+   For i := 1 To Len(cFor)
 
       IF SubStr(cFor, i, 1) == Chr(34)
          cFor := stuff(cFor, i, 1, "'")
@@ -10680,7 +10680,7 @@ METHOD SR_WORKAREA:ParseForClause(cFor)
          IF SubStr(cFor, i, 1) == "-" .AND. SubStr(cFor, i + 1, 1) == ">"        // Remove ALIAS
             cWord := ""
             i ++
-            LOOP
+            Loop
          ENDIF
 
          cWordUpper := Upper(cWord)
@@ -10694,17 +10694,17 @@ METHOD SR_WORKAREA:ParseForClause(cFor)
             IF Lower(SubStr(cFor, i, 5)) == ".and."
                cOut += " AND "
                i += 4
-               LOOP
+               Loop
             ENDIF
             IF Lower(SubStr(cFor, i, 5)) == ".not."
                cOut += " ! "
                i += 4
-               LOOP
+               Loop
             ENDIF
             IF Lower(SubStr(cFor, i, 4)) == ".or."
                cOut += " OR "
                i += 3
-               LOOP
+               Loop
             ENDIF
          ENDIF
 
@@ -10716,7 +10716,7 @@ METHOD SR_WORKAREA:ParseForClause(cFor)
          cOut += SubStr(cFor, i, 1)
       ENDIF
 
-   NEXT i
+   Next i
 
    IF Len(cWord) > 0
       cWordUpper := Upper(cWord)
@@ -10731,50 +10731,50 @@ METHOD SR_WORKAREA:ParseForClause(cFor)
       cOut := "A." + SR_DBQUALIFY(::cDeletedName, ::oSql:nSystemID) + " = ' '"
    ENDIF
 
-RETURN cOut
+Return cOut
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_WORKAREA:HasFilters()
 
    IF !Empty(::cFilter) .OR. !Empty(::cFltUsr) .OR. !Empty(::cFor) .OR. !Empty(::cScope) .OR. (::lHistoric .AND. ::lHistEnable)
-      RETURN .T.
+      Return .T.
    ENDIF
 
-RETURN .F.
+Return .F.
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_WORKAREA:AddRuleNotNull(cColumn)
 
-   LOCAL lOk := .T.
-   LOCAL nCol
-   LOCAL nRet := SQL_ERROR
-   LOCAL uVal
-   LOCAL cType
+   Local lOk := .T.
+   Local nCol
+   Local nRet := SQL_ERROR
+   Local uVal
+   Local cType
 
    nCol := AScan(::aNames, {|x|AllTrim(Upper(x)) == AllTrim(Upper(cColumn))})
 
    IF nCol > 0
-      SWITCH ::aFields[nCol, SR_FIELD_TYPE]
-      CASE "C"
+      Switch ::aFields[nCol, SR_FIELD_TYPE]
+      Case "C"
          uVal := "' '"
-         EXIT
-      CASE "D"
+         Exit
+      Case "D"
          uVal := SR_cDBValue(SToD("17550101"))
-         EXIT
-      CASE "N"
+         Exit
+      Case "N"
          uVal := "0"
-         EXIT
+         Exit
       SR_OTHERWISE
          lOk := .F.
 //         ::RunTimeErr("", "Cannot change NULL constraint to datatype: " + ::aFields[nCol, SR_FIELD_TYPE])
-      ENDSWITCH
+      EndSwitch
 
       ::oSql:Commit()
 
       IF !lOk
-         RETURN .F.
+         Return .F.
       ENDIF
 
       lOk := .F.
@@ -10785,25 +10785,25 @@ METHOD SR_WORKAREA:AddRuleNotNull(cColumn)
 
          ::oSql:Commit()
 
-         SWITCH ::oSql:nSystemID
-         CASE SQLRDD_RDBMS_IBMDB2
+         Switch ::oSql:nSystemID
+         Case SQLRDD_RDBMS_IBMDB2
             IF ::AlterColumns({{::aFields[nCol, SR_FIELD_NAME], ::aFields[nCol, SR_FIELD_TYPE], ::aFields[nCol, SR_FIELD_LEN], ::aFields[nCol, SR_FIELD_DEC], .F.}}, .T.)
                nRet := SQL_SUCCESS
             ELSE
                nRet := SQL_ERROR
             ENDIF
-            EXIT
-         CASE SQLRDD_RDBMS_MYSQL
-         CASE SQLRDD_RDBMS_MARIADB
-            SWITCH ::aFields[nCol, SR_FIELD_TYPE]
-            CASE "C"
+            Exit
+         Case SQLRDD_RDBMS_MYSQL
+         Case SQLRDD_RDBMS_MARIADB
+            Switch ::aFields[nCol, SR_FIELD_TYPE]
+            Case "C"
                IF ::aFields[nCol, SR_FIELD_LEN] > 255
                   cType := "VARCHAR (" + Str(::aFields[nCol, SR_FIELD_LEN], 3) + ")"
                ELSE
                   cType := "CHAR (" + Str(::aFields[nCol, SR_FIELD_LEN], 3) + ")"
                ENDIF
-               EXIT
-            CASE "N"
+               Exit
+            Case "N"
                IF ISMYSQL()
                   // use type DECIMAL instead of REAL when using MySQL 8 or upper,
                   // except if the flag 'SQLRDD_MYSQL_REAL_DATA_TYPE' is set
@@ -10821,41 +10821,41 @@ METHOD SR_WORKAREA:AddRuleNotNull(cColumn)
                   // MariaDB
                   cType := "DECIMAL (" + Str(::aFields[nCol, SR_FIELD_LEN], 4) + "," + Str(::aFields[nCol, SR_FIELD_DEC], 3) + ")"
                ENDIF
-               EXIT
-            CASE "D"
+               Exit
+            Case "D"
                cType := "DATE"
-            ENDSWITCH
+            EndSwitch
             nRet := ::oSql:Exec("ALTER TABLE " + ::cQualifiedTableName + " MODIFY " + cColumn + " " + cType + " NOT NULL", .F.)
-            EXIT
-         CASE SQLRDD_RDBMS_SYBASE
-         CASE SQLRDD_RDBMS_MSSQL7
-         CASE SQLRDD_RDBMS_AZURE
-            SWITCH ::aFields[nCol, SR_FIELD_TYPE]
-            CASE "C"
+            Exit
+         Case SQLRDD_RDBMS_SYBASE
+         Case SQLRDD_RDBMS_MSSQL7
+         Case SQLRDD_RDBMS_AZURE
+            Switch ::aFields[nCol, SR_FIELD_TYPE]
+            Case "C"
                cType := "CHAR (" + Str(::aFields[nCol, SR_FIELD_LEN], 3) + ")"
-               EXIT
-            CASE "N"
+               Exit
+            Case "N"
                cType := "NUMERIC (" + Str(::aFields[nCol, SR_FIELD_LEN], 4) + "," + Str(::aFields[nCol, SR_FIELD_DEC], 3) + ")"
-               EXIT
-            CASE "D"
+               Exit
+            Case "D"
                cType := "DATETIME"
-            ENDSWITCH
+            EndSwitch
             nRet := ::oSql:Exec("ALTER TABLE " + ::cQualifiedTableName + " ALTER COLUMN " + cColumn + " " + cType + " NOT NULL", .F.)
-            EXIT
-         CASE SQLRDD_RDBMS_ORACLE
+            Exit
+         Case SQLRDD_RDBMS_ORACLE
             nRet := ::oSql:Exec("ALTER TABLE " + ::cQualifiedTableName + " MODIFY " + cColumn + " NOT NULL", .F.)
-            EXIT
-         CASE SQLRDD_RDBMS_POSTGR
+            Exit
+         Case SQLRDD_RDBMS_POSTGR
             nRet := ::oSql:Exec("ALTER TABLE " + ::cQualifiedTableName + " ALTER COLUMN " + cColumn + " SET NOT NULL", .F.)
-            EXIT
-         CASE SQLRDD_RDBMS_FIREBR
+            Exit
+         Case SQLRDD_RDBMS_FIREBR
             nRet := ::oSql:Exec("update RDB$RELATION_FIELDS set RDB$NULL_FLAG = 1 where (RDB$FIELD_NAME = '" + cColumn + "') and (RDB$RELATION_NAME = '" + ::cFileName + "')", .T.)
-            EXIT
-         CASE SQLRDD_RDBMS_FIREBR3
-         CASE SQLRDD_RDBMS_FIREBR4
-         CASE SQLRDD_RDBMS_FIREBR5
+            Exit
+         Case SQLRDD_RDBMS_FIREBR3
+         Case SQLRDD_RDBMS_FIREBR4
+         Case SQLRDD_RDBMS_FIREBR5
             nRet := ::oSql:Exec("ALTER TABLE " + ::cQualifiedTableName + " ALTER " + cColumn + " NOT NULL", .F.)
-         ENDSWITCH
+         EndSwitch
       ENDIF
    ENDIF
 
@@ -10864,16 +10864,16 @@ METHOD SR_WORKAREA:AddRuleNotNull(cColumn)
       ::aFields[nCol, SR_FIELD_NULLABLE] := .F.
    ENDIF
 
-RETURN lOk
+Return lOk
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_WORKAREA:DropRuleNotNull(cColumn)
 
-   LOCAL lOk := .T.
-   LOCAL nCol
-   LOCAL nRet := SQL_ERROR
-   LOCAL cType
+   Local lOk := .T.
+   Local nCol
+   Local nRet := SQL_ERROR
+   Local cType
 
    nCol := AScan(::aNames, {|x|AllTrim(Upper(x)) == AllTrim(Upper(cColumn))})
 
@@ -10881,16 +10881,16 @@ METHOD SR_WORKAREA:DropRuleNotNull(cColumn)
 
       ::oSql:Commit()
 
-      SWITCH ::oSql:nSystemID
-      CASE SQLRDD_RDBMS_IBMDB2
-         EXIT
-      CASE SQLRDD_RDBMS_MYSQL
-      CASE SQLRDD_RDBMS_MARIADB
-         SWITCH ::aFields[nCol, SR_FIELD_TYPE]
-         CASE "C"
+      Switch ::oSql:nSystemID
+      Case SQLRDD_RDBMS_IBMDB2
+         Exit
+      Case SQLRDD_RDBMS_MYSQL
+      Case SQLRDD_RDBMS_MARIADB
+         Switch ::aFields[nCol, SR_FIELD_TYPE]
+         Case "C"
             cType := "CHAR (" + Str(::aFields[nCol, SR_FIELD_LEN], 3) + ")"
-            EXIT
-         CASE "N"
+            Exit
+         Case "N"
             IF ISMYSQL()
                // use type DECIMAL instead of REAL when using MySQL 8 or upper,
                // except if the flag 'SQLRDD_MYSQL_REAL_DATA_TYPE' is set
@@ -10908,33 +10908,33 @@ METHOD SR_WORKAREA:DropRuleNotNull(cColumn)
                // MariaDB
                cType := "DECIMAL (" + Str(::aFields[nCol, SR_FIELD_LEN], 4) + "," + Str(::aFields[nCol, SR_FIELD_DEC], 3) + ")"
             ENDIF
-            EXIT
-         CASE "D"
+            Exit
+         Case "D"
             cType := "DATE"
-         ENDSWITCH
+         EndSwitch
          nRet := ::oSql:Exec("ALTER TABLE " + ::cQualifiedTableName + " MODIFY " + cColumn + " " + cType + " NULL", .F.)
-         EXIT
-      CASE SQLRDD_RDBMS_SYBASE
-      CASE SQLRDD_RDBMS_MSSQL7
-      CASE SQLRDD_RDBMS_AZURE
-         SWITCH ::aFields[nCol, SR_FIELD_TYPE]
-         CASE "C"
+         Exit
+      Case SQLRDD_RDBMS_SYBASE
+      Case SQLRDD_RDBMS_MSSQL7
+      Case SQLRDD_RDBMS_AZURE
+         Switch ::aFields[nCol, SR_FIELD_TYPE]
+         Case "C"
             cType := "CHAR (" + Str(::aFields[nCol, SR_FIELD_LEN], 3) + ")"
-            EXIT
-         CASE "N"
+            Exit
+         Case "N"
             cType := "NUMERIC (" + Str(::aFields[nCol, SR_FIELD_LEN], 4) + "," + Str(::aFields[nCol, SR_FIELD_DEC], 3) + ")"
-            EXIT
-         CASE "D"
+            Exit
+         Case "D"
             cType := "DATETIME"
-         ENDSWITCH
+         EndSwitch
          nRet := ::oSql:Exec("ALTER TABLE " + ::cQualifiedTableName + " ALTER COLUMN " + cColumn + " " + cType + " NULL", .F.)
-         EXIT
-      CASE SQLRDD_RDBMS_ORACLE
+         Exit
+      Case SQLRDD_RDBMS_ORACLE
          nRet := ::oSql:Exec("ALTER TABLE " + ::cQualifiedTableName + " MODIFY " + cColumn + " NULL", .F.)
-         EXIT
-      CASE SQLRDD_RDBMS_POSTGR
+         Exit
+      Case SQLRDD_RDBMS_POSTGR
          nRet := ::oSql:Exec("ALTER TABLE " + ::cQualifiedTableName + " ALTER COLUMN " + cColumn + " SET NULL", .F.)
-      ENDSWITCH
+      EndSwitch
    ENDIF
 
    IF nRet == SQL_SUCCESS .OR. nRet == SQL_SUCCESS_WITH_INFO .OR. nRet == SQL_NO_DATA_FOUND
@@ -10942,17 +10942,17 @@ METHOD SR_WORKAREA:DropRuleNotNull(cColumn)
       ::aFields[nCol, SR_FIELD_NULLABLE] := .F.
    ENDIF
 
-RETURN lOk
+Return lOk
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_WORKAREA:DropConstraint(cTable, cConstraintName, lFKs, cConstrType)
 
-   LOCAL lOk := .T.
-   LOCAL cSql
-   LOCAL aLine := {}
-   LOCAL aRet := {}
-   LOCAL aRet2 := {}
+   Local lOk := .T.
+   Local cSql
+   Local aLine := {}
+   Local aRet := {}
+   Local aRet2 := {}
 
    cTable := Upper(AllTrim(cTable))
    cConstraintName := Upper(AllTrim(cConstraintName))
@@ -10991,37 +10991,37 @@ METHOD SR_WORKAREA:DropConstraint(cTable, cConstraintName, lFKs, cConstrType)
          aRet2 := {}
          ::oSql:Exec(cSql, .T., .T., @aRet2)
 
-         FOR EACH aLine IN aRet2
+         For Each aLine In aRet2
 
             ::DropConstraint(AllTrim(aLine[1]), AllTrim(aLine[3]), .F., AllTrim(aLine[4]))
 
-         NEXT
+         Next
 
          ::DropConstraint(cTable, cConstraintName, .F., "PK")
 
       ELSE
 
-         SWITCH ::oSql:nSystemID
-         CASE SQLRDD_RDBMS_MSSQL6
-         CASE SQLRDD_RDBMS_MSSQL7
-         CASE SQLRDD_RDBMS_SYBASE
-         CASE SQLRDD_RDBMS_AZURE
+         Switch ::oSql:nSystemID
+         Case SQLRDD_RDBMS_MSSQL6
+         Case SQLRDD_RDBMS_MSSQL7
+         Case SQLRDD_RDBMS_SYBASE
+         Case SQLRDD_RDBMS_AZURE
             cSql := "ALTER TABLE " + ::cOwner + SR_DBQUALIFY(cTable, ::oSql:nSystemID) + " DROP CONSTRAINT " + cConstraintName + IIf(::oSql:lComments, " /* Create Constraint */", "")
-            EXIT
-         CASE SQLRDD_RDBMS_MYSQL
-         CASE SQLRDD_RDBMS_MARIADB
+            Exit
+         Case SQLRDD_RDBMS_MYSQL
+         Case SQLRDD_RDBMS_MARIADB
             IF AllTrim(cConstrType) == "PK"
                cSql := "ALTER TABLE " + ::cOwner + SR_DBQUALIFY(cTable, ::oSql:nSystemID) + " DROP PRIMARY KEY " + IIf(::oSql:lComments, " /* Create Constraint */", "")
             ELSE
                cSql := "ALTER TABLE " + ::cOwner + SR_DBQUALIFY(cTable, ::oSql:nSystemID) + " DROP FOREIGN KEY " + cConstraintName + IIf(::oSql:lComments, " /* Create Constraint */", "")
             ENDIF
-            EXIT
-         CASE SQLRDD_RDBMS_ORACLE
+            Exit
+         Case SQLRDD_RDBMS_ORACLE
             cSql := "ALTER TABLE " + ::cOwner + SR_DBQUALIFY(cTable, ::oSql:nSystemID) + " DROP CONSTRAINT " + cConstraintName + IIf(::oSql:lComments, " /* Create Constraint */", "")
-            EXIT
+            Exit
          SR_OTHERWISE
             cSql := "ALTER TABLE " + ::cOwner + SR_DBQUALIFY(cTable, ::oSql:nSystemID) + " DROP CONSTRAINT " + cConstraintName + IIf(::oSql:lComments, " /* Create Constraint */", "")
-         ENDSWITCH
+         EndSwitch
 
          lOk := ::oSql:Exec(cSql,.T.) == SQL_SUCCESS .OR. ::oSql:nRetCode == SQL_SUCCESS_WITH_INFO
          ::oSql:Commit()
@@ -11039,22 +11039,22 @@ METHOD SR_WORKAREA:DropConstraint(cTable, cConstraintName, lFKs, cConstrType)
 
    ENDIF
 
-RETURN lOk
+Return lOk
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_WORKAREA:CreateConstraint(cSourceTable, aSourceColumns, cTargetTable, aTargetColumns, cConstraintName)
 
-   LOCAL i
-   LOCAL cSql
-   LOCAL lRet
-   LOCAL aRet := {}
-   LOCAL nCol
-   LOCAL lPk := .F.
-   LOCAL aRecreateIndex := {}
-   LOCAL cSourceColumns := ""
-   LOCAL cTargetColumns := ""
-   LOCAL cCols
+   Local i
+   Local cSql
+   Local lRet
+   Local aRet := {}
+   Local nCol
+   Local lPk := .F.
+   Local aRecreateIndex := {}
+   Local cSourceColumns := ""
+   Local cTargetColumns := ""
+   Local cCols
 
    HB_SYMBOL_UNUSED(lPk)
 
@@ -11071,15 +11071,15 @@ METHOD SR_WORKAREA:CreateConstraint(cSourceTable, aSourceColumns, cTargetTable, 
    ::oSql:Exec("SELECT A.CONSTRNAME_ FROM " + SR_GetToolsOwner() + "SR_MGMNTCONSTRAINTS A WHERE A.SOURCETABLE_ = '" + cSourceTable + "' AND A.CONSTRNAME_ = '" + cConstraintName + "'", .F., .T., @aRet)
 
    IF Len(aRet) == 0
-      FOR i := 1 TO Len(aSourceColumns)
+      For i := 1 To Len(aSourceColumns)
          cSourceColumns += SR_DBQUALIFY(aSourceColumns[i], ::oSql:nSystemID)
          cSourceColumns += IIf(i == Len(aSourceColumns), "", ",")
-      NEXT i
+      Next i
 
-      FOR i := 1 TO Len(aTargetColumns)
+      For i := 1 To Len(aTargetColumns)
          cTargetColumns += SR_DBQUALIFY(aTargetColumns[i], ::oSql:nSystemID)
          cTargetColumns += IIf(i == Len(aTargetColumns), "", ",")
-      NEXT i
+      Next i
 
       IF ISORACLE() .AND. Len(cConstraintName) > 30     // Oracle sucks!
          cConstraintName := Right(cConstraintName, 30)
@@ -11093,7 +11093,7 @@ METHOD SR_WORKAREA:CreateConstraint(cSourceTable, aSourceColumns, cTargetTable, 
 
       IF lPk   // primary key, so lets perform an alter column setting not null property first...
 
-         FOR i := 1 TO Len(aTargetColumns)
+         For i := 1 To Len(aTargetColumns)
 
             nCol := AScan(::aNames, {|x|Upper(AllTrim(x)) == Upper(AllTrim(aTargetColumns[i]))})
 
@@ -11108,49 +11108,49 @@ METHOD SR_WORKAREA:CreateConstraint(cSourceTable, aSourceColumns, cTargetTable, 
                ENDIF
             ENDIF
 
-         NEXT i
+         Next i
 
-         FOR i := 1 TO Len(aRecreateIndex)
+         For i := 1 To Len(aRecreateIndex)
             cCols := StrTran(StrTran(StrTran(AllTrim(aRecreateIndex[i, 3]), ::cRecnoName, ""), ["], ""), ",", "+") // this comment fixes my stupid text editor's colorizer"
             IF cCols[Len(cCols)] == "+"
                cCols := Left(cCols,(Len(cCols) - 1))
             ENDIF
             ::sqlOrderCreate(AllTrim(aRecreateIndex[i, 4]), cCols , AllTrim(aRecreateIndex[i, 6]))
-         NEXT i
+         Next i
 
       ENDIF
 
-      SWITCH ::oSql:nSystemID
-      CASE SQLRDD_RDBMS_MSSQL6
-      CASE SQLRDD_RDBMS_MSSQL7
-      CASE SQLRDD_RDBMS_SYBASE
-      CASE SQLRDD_RDBMS_MYSQL
-      CASE SQLRDD_RDBMS_MARIADB
-      CASE SQLRDD_RDBMS_AZURE
+      Switch ::oSql:nSystemID
+      Case SQLRDD_RDBMS_MSSQL6
+      Case SQLRDD_RDBMS_MSSQL7
+      Case SQLRDD_RDBMS_SYBASE
+      Case SQLRDD_RDBMS_MYSQL
+      Case SQLRDD_RDBMS_MARIADB
+      Case SQLRDD_RDBMS_AZURE
          IF lPk
             cSql := "ALTER TABLE " + ::cOwner + SR_DBQUALIFY(cSourceTable, ::oSql:nSystemID) + " ADD CONSTRAINT " + cConstraintName + " PRIMARY KEY (" + cTargetColumns + ")"
          ELSE
             cSql := "ALTER TABLE " + ::cOwner + SR_DBQUALIFY(cSourceTable, ::oSql:nSystemID) + " ADD CONSTRAINT " + cConstraintName + " FOREIGN KEY (" + cSourceColumns + ") REFERENCES " + ::cOwner + SR_DBQUALIFY(cTargetTable, ::oSql:nSystemID) + " (" + cTargetColumns + ")"
          ENDIF
-         EXIT
-      CASE SQLRDD_RDBMS_ORACLE
+         Exit
+      Case SQLRDD_RDBMS_ORACLE
          IF lPk
             cSql := "ALTER TABLE " + ::cOwner + SR_DBQUALIFY(cSourceTable, ::oSql:nSystemID) + " ADD CONSTRAINT " + cConstraintName + " PRIMARY KEY (" + cTargetColumns + ")"
          ELSE
             cSql := "ALTER TABLE " + ::cOwner + SR_DBQUALIFY(cSourceTable, ::oSql:nSystemID) + " ADD CONSTRAINT " + cConstraintName + " FOREIGN KEY (" + cSourceColumns + ") REFERENCES " + ::cOwner + SR_DBQUALIFY(cTargetTable, ::oSql:nSystemID) + " (" + cTargetColumns + ") "
          ENDIF
-         EXIT
-      CASE SQLRDD_RDBMS_FIREBR
-      CASE SQLRDD_RDBMS_FIREBR3
-      CASE SQLRDD_RDBMS_FIREBR4
-      CASE SQLRDD_RDBMS_FIREBR5
+         Exit
+      Case SQLRDD_RDBMS_FIREBR
+      Case SQLRDD_RDBMS_FIREBR3
+      Case SQLRDD_RDBMS_FIREBR4
+      Case SQLRDD_RDBMS_FIREBR5
          IF lPk
             cSql := "ALTER TABLE " + ::cOwner + SR_DBQUALIFY(cSourceTable, ::oSql:nSystemID) + " ADD CONSTRAINT " + cConstraintName + " PRIMARY KEY (" + cTargetColumns + ")"
          ELSE
             cSql := "ALTER TABLE " + ::cOwner + SR_DBQUALIFY(cSourceTable, ::oSql:nSystemID) + " ADD CONSTRAINT " + cConstraintName + " FOREIGN KEY (" + cSourceColumns + ") REFERENCES " + ::cOwner + SR_DBQUALIFY(cTargetTable, ::oSql:nSystemID) + " (" + cTargetColumns + ")"
          ENDIF
-         EXIT
-      CASE SQLRDD_RDBMS_POSTGR
+         Exit
+      Case SQLRDD_RDBMS_POSTGR
          cSourceColumns := StrTran(cSourceColumns, Chr(34), "")
          cTargetColumns := StrTran(cTargetColumns, Chr(34), "")
          IF lPk
@@ -11158,14 +11158,14 @@ METHOD SR_WORKAREA:CreateConstraint(cSourceTable, aSourceColumns, cTargetTable, 
          ELSE
             cSql := "ALTER TABLE " + ::cOwner + StrTran(SR_DBQUALIFY(cSourceTable, ::oSql:nSystemID), Chr(34), "") + " ADD CONSTRAINT " + cConstraintName + " FOREIGN KEY (" + cSourceColumns + ") REFERENCES " + ::cOwner + StrTran(SR_DBQUALIFY(cTargetTable, ::oSql:nSystemID), Chr(34), "") + " (" + cTargetColumns + ")"
          ENDIF
-         EXIT
+         Exit
       SR_OTHERWISE
          IF lPk
             cSql := "ALTER TABLE " + ::cOwner + SR_DBQUALIFY(cSourceTable, ::oSql:nSystemID) + " ADD CONSTRAINT " + cConstraintName + " PRIMARY KEY (" + cTargetColumns + ")"
          ELSE
             cSql := "ALTER TABLE " + ::cOwner + SR_DBQUALIFY(cSourceTable, ::oSql:nSystemID) + " ADD CONSTRAINT " + cConstraintName + " FOREIGN KEY (" + cSourceColumns + ") REFERENCES " + ::cOwner + SR_DBQUALIFY(cTargetTable, ::oSql:nSystemID) + " (" + cTargetColumns + ")"
          ENDIF
-      ENDSWITCH
+      EndSwitch
 
       IF ISORACLE() .AND. lPK
          cSql += IIf(Empty(SR_SetTblSpaceIndx()), "", " USING INDEX TABLESPACE " + SR_SetTblSpaceIndx())
@@ -11188,7 +11188,7 @@ METHOD SR_WORKAREA:CreateConstraint(cSourceTable, aSourceColumns, cTargetTable, 
          ::oSql:Exec(cSql, .T.)
 
          // aSourceColumns and aTargetColumns arrays has the same size (does it? sure???), so we can use just one loop...
-         FOR i := 1 TO Len(aSourceColumns)
+         For i := 1 To Len(aSourceColumns)
 
             cSql := "INSERT INTO " + SR_GetToolsOwner() + "SR_MGMNTCONSTRSRCCOLS "
             cSql += "   (SOURCETABLE_, CONSTRNAME_, ORDER_, SOURCECOLUMN_) "
@@ -11202,7 +11202,7 @@ METHOD SR_WORKAREA:CreateConstraint(cSourceTable, aSourceColumns, cTargetTable, 
             cSql += " ('" + cSourceTable + "','" + cConstraintName + "','" + StrZero(i, 2) + "','" + aTargetColumns[i] + "')"
             ::oSql:Exec(cSql, .T.)
 
-         NEXT i
+         Next i
 
          ::oSql:Commit()
 
@@ -11210,135 +11210,135 @@ METHOD SR_WORKAREA:CreateConstraint(cSourceTable, aSourceColumns, cTargetTable, 
 
    ENDIF
 
-RETURN NIL
+Return NIL
 
 //----------------------------------------------------------------------------//
 
 FUNCTION SR_ParseFileName(cInd)
 
-   LOCAL i
-   LOCAL cRet := ""
+   Local i
+   Local cRet := ""
 
-   FOR i := Len(cInd) TO 1 STEP -1
+   For i := Len(cInd) To 1 Step -1
       IF SubStr(cInd, i, 1) == "."
          cRet := ""
-         LOOP
+         Loop
       ENDIF
       IF SubStr(cInd, i, 1) $ "\/:"
-         EXIT
+         Exit
       ENDIF
       cRet := SubStr(cInd, i, 1) + cRet
-   NEXT i
+   Next i
 
-RETURN AllTrim(cRet)
+Return AllTrim(cRet)
 
 //----------------------------------------------------------------------------//
 
-STATIC FUNCTION CatSep(cP, cNam, cSep, cQot)
+Static Function CatSep(cP, cNam, cSep, cQot)
 
-   LOCAL cRet := ""
+   Local cRet := ""
 
    IF cQot == "NULL"
-      DO CASE
-      CASE cSep == " >= "
+      Do Case
+      Case cSep == " >= "
          cRet := ""
-      CASE cSep == " = " .OR. cSep == " <= "
+      Case cSep == " = " .OR. cSep == " <= "
          cRet := cP + cNam + " IS NULL"
-      CASE cSep == " > "
+      Case cSep == " > "
          cRet := cP + cNam + " IS NOT NULL"
-      CASE cSep == " < "      // Query is dead (Killed)
+      Case cSep == " < "      // Query is dead (Killed)
          cRet := cP + " 0 = 1"
-      ENDCASE
+      EndCase
    ELSE
       cRet := cP + cNam + cSep + cQot
    ENDIF
 
-RETURN cRet
+Return cRet
 
 //----------------------------------------------------------------------------//
 
 FUNCTION SR_CleanTabInfoCache()
 
-   LOCAL oCnn := SR_GetConnection()
+   Local oCnn := SR_GetConnection()
 
    IF HB_IsObject(oCnn)
       oCnn:aTableInfo := {=>}
    ENDIF
 
-RETURN NIL
+Return NIL
 
 //----------------------------------------------------------------------------//
 // Get/Set s_lGoTopOnFirstInteract
 //----------------------------------------------------------------------------//
 
 FUNCTION SR_GetlGoTopOnFirstInteract()
-RETURN s_lGoTopOnFirstInteract
+Return s_lGoTopOnFirstInteract
 
 FUNCTION SR_SetlGoTopOnFirstInteract(l)
 
-   LOCAL lOld := s_lGoTopOnFirstInteract
+   Local lOld := s_lGoTopOnFirstInteract
 
    IF l != NIL
       s_lGoTopOnFirstInteract := l
    ENDIF
 
-RETURN lOld
+Return lOld
 
 //----------------------------------------------------------------------------//
 // Get/Set s_nLineCountResult
 //----------------------------------------------------------------------------//
 
 FUNCTION SR_GetnLineCountResult()
-RETURN s_nLineCountResult
+Return s_nLineCountResult
 
 FUNCTION SR_SetnLineCountResult(l)
 
-   LOCAL lOld := s_nLineCountResult
+   Local lOld := s_nLineCountResult
 
    IF l != NIL
       s_nLineCountResult := l
    ENDIF
 
-RETURN lOld
+Return lOld
 
 //----------------------------------------------------------------------------//
 // Get/Set s_lUseDTHISTAuto
 //----------------------------------------------------------------------------//
 
 FUNCTION SR_GetlUseDTHISTAuto()
-RETURN s_lUseDTHISTAuto
+Return s_lUseDTHISTAuto
 
 FUNCTION SR_SetUseDTHISTAuto(l)
 
-   LOCAL lOld := s_lUseDTHISTAuto
+   Local lOld := s_lUseDTHISTAuto
 
    IF l != NIL
       s_lUseDTHISTAuto := l
    ENDIF
 
-RETURN lOld
+Return lOld
 
 //----------------------------------------------------------------------------//
 
-STATIC FUNCTION LimitLen(cStr, nLen)
+Static Function LimitLen(cStr, nLen)
 
    IF Len(cStr) > (SR_MAX_TABLE_NAME_LENGHT - nLen)
-      RETURN SubStr(cStr, 1, SR_MAX_TABLE_NAME_LENGHT - nLen)
+      Return SubStr(cStr, 1, SR_MAX_TABLE_NAME_LENGHT - nLen)
    ENDIF
 
-RETURN cStr
+Return cStr
 
 //----------------------------------------------------------------------------//
 // Get/Set s_cGlobalOwner
 //----------------------------------------------------------------------------//
 
 FUNCTION SR_GetGlobalOwner()
-RETURN s_cGlobalOwner
+Return s_cGlobalOwner
 
 FUNCTION SR_SetGlobalOwner(cOwner)
 
-   LOCAL cOld := s_cGlobalOwner
-   LOCAL oSql
+   Local cOld := s_cGlobalOwner
+   Local oSql
 
    IF cOwner != NIL
       s_cGlobalOwner := cOwner
@@ -11346,12 +11346,12 @@ FUNCTION SR_SetGlobalOwner(cOwner)
       IF Empty(s_cGlobalOwner)
          oSql := SR_GetCnn()
          IF HB_IsObject(oSql) .AND. (!Empty(oSql:cOwner))
-            RETURN oSql:cOwner
+            Return oSql:cOwner
          ENDIF
       ENDIF
    ENDIF
 
-RETURN cOld
+Return cOld
 
 //----------------------------------------------------------------------------//
 
@@ -11360,16 +11360,16 @@ FUNCTION SR_UseSequences(oCnn)
    DEFAULT oCnn TO SR_GetConnection()
 
    IF HB_IsObject(oCnn)
-      RETURN oCnn:lUseSequences
+      Return oCnn:lUseSequences
    ENDIF
 
-RETURN .T.
+Return .T.
 
 //----------------------------------------------------------------------------//
 
 FUNCTION SR_SetUseSequences(lOpt, oCnn)
 
-   LOCAL lOld := .T.
+   Local lOld := .T.
 
    DEFAULT oCnn TO SR_GetConnection()
 
@@ -11378,120 +11378,120 @@ FUNCTION SR_SetUseSequences(lOpt, oCnn)
       oCnn:lUseSequences := lOpt
    ENDIF
 
-RETURN lOld
+Return lOld
 
 //----------------------------------------------------------------------------//
 // Get/Set s_cMySqlMemoDataType
 //----------------------------------------------------------------------------//
 
 FUNCTION SR_GetMySQLMemoDataType()
-RETURN s_cMySqlMemoDataType
+Return s_cMySqlMemoDataType
 
 FUNCTION SR_SetMySQLMemoDataType(cOpt)
 
-   LOCAL cOld := s_cMySqlMemoDataType
+   Local cOld := s_cMySqlMemoDataType
 
    IF cOpt != NIL
       s_cMySqlMemoDataType := cOpt
    ENDIF
 
-RETURN cOld
+Return cOld
 
 //----------------------------------------------------------------------------//
 // Get/Set s_cMySqlNumericDataType
 //----------------------------------------------------------------------------//
 
 FUNCTION SR_GetMySQLNumericDataType()
-RETURN s_cMySqlNumericDataType
+Return s_cMySqlNumericDataType
 
 FUNCTION SR_SetMySQLNumericDataType(cOpt)
 
-   LOCAL cOld := s_cMySqlNumericDataType
+   Local cOld := s_cMySqlNumericDataType
 
    IF cOpt != NIL
       s_cMySqlNumericDataType := cOpt
    ENDIF
 
-RETURN cOld
+Return cOld
 
 //----------------------------------------------------------------------------//
 
 FUNCTION SR_TCNextRecord(oWA)
 
-   LOCAL aRet := {}
+   Local aRet := {}
 
-   SWITCH oWA:oSQL:nSystemID
-   CASE SQLRDD_RDBMS_SYBASE
-   CASE SQLRDD_RDBMS_MSSQL7
-   CASE SQLRDD_RDBMS_AZURE
+   Switch oWA:oSQL:nSystemID
+   Case SQLRDD_RDBMS_SYBASE
+   Case SQLRDD_RDBMS_MSSQL7
+   Case SQLRDD_RDBMS_AZURE
       oWA:Exec("SELECT isnull(max(R_E_C_N_O_),0) + 1 AS R_E_C_N_O_ FROM " + SR_DBQUALIFY(oWA:cFileName, oWA:oSql:nSystemID), .F., .T., @aRet)
-      EXIT
-   CASE SQLRDD_RDBMS_ORACLE
+      Exit
+   Case SQLRDD_RDBMS_ORACLE
       oWA:Exec("SELECT nvl(max(R_E_C_N_O_),0) + 1 AS R_E_C_N_O_ FROM " + SR_DBQUALIFY(oWA:cFileName, oWA:oSql:nSystemID), .F., .T., @aRet)
-      EXIT
-   CASE SQLRDD_RDBMS_IBMDB2
+      Exit
+   Case SQLRDD_RDBMS_IBMDB2
       oWA:Exec("SELECT value(max(R_E_C_N_O_),0) + 1 AS R_E_C_N_O_ FROM " + SR_DBQUALIFY(oWA:cFileName, oWA:oSql:nSystemID), .F., .T., @aRet)
-      EXIT
-   CASE SQLRDD_RDBMS_POSTGR
-   CASE SQLRDD_RDBMS_MYSQL
-   CASE SQLRDD_RDBMS_MARIADB
+      Exit
+   Case SQLRDD_RDBMS_POSTGR
+   Case SQLRDD_RDBMS_MYSQL
+   Case SQLRDD_RDBMS_MARIADB
       oWA:Exec("SELECT coalesce(max(R_E_C_N_O_),0) + 1 AS R_E_C_N_O_ FROM " + SR_DBQUALIFY(oWA:cFileName, oWA:oSql:nSystemID), .F., .T., @aRet)
-   ENDSWITCH
+   EndSwitch
 
-RETURN IIf(Len(aRet) > 0, aRet[1, 1], 0)
+Return IIf(Len(aRet) > 0, aRet[1, 1], 0)
 
 //----------------------------------------------------------------------------//
 // Get/Set s_lUseDBCatalogs
 //----------------------------------------------------------------------------//
 
 FUNCTION SR_GetlUseDBCatalogs()
-RETURN s_lUseDBCatalogs
+Return s_lUseDBCatalogs
 
 FUNCTION SR_SetlUseDBCatalogs(lSet)
 
-   LOCAL lOld := s_lUseDBCatalogs
+   Local lOld := s_lUseDBCatalogs
 
    IF lSet != NIL
       s_lUseDBCatalogs := lSet
    ENDIF
 
-RETURN lOld
+Return lOld
 
 //----------------------------------------------------------------------------//
 // Get/Set s_lAllowRelationsInIndx
 //----------------------------------------------------------------------------//
 
 FUNCTION SR_GetlAllowRelationsInIndx()
-RETURN s_lAllowRelationsInIndx
+Return s_lAllowRelationsInIndx
 
 FUNCTION SR_SetAllowRelationsInIndx(lSet)
 
-   LOCAL lOld := s_lAllowRelationsInIndx
+   Local lOld := s_lAllowRelationsInIndx
 
    IF lSet != NIL
       s_lAllowRelationsInIndx := lSet
    ENDIF
 
-RETURN lOld
+Return lOld
 
 //----------------------------------------------------------------------------//
 
 FUNCTION SR_Serialize1(uVal)
 
-   LOCAL cMemo := SR_STRTOHEX(HB_Serialize(uVal))
+   Local cMemo := SR_STRTOHEX(HB_Serialize(uVal))
 
-RETURN SR_SQL_SERIALIZED_SIGNATURE + Str(Len(cMemo), 10) + cMemo
+Return SR_SQL_SERIALIZED_SIGNATURE + Str(Len(cMemo), 10) + cMemo
 
 //----------------------------------------------------------------------------//
 
-STATIC FUNCTION OracleMinVersion(cString)
+Static Function OracleMinVersion(cString)
 
-   STATIC s_reEnvVar
+   Static s_reEnvVar
 
-   LOCAL cMatch
-   LOCAL nStart
-   LOCAL nLen
-   LOCAL cTemp := cString
+   Local cMatch
+   Local nStart
+   Local nLen
+   Local cTemp := cString
 
    HB_SYMBOL_UNUSED(cTemp)
 
@@ -11501,22 +11501,22 @@ STATIC FUNCTION OracleMinVersion(cString)
 
    cMatch := HB_AtX(s_reEnvVar, cString, @nStart, @nLen)
 
-RETURN IIf(Empty(cMatch), 0, Val(hb_atokens(cMatch, '.')[1]))
+Return IIf(Empty(cMatch), 0, Val(hb_atokens(cMatch, '.')[1]))
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_WORKAREA:RecnoExpr()
 
-   LOCAL cRet := ""
-   LOCAL aItem
+   Local cRet := ""
+   Local aItem
 
    cRet +=  "( " +::cRecnoname  + " IN ( "
-   FOR EACH aItem IN ::aRecnoFilter
+   For Each aItem In ::aRecnoFilter
       cRet += AllTrim(Str(aItem)) + ","
-   NEXT
+   Next
    cRet := SubStr(cRet, 1, Len(cRet) - 1) + " ) ) "
 
-RETURN cRet
+Return cRet
 
 //----------------------------------------------------------------------------//
 
@@ -11529,22 +11529,22 @@ REQUEST SR_DESERIALIZE
 //----------------------------------------------------------------------------//
 
 FUNCTION SR_getUseXmlField()
-RETURN s_lUseXmlField
+Return s_lUseXmlField
 
 FUNCTION SR_SetUseXmlField(l)
    s_lUseXmlField := l
-RETURN NIL
+Return NIL
 
 //----------------------------------------------------------------------------//
 // Get/Set s_lUseJSONField
 //----------------------------------------------------------------------------//
 
 FUNCTION SR_getUseJSON()
-RETURN s_lUseJSONField
+Return s_lUseJSONField
 
 FUNCTION SR_SetUseJSON(l)
    s_lUseJSONField := l
-RETURN NIL
+Return NIL
 
 //----------------------------------------------------------------------------//
 
@@ -11552,19 +11552,19 @@ FUNCTION SR_SetMininumVarchar2Size(n)
 
    s_nMininumVarchar2Size := n
 
-RETURN NIL
+Return NIL
 
 //----------------------------------------------------------------------------//
 // Get/Set s_lOracleSyntheticVirtual
 //----------------------------------------------------------------------------//
 
 FUNCTION SR_GetOracleSyntheticVirtual()
-RETURN s_lOracleSyntheticVirtual
+Return s_lOracleSyntheticVirtual
 
 FUNCTION SR_SetOracleSyntheticVirtual(l)
 
    s_lOracleSyntheticVirtual := l
 
-RETURN NIL
+Return NIL
 
 //----------------------------------------------------------------------------//

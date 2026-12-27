@@ -83,25 +83,25 @@
 
 //----------------------------------------------------------------------------//
 
-STATIC s_aFather := {}
-STATIC s_nStartId :=0
-STATIC s_aPos := {}
-STATIC s_nPosData := 0
+Static s_aFather := {}
+Static s_nStartId :=0
+Static s_aPos := {}
+Static s_nPosData := 0
 
 //----------------------------------------------------------------------------//
 
 FUNCTION SR_arraytoXml(a)
 
-   //LOCAL cItem
-   LOCAL hHash
+   //Local cItem
+   Local hHash
 #ifdef __XHARBOUR__
-   LOCAL oXml := TXmlDocument():new() // Cria um objeto Xml
+   Local oXml := TXmlDocument():new() // Cria um objeto Xml
 #else
-   LOCAL oXml := sr_TXmlDocument():new() // Cria um objeto Xml
+   Local oXml := sr_TXmlDocument():new() // Cria um objeto Xml
 #endif
-   LOCAL oNode
-   //LOCAL oNode1
-   LOCAL aItem
+   Local oNode
+   //Local oNode1
+   Local aItem
 
    s_nPosData := 0
    hhash := hb_hash()
@@ -127,24 +127,24 @@ FUNCTION SR_arraytoXml(a)
 #else
    oNode := sr_tXMLNode():New(SR_XML_TYPE_TAG, "Array", hhash)
 #endif
-   FOR EACH aItem IN a
+   For Each aItem In a
       addNode(aItem, ONode)
-   NEXT
+   Next
    hhash := {}
    HB_SYMBOL_UNUSED(hhash)
    oXml:oRoot:addBelow(oNode)
 
-RETURN oXml
+Return oXml
 
 //----------------------------------------------------------------------------//
 
-STATIC FUNCTION AddNode(a, oNode)
+Static Function AddNode(a, oNode)
 
-   LOCAL oNode1
-   LOCAL hHash := hb_Hash()
-   //LOCAL oNode2
-   LOCAL aItem
-   //LOCAL theData
+   Local oNode1
+   Local hHash := hb_Hash()
+   //Local oNode2
+   Local aItem
+   //Local theData
 
    hhash["Type"] := ValType(a)
 
@@ -164,10 +164,10 @@ STATIC FUNCTION AddNode(a, oNode)
 #else
       oNode1 := sr_tXMLNode():New(SR_XML_TYPE_TAG, "Array", hhash)
 #endif
-      FOR EACH aItem IN a
+      For Each aItem In a
          AddNode(aItem, oNode1)
          //oNode1:addbelow(onode2)
-      NEXT
+      Next
       s_nStartId := s_aFather[Len(s_aFather)]
       s_nPosData := s_aPos[Len(s_aPos)]
       hb_ADel(s_aFather, Len(s_aFather), .T.)
@@ -193,21 +193,21 @@ STATIC FUNCTION AddNode(a, oNode)
       oNode:addBelow(oNode1)
    ENDIF
 
-RETURN NIL
+Return NIL
 
 //----------------------------------------------------------------------------//
 
 FUNCTION SR_fromXml(oDoc, aRet, nLen, c)
 
-   LOCAL oNode
-   //LOCAL Curnode
-   //LOCAL nId
-   LOCAL CurPos
-   LOCAL nStart := 0
+   Local oNode
+   //Local Curnode
+   //Local nId
+   Local CurPos
+   Local nStart := 0
 
    IF nLen == -1 .AND. !("<Array" $ c)
       aRet := {}
-      RETURN {}
+      Return {}
    ENDIF
    IF nLen == -1 .AND. !("<?xml" $ c)
       c := "<?xml version=" + Chr(34) + "1.0" + Chr(34) + " encoding=" + Chr(34) + "utf-8" + Chr(34) + "?>" + c
@@ -223,10 +223,10 @@ FUNCTION SR_fromXml(oDoc, aRet, nLen, c)
    oNode := oDoc:CurNode
    HB_SYMBOL_UNUSED(oNode)
    oNode := oDoc:Next()
-   DO WHILE oNode != NIL
+   Do While oNode != NIL
       IF oNode:nType == 6 .OR. oNode:nType == 2
          oNode := oDoc:Next()
-         LOOP
+         Loop
       ENDIF
 
       oNode := oDoc:CurNode
@@ -246,30 +246,30 @@ FUNCTION SR_fromXml(oDoc, aRet, nLen, c)
       IF oNode:cName == "Data"
          //IF Val(oNode:AATTRIBUTES["Id"]) == 0
          CurPos := Val(oNode:AATTRIBUTES["Pos"])
-         SWITCH oNode:AATTRIBUTES["Type"]
-         CASE "C"
+         Switch oNode:AATTRIBUTES["Type"]
+         Case "C"
             aRet[CurPos] := oNode:AATTRIBUTES["Value"]
-            EXIT
-         CASE "L"
+            Exit
+         Case "L"
             aRet[CurPos] := IIf(oNode:AATTRIBUTES["Value"] == "F", .F., .T.)
-            EXIT
-         CASE "N"
+            Exit
+         Case "N"
             aRet[CurPos] := Val(oNode:AATTRIBUTES["Value"])
-            EXIT
-         CASE "D"
+            Exit
+         Case "D"
             aRet[CurPos] := SToD(oNode:AATTRIBUTES["Value"])
-         ENDSWITCH
+         EndSwitch
          //ELSE
          //endif
       ENDIF
       nStart++
       IF nStart == nLen
-         EXIT
+         Exit
       ENDIF
       oNode := oDoc:Next()
 
-   ENDDO
+   EndDo
 
-RETURN aret
+Return aret
 
 //----------------------------------------------------------------------------//

@@ -97,13 +97,13 @@ METHOD SR_ORACLE2:MoreResults(aArray, lTranslate)
    HB_SYMBOL_UNUSED(aArray)
    HB_SYMBOL_UNUSED(lTranslate)
 
-RETURN -1
+Return -1
 
 //------------------------------------------------------------------------
 
 METHOD SR_ORACLE2:Getline(aFields, lTranslate, aArray)
 
-   LOCAL i
+   Local i
 
    DEFAULT lTranslate TO .T.
 
@@ -116,14 +116,14 @@ METHOD SR_ORACLE2:Getline(aFields, lTranslate, aArray)
    IF ::aCurrLine == NIL
       SR_SQLO2_LINEPROCESSED(::hDbc, 4096, aFields, ::lQueryOnly, ::nSystemID, lTranslate, aArray)
       ::aCurrLine := aArray
-      RETURN aArray
+      Return aArray
    ENDIF
 
-   FOR i := 1 TO Len(aArray)
+   For i := 1 To Len(aArray)
       aArray[i] := ::aCurrLine[i]
-   NEXT i
+   Next i
 
-RETURN aArray
+Return aArray
 
 //------------------------------------------------------------------------
 
@@ -135,7 +135,7 @@ METHOD SR_ORACLE2:FieldGet(nField, aFields, lTranslate)
       SR_SQLO2_LINEPROCESSED(::hDbc, 4096, aFields, ::lQueryOnly, ::nSystemID, lTranslate, ::aCurrLine)
    ENDIF
 
-RETURN ::aCurrLine[nField]
+Return ::aCurrLine[nField]
 
 //------------------------------------------------------------------------
 
@@ -153,7 +153,7 @@ METHOD SR_ORACLE2:FetchRaw(lTranslate, aFields)
          "Last command sent to database : " + SR_CRLF + ::cLastComm)
    ENDIF
 
-RETURN ::nRetCode
+Return ::nRetCode
 
 //------------------------------------------------------------------------
 
@@ -167,14 +167,14 @@ METHOD SR_ORACLE2:FreeStatement()
       ::hstmt := NIL
    ENDIF
 
-RETURN NIL
+Return NIL
 
 //------------------------------------------------------------------------
 
 METHOD SR_ORACLE2:AllocStatement()
 
-   LOCAL hStmtLocal := 0
-   LOCAL nRet := 0
+   Local hStmtLocal := 0
+   Local nRet := 0
 
    HB_SYMBOL_UNUSED(hStmtLocal)
 
@@ -188,25 +188,25 @@ METHOD SR_ORACLE2:AllocStatement()
       ENDIF
    ENDIF
 
-RETURN nRet
+Return nRet
 
 //------------------------------------------------------------------------
 
 METHOD SR_ORACLE2:IniFields(lReSelect, cTable, cCommand, lLoadCache, cWhere, cRecnoName, cDeletedName)
 
-   LOCAL n
-   LOCAL nType := 0
-   LOCAL nLen := 0
-   LOCAL nNull := 0
-   LOCAL nDec := 0
-   LOCAL cName
-   LOCAL _nLen
-   LOCAL _nDec
-   LOCAL cType
-   LOCAL nLenField
-   LOCAL aFields := {}
-   LOCAL nRet
-   LOCAL cVlr := ""
+   Local n
+   Local nType := 0
+   Local nLen := 0
+   Local nNull := 0
+   Local nDec := 0
+   Local cName
+   Local _nLen
+   Local _nDec
+   Local cType
+   Local nLenField
+   Local aFields := {}
+   Local nRet
+   Local cVlr := ""
 
    HB_SYMBOL_UNUSED(aFields)
    HB_SYMBOL_UNUSED(cVlr)
@@ -224,7 +224,7 @@ METHOD SR_ORACLE2:IniFields(lReSelect, cTable, cCommand, lLoadCache, cWhere, cRe
          nRet := ::Execute("SELECT A.* FROM " + cTable + " A " + IIf(lLoadCache, cWhere + " ORDER BY A." + cRecnoName, " WHERE 1 = 0") + IIf(::lComments, " /* Open Workarea */", ""), .F.)
       ENDIF
       IF nRet != SQL_SUCCESS .AND. nRet != SQL_SUCCESS_WITH_INFO
-         RETURN NIL
+         Return NIL
       ENDIF
    ENDIF
 
@@ -233,17 +233,17 @@ METHOD SR_ORACLE2:IniFields(lReSelect, cTable, cCommand, lLoadCache, cWhere, cRe
    IF ::nFields < 0
       ::RunTimeErr("", "SQLO2_NUMCOLS Error" + SR_CRLF + Str(::nFields) + SR_CRLF + ;
          "Last command sent to database : " + ::cLastComm)
-      RETURN NIL
+      Return NIL
    ENDIF
 
    aFields := Array(::nFields)
 
-   FOR n := 1 TO ::nFields
+   For n := 1 To ::nFields
 
       IF (::nRetCode := SR_SQLO2_DESCRIBECOL(::hDBC, n, @cName, @nType, @nLen, @nDec, @nNull)) != SQL_SUCCESS
          ::RunTimeErr("", "SQLDescribeCol Error" + SR_CRLF + ::LastError() + SR_CRLF + ;
             "Last command sent to database : " + ::cLastComm)
-         RETURN NIL
+         Return NIL
       ELSE
          _nLen := nLen
          _nDec := nDec
@@ -269,7 +269,7 @@ METHOD SR_ORACLE2:IniFields(lReSelect, cTable, cCommand, lLoadCache, cWhere, cRe
          ENDIF
       ENDIF
 
-   NEXT n
+   Next n
 
    ::aFields := aFields
 
@@ -280,31 +280,31 @@ METHOD SR_ORACLE2:IniFields(lReSelect, cTable, cCommand, lLoadCache, cWhere, cRe
    HB_SYMBOL_UNUSED(_nLen)
    HB_SYMBOL_UNUSED(_nDec)
 
-RETURN aFields
+Return aFields
 
 //------------------------------------------------------------------------
 
 METHOD SR_ORACLE2:LastError()
 
-RETURN SR_SQLO2_GETERRORDESCR(::hDBC) + " retcode: " + sr_val2Char(::nRetCode) + " - " + AllTrim(Str(SR_SQLO2_GETERRORCODE(::hDBC)))
+Return SR_SQLO2_GETERRORDESCR(::hDBC) + " retcode: " + sr_val2Char(::nRetCode) + " - " + AllTrim(Str(SR_SQLO2_GETERRORCODE(::hDBC)))
 
 //------------------------------------------------------------------------
 
 METHOD SR_ORACLE2:ConnectRaw(cDSN, cUser, cPassword, nVersion, cOwner, nSizeMaxBuff, lTrace, cConnect, nPrefetch, cTargetDB, nSelMeth, nEmptyMode, nDateMode, lCounter, lAutoCommit)
 
-   LOCAL hEnv := 0
-   LOCAL hDbc := 0
-   LOCAL nret
-   LOCAL cVersion := ""
-   LOCAL cSystemVers := ""
-   LOCAL cBuff := ""
-   LOCAL aRet := {}
-   LOCAL aVersion
-   LOCAL cmatch
-   LOCAL nstart
-   LOCAL nlen
-   LOCAL s_reEnvVar := HB_RegexComp("(\d+\.\d+\.\d+)")
-   //LOCAL cString
+   Local hEnv := 0
+   Local hDbc := 0
+   Local nret
+   Local cVersion := ""
+   Local cSystemVers := ""
+   Local cBuff := ""
+   Local aRet := {}
+   Local aVersion
+   Local cmatch
+   Local nstart
+   Local nlen
+   Local s_reEnvVar := HB_RegexComp("(\d+\.\d+\.\d+)")
+   //Local cString
 
    HB_SYMBOL_UNUSED(hEnv)
    HB_SYMBOL_UNUSED(cVersion)
@@ -336,7 +336,7 @@ METHOD SR_ORACLE2:ConnectRaw(cDSN, cUser, cPassword, nVersion, cOwner, nSizeMaxB
       ::nRetCode := nRet
       ::hDbc := hDbc
       SR_MsgLogFile("Connection Error: " + ::lastError() + " - Connection string: " + ::cUser + "/" + Replicate("*", Len(::cPassWord)) + "@" + ::cDtb)
-      RETURN SELF
+      Return SELF
    ELSE
       ::cConnect := cConnect
       ::hDbc := hDbc
@@ -365,13 +365,13 @@ METHOD SR_ORACLE2:ConnectRaw(cDSN, cUser, cPassword, nVersion, cOwner, nSizeMaxB
    SR_SQLO2_SETSTATEMENTCACHESIZE(hdbc, 50)
    ::lOracle12 := (Val(aversion[1]) == 12)
 
-RETURN SELF
+Return SELF
 
 //------------------------------------------------------------------------
 
 METHOD SR_ORACLE2:End()
 
-   LOCAL nRet
+   Local nRet
 
    IF !Empty(::hDbc)
      IF (nRet := SR_SQLO2_DISCONNECT(::hDbc)) != SQL_SUCCESS
@@ -382,7 +382,7 @@ METHOD SR_ORACLE2:End()
    ::hEnv := 0
    ::hDbc := NIL
 
-RETURN NIL
+Return NIL
 
 //------------------------------------------------------------------------
 
@@ -390,7 +390,7 @@ METHOD SR_ORACLE2:Commit(lNoLog)
 
    ::super:Commit(lNoLog)
 
-RETURN (::nRetcode := SR_SQLO2_COMMIT(::hdbc))
+Return (::nRetcode := SR_SQLO2_COMMIT(::hdbc))
 
 //------------------------------------------------------------------------
 
@@ -398,14 +398,14 @@ METHOD SR_ORACLE2:RollBack()
 
    ::super:RollBack()
 
-RETURN (::nRetCode := SR_SQLO2_ROLLBACK(::hDbc))
+Return (::nRetCode := SR_SQLO2_ROLLBACK(::hDbc))
 
 //------------------------------------------------------------------------
 
 METHOD SR_ORACLE2:ExecuteRaw(cCommand)
 
-   LOCAL nRet
-   LOCAL i
+   Local nRet
+   Local i
 
    IF Upper(Left(LTrim(cCommand), 6)) == "SELECT"
       ::hStmt := ::hDBC
@@ -416,7 +416,7 @@ METHOD SR_ORACLE2:ExecuteRaw(cCommand)
 
          SR_ORACLEPREPARE2(::hDBC, ::cSqlPrepare, .T.)
          SR_ORACLEBINDALLOC2(::hDBC, Len(::aBindParameters))
-         FOR i := 1 TO Len(::aBindParameters )
+         For i := 1 To Len(::aBindParameters )
             IF HB_IsArray(::aBindParameters[i])
                IF HB_IsChar(::aBindParameters[i, 2])
                   SR_ORACLEINBINDPARAM2(::hDBC, i, -1, ::aBindParameters[i, 3], 0, ::aBindParameters[i, 2], .T.)
@@ -438,7 +438,7 @@ METHOD SR_ORACLE2:ExecuteRaw(cCommand)
                   SR_ORACLEINBINDPARAM2(::hDBC, i, 2, 15, 0, ::aBindParameters[i], .T.)
                ENDIF
             ENDIF
-         NEXT i
+         Next i
          nRet := SR_SQLO2_EXECUTE(::hDBC, ::cSqlPrepare, .T.)
 
          SR_ORACLEFREEBIND2(::hDbc)
@@ -454,29 +454,29 @@ METHOD SR_ORACLE2:ExecuteRaw(cCommand)
       ::lResultSet := .F.
    ENDIF
 
-RETURN nRet
+Return nRet
 
 //------------------------------------------------------------------------
 
-STATIC FUNCTION ProcessParams(cSql, nBound)
+Static Function ProcessParams(cSql, nBound)
 
-   LOCAL nPos
-   LOCAL cTemp := SubStr(cSql, 1, At("?", cSql) - 1)
-   LOCAL lHasParen := RAt(")", cSql) > 0
-   LOCAL lHasPointComma := RAt(";", cSql) > 0
-   LOCAL aItens
-   LOCAL cOriginal := cTemp + " "
-   LOCAL xParam
-   LOCAL nParamBound := 0
+   Local nPos
+   Local cTemp := SubStr(cSql, 1, At("?", cSql) - 1)
+   Local lHasParen := RAt(")", cSql) > 0
+   Local lHasPointComma := RAt(";", cSql) > 0
+   Local aItens
+   Local cOriginal := cTemp + " "
+   Local xParam
+   Local nParamBound := 0
 
    cSql := StrTran(cSql, cTemp, "")
    aItens := hb_aTokens("?", ",")
 
-   FOR EACH xParam IN aItens
+   For Each xParam In aItens
       nPos := SR_ENUMINDEX(xParam)
       cOriginal += AllTrim(":P" + StrZero(nPos, 3)) + " "
       nParamBound++
-   NEXT
+   Next
 
   IF lhasParen
      cOriginal += ")"
@@ -488,7 +488,7 @@ STATIC FUNCTION ProcessParams(cSql, nBound)
 
   nBound := nParamBound
 
-RETURN cOriginal
+Return cOriginal
 
 //------------------------------------------------------------------------
 
@@ -510,30 +510,30 @@ METHOD SR_ORACLE2:BINDPARAM(lStart, lIn, nLen, cRet, nLenRet)
 
    // OracleinBindParam(::hdbc, ::nParamStart, SQL_LONGVARCHAR, nLen, 0, @cRet, @nLenRet, lIn)
 
-RETURN SELF
+Return SELF
 
 //------------------------------------------------------------------------
 
 METHOD SR_ORACLE2:ConvertParams(c)
 
-   LOCAL nBound
-   LOCAL cRet := ProcessParams(c, @nBound)
+   Local nBound
+   Local cRet := ProcessParams(c, @nBound)
 
-RETURN cRet
+Return cRet
 
 //------------------------------------------------------------------------
 
 METHOD SR_ORACLE2:WriteMemo(cFileName, nRecno, cRecnoName, aColumnsAndData)
 
-RETURN SR_OracleWriteMemo2(::hDbc, cFileName, nRecno, cRecnoName, aColumnsAndData)
+Return SR_OracleWriteMemo2(::hDbc, cFileName, nRecno, cRecnoName, aColumnsAndData)
 
 //------------------------------------------------------------------------
 
 METHOD SR_ORACLE2:ExecSP(cComm, aReturn, nParam, aType)
 
-   LOCAL i
-   LOCAL n
-   LOCAL nError := 0
+   Local i
+   Local n
+   Local nError := 0
 
    HB_SYMBOL_UNUSED(nError)
 
@@ -545,7 +545,7 @@ METHOD SR_ORACLE2:ExecSP(cComm, aReturn, nParam, aType)
 
    SR_oraclebindalloc(::hdbc, nParam)
 
-   FOR i := 1 TO nParam
+   For i := 1 To nParam
       n := -1
       IF Len(aType) > 0
          IF aType[i] == "N"
@@ -553,7 +553,7 @@ METHOD SR_ORACLE2:ExecSP(cComm, aReturn, nParam, aType)
          ENDIF
       ENDIF
       SR_OracleinBindParam(::hdbc, i, n, 12, 0)
-   NEXT i
+   Next i
 
 #ifdef __XHARBOUR__
    TRY
@@ -573,36 +573,36 @@ METHOD SR_ORACLE2:ExecSP(cComm, aReturn, nParam, aType)
       ::RunTimeErr("", Str(SR_SQLO2_GETERRORCODE(::hDbc), 4) + " - " + SR_SQLO2_GETERRORDESCR(::hDbc))
    ELSE
    //IF nError >= 0
-      FOR i := 1 TO nParam
+      For i := 1 To nParam
          AAdd(aReturn, SR_ORACLEGETBINDDATA(::hdbc, i))
-      NEXT i
+      Next i
    ENDIF
 
    SR_ORACLEFREEBIND(::hdbc)
    SR_CLOSECURSOR(::hDbc)
 
-RETURN nError
+Return nError
 
 //------------------------------------------------------------------------
 
 METHOD SR_ORACLE2:ExecSPRC(cComm, lMsg, lFetch, aArray, cFile, cAlias, cVar, nMaxRecords, lNoRecno, cRecnoName, cDeletedName, lTranslate, nLogMode)
 
-   LOCAL i
-   LOCAL n
-   LOCAL nAllocated := 0
-   LOCAL nBlocks
-   LOCAL nError
-   LOCAL aFields
-   LOCAL nCols := 0
-   LOCAL aDb
-   LOCAL nFieldRec
-   LOCAL aMemo
-   LOCAL cFileTemp
-   LOCAL cEste
-   LOCAL nLenMemo
-   LOCAL nLinesMemo
-   LOCAL cCampo
-   LOCAL j
+   Local i
+   Local n
+   Local nAllocated := 0
+   Local nBlocks
+   Local nError
+   Local aFields
+   Local nCols := 0
+   Local aDb
+   Local nFieldRec
+   Local aMemo
+   Local cFileTemp
+   Local cEste
+   Local nLenMemo
+   Local nLinesMemo
+   Local cCampo
+   Local j
 
    HB_SYMBOL_UNUSED(nAllocated)
 
@@ -653,7 +653,7 @@ METHOD SR_ORACLE2:ExecSPRC(cComm, lMsg, lFetch, aArray, cFile, cAlias, cVar, nMa
 
    //nCols := SQLO2_NUMCOLS(::hDbc)
 
-   //FOR i := 1 TO nCols
+   //FOR i := 1 To nCols
    //   ORACLEBINDALLOC(::hDbc, i)
    //NEXT i
 
@@ -667,13 +667,13 @@ METHOD SR_ORACLE2:ExecSPRC(cComm, lMsg, lFetch, aArray, cFile, cAlias, cVar, nMa
          IF Select(cAlias) == 0
             aDb := {}
             IF lNoRecno
-               FOR i := 1 TO Len(aFields)
+               For i := 1 To Len(aFields)
                   IF aFields[i, 1] != cRecnoName
                      AAdd(aDb, aFields[i])
                   ELSE
                      nFieldRec := i
                   ENDIF
-               NEXT i
+               Next i
                DBCreate(cFile, SR_AdjustNum(aDb), SR_SetRDDTemp())
             ELSE
                DBCreate(cFile, SR_AdjustNum(aFields), SR_SetRDDTemp())
@@ -686,30 +686,30 @@ METHOD SR_ORACLE2:ExecSPRC(cComm, lMsg, lFetch, aArray, cFile, cAlias, cVar, nMa
 
          n := 1
 
-         DO WHILE n <= nMaxRecords .AND. ((::nRetCode := ::Fetch(, lTranslate)) == SQL_SUCCESS)
+         Do While n <= nMaxRecords .AND. ((::nRetCode := ::Fetch(, lTranslate)) == SQL_SUCCESS)
 
             APPEND BLANK
 
             IF nFieldRec == NIL
-               FOR i := 1 TO Len(aFields)
+               For i := 1 To Len(aFields)
                   FieldPut(i, ::FieldGet(i, aFields, lTranslate))
-               NEXT i
+               Next i
             ELSE
-               FOR i := 1 TO Len(aFields)
-                  DO CASE
-                  CASE i = nFieldRec
+               For i := 1 To Len(aFields)
+                  Do Case
+                  Case i = nFieldRec
                      ::FieldGet(i, aFields, lTranslate)
-                  CASE i > nFieldRec
+                  Case i > nFieldRec
                      FieldPut(i - 1, ::FieldGet(i, aFields, lTranslate))
-                  CASE i < nFieldRec
+                  Case i < nFieldRec
                      FieldPut(i, ::FieldGet(i, aFields, lTranslate))
-                  ENDCASE
-               NEXT i
+                  EndCase
+               Next i
             ENDIF
 
             n++
 
-         ENDDO
+         EndDo
 
          DBGoTop()
 
@@ -719,20 +719,20 @@ METHOD SR_ORACLE2:ExecSPRC(cComm, lMsg, lFetch, aArray, cFile, cAlias, cVar, nMa
          n := 0
          aFields := ::IniFields(.F., , , , , cRecnoName, cDeletedName, .T.)
 
-         FOR i := 1 TO Len(aFields)
+         For i := 1 To Len(aFields)
             ::cResult += PadR(aFields[i, 1], IIf(aFields[i, 2] == "M", Max(Len(aFields[i, 1]), IIf(::lShowTxtMemo, 79, 30)), Max(Len(aFields[i, 1]), aFields[i, 3])), "-") + " "
-         NEXT i
+         Next i
 
          ::cResult += SR_CRLF
          aMemo := Array(Len(aFields))
 
-         DO WHILE n <= ::nMaxTextLines .AND. ((::nRetCode := ::Fetch(, lTranslate)) == SQL_SUCCESS)
+         Do While n <= ::nMaxTextLines .AND. ((::nRetCode := ::Fetch(, lTranslate)) == SQL_SUCCESS)
 
             cEste := ""
             nLenMemo := 0
             nLinesMemo := 0
 
-            FOR i := 1 TO Len(aFields)
+            For i := 1 To Len(aFields)
                cCampo := ::FieldGet(i, aFields, lTranslate)
                IF aFields[i, 2] == "M"
                   nLenMemo := Max(Len(aFields[i, 1]), IIf(::lShowTxtMemo, 79, 30))
@@ -742,27 +742,27 @@ METHOD SR_ORACLE2:ExecSPRC(cComm, lMsg, lFetch, aArray, cFile, cAlias, cVar, nMa
                ELSE
                   cEste += PadR(SR_Val2Char(cCampo), Max(Len(aFields[i, 1]), aFields[i, 3])) + " "
                ENDIF
-            NEXT i
+            Next i
 
             ::cResult += cEste + SR_CRLF
             n++
 
             IF ::lShowTxtMemo .AND. nLinesMemo > 1
-               FOR j := 2 TO nLinesMemo
+               For j := 2 To nLinesMemo
                   cEste := ""
-                  FOR i := 1 TO Len(aFields)
+                  For i := 1 To Len(aFields)
                      IF aFields[i, 2] == "M"
                         cEste += memoline(aMemo[i], nLenMemo, j) + " "
                      ELSE
                         cEste += Space(Max(Len(aFields[i, 1]), aFields[i, 3])) + " "
                      ENDIF
-                  NEXT i
+                  Next i
                   ::cResult += cEste + SR_CRLF
                   n++
-               NEXT j
+               Next j
             ENDIF
 
-         ENDDO
+         EndDo
 
       ELSE      // Retorno deve ser para Array !
 
@@ -784,35 +784,35 @@ METHOD SR_ORACLE2:ExecSPRC(cComm, lMsg, lFetch, aArray, cFile, cAlias, cVar, nMa
          n := 0
          aFields := ::IniFields(.F., , , ,, cRecnoName, cDeletedName)
 
-         DO WHILE (::nRetCode := ::Fetch(, lTranslate)) = SQL_SUCCESS
+         Do While (::nRetCode := ::Fetch(, lTranslate)) = SQL_SUCCESS
             n++
             IF n > nAllocated
-               SWITCH nAllocated
-               CASE SR_ARRAY_BLOCK1
+               Switch nAllocated
+               Case SR_ARRAY_BLOCK1
                   nAllocated := SR_ARRAY_BLOCK2
-                  EXIT
-               CASE SR_ARRAY_BLOCK2
+                  Exit
+               Case SR_ARRAY_BLOCK2
                   nAllocated := SR_ARRAY_BLOCK3
-                  EXIT
-               CASE SR_ARRAY_BLOCK3
+                  Exit
+               Case SR_ARRAY_BLOCK3
                   nAllocated := SR_ARRAY_BLOCK4
-                  EXIT
-               CASE SR_ARRAY_BLOCK4
+                  Exit
+               Case SR_ARRAY_BLOCK4
                   nAllocated := SR_ARRAY_BLOCK5
-                  EXIT
+                  Exit
                SR_OTHERWISE
                   nAllocated += SR_ARRAY_BLOCK5
-               ENDSWITCH
+               EndSwitch
                ASize(aArray, nAllocated)
             ENDIF
             aArray[n] := Array(Len(aFields))
-            FOR i := 1 TO Len(aFields)
+            For i := 1 To Len(aFields)
                aArray[n, i] := ::FieldGet(i, aFields, lTranslate)
-            NEXT i
+            Next i
             IF n > nMaxRecords
-               EXIT
+               Exit
             ENDIF
-         ENDDO
+         EndDo
          ASize(aArray, n)
       ENDIF
 
@@ -831,14 +831,14 @@ METHOD SR_ORACLE2:ExecSPRC(cComm, lMsg, lFetch, aArray, cFile, cAlias, cVar, nMa
    HB_SYMBOL_UNUSED(aFields)
    HB_SYMBOL_UNUSED(nBlocks)
 
-RETURN 0
+Return 0
 
 FUNCTION SR_ExecuteSP2(cComm, aReturn)
 
-   //LOCAL i
-   //LOCAL n
-   LOCAL nError := 0
-   LOCAL oConn := SR_GetConnection()
+   //Local i
+   //Local n
+   Local nError := 0
+   Local oConn := SR_GetConnection()
 
    HB_SYMBOL_UNUSED(nError)
 
@@ -871,15 +871,15 @@ FUNCTION SR_ExecuteSP2(cComm, aReturn)
    SR_ORACLEFREEBIND(oConn:hdbc)
    SR_CLOSECURSOR(oConn:hDbc)
 
-RETURN nError
+Return nError
 
 #if 0
 FUNCTION SR_AdjustNum(a)
 
-   LOCAL b := AClone(a)
-   LOCAL i
+   Local b := AClone(a)
+   Local i
 
-   FOR i := 1 TO Len(b)
+   For i := 1 To Len(b)
 
       IF lNwgOldCompat
          IF b[i, 2] = "N"
@@ -901,13 +901,13 @@ FUNCTION SR_AdjustNum(a)
          b[i, 3] := 10
       ENDIF
 
-   NEXT i
+   Next i
 
-RETURN b
+Return b
 #endif
 
 // TODO:
 METHOD SR_ORACLE2:GetAffectedRows()
-RETURN 0
+Return 0
 
 #include "sr_oracle2_bind.c"

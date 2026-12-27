@@ -74,10 +74,10 @@ REQUEST HB_Deserialize
 Static s_DtAtiv, s_lHistorico
 Static s__nCnt := 1
 Static s_lCreateAsHistoric := .F.
-STATIC s_lPostgreSQLEscapeString := .T.
+Static s_lPostgreSQLEscapeString := .T.
 
 #ifdef HB_C52_UNDOC
-STATIC s_lNoAlert
+Static s_lNoAlert
 #endif
 
 //------------------------------------------------------------------------
@@ -85,73 +85,73 @@ STATIC s_lNoAlert
 FUNCTION SR_GoPhantom()
 
    IF IS_SQLRDD
-      RETURN (Select())->(dbInfo(DBI_INTERNAL_OBJECT)):sqlGoPhantom()
+      Return (Select())->(dbInfo(DBI_INTERNAL_OBJECT)):sqlGoPhantom()
    ENDIF
 
-RETURN NIL
+Return NIL
 
 //------------------------------------------------------------------------
 
 FUNCTION SR_WorkareaFileName()
 
    IF Empty(Alias())
-      RETURN ""
+      Return ""
    ENDIF
 
    IF !IS_SQLRDD
-      RETURN ""
+      Return ""
    ENDIF
 
-RETURN dbInfo(DBI_INTERNAL_OBJECT):cFileName
+Return dbInfo(DBI_INTERNAL_OBJECT):cFileName
 
 //------------------------------------------------------------------------
 
 FUNCTION SR_dbStruct()
 
    IF Empty(Alias())
-      RETURN {}
+      Return {}
    ENDIF
 
    IF !IS_SQLRDD
-      RETURN {}
+      Return {}
    ENDIF
 
-RETURN AClone(dbInfo(DBI_INTERNAL_OBJECT):aFields)
+Return AClone(dbInfo(DBI_INTERNAL_OBJECT):aFields)
 
 //------------------------------------------------------------------------
 
 FUNCTION SR_MsgLogFile(uMsg, p1, p2, p3, p4, p5, p6, p7, p8)
    SR_LogFile("sqlerror.log", {uMsg, p1, p2, p3, p4, p5, p6, p7, p8})
-RETURN NIL
+Return NIL
 
 //------------------------------------------------------------------------
 
 FUNCTION SR_Val2Char(a, n1, n2)
 
-   SWITCH ValType(a)
-   CASE "C"
-   CASE "M"
-      RETURN a
-   CASE "N"
+   Switch ValType(a)
+   Case "C"
+   Case "M"
+      Return a
+   Case "N"
       IF n1 != NIL .AND. n2 != NIL
-         RETURN Str(a, n1, n2)
+         Return Str(a, n1, n2)
       ENDIF
-      RETURN Str(a)
-   CASE "D"
-      RETURN DToC(a)
-   CASE "L"
-      RETURN IIf(a, ".T.", ".F.")
-   ENDSWITCH
+      Return Str(a)
+   Case "D"
+      Return DToC(a)
+   Case "L"
+      Return IIf(a, ".T.", ".F.")
+   EndSwitch
 
-RETURN ""
+Return ""
 
 //------------------------------------------------------------------------
 
 FUNCTION SR_LogFile(cFileName, aInfo, lAddDateTime)
 
-   LOCAL hFile
-   LOCAL cLine
-   LOCAL n
+   Local hFile
+   Local cLine
+   Local n
 
    Default lAddDatetime TO .T.
 
@@ -165,12 +165,12 @@ FUNCTION SR_LogFile(cFileName, aInfo, lAddDateTime)
 
    ENDIF
 
-   FOR n := 1 TO Len(aInfo)
+   For n := 1 To Len(aInfo)
       IF aInfo[n] == NIL
          Exit
       ENDIF
       cLine += SR_Val2CharQ(aInfo[n]) + Chr(9)
-   NEXT n
+   Next n
 
    cLine += SR_CRLF
 
@@ -184,7 +184,7 @@ FUNCTION SR_LogFile(cFileName, aInfo, lAddDateTime)
    FWrite(hFile, AllTrim(cLine))
    FClose(hFile)
 
-RETURN NIL
+Return NIL
 
 //------------------------------------------------------------------------
 
@@ -192,50 +192,50 @@ FUNCTION SR_FilterStatus(lEnable)
 
    IF IS_SQLRDD
       IF HB_IsLogical(lEnable) 
-         RETURN (Select())->(dbInfo(DBI_INTERNAL_OBJECT)):lDisableFlts := !lEnable
+         Return (Select())->(dbInfo(DBI_INTERNAL_OBJECT)):lDisableFlts := !lEnable
       ELSE
-         RETURN (Select())->(dbInfo(DBI_INTERNAL_OBJECT)):lDisableFlts
+         Return (Select())->(dbInfo(DBI_INTERNAL_OBJECT)):lDisableFlts
       ENDIF
    ENDIF
 
-RETURN .F.
+Return .F.
 
 //------------------------------------------------------------------------
 
 FUNCTION SR_CreateConstraint(aSourceColumns, cTargetTable, aTargetColumns, cConstraintName)
 
    IF IS_SQLRDD
-      RETURN (Select())->(dbInfo(DBI_INTERNAL_OBJECT)):CreateConstraint(dbInfo(DBI_INTERNAL_OBJECT):cFileName, aSourceColumns, cTargetTable, aTargetColumns, cConstraintName)
+      Return (Select())->(dbInfo(DBI_INTERNAL_OBJECT)):CreateConstraint(dbInfo(DBI_INTERNAL_OBJECT):cFileName, aSourceColumns, cTargetTable, aTargetColumns, cConstraintName)
    ENDIF
 
-RETURN NIL
+Return NIL
 
 //------------------------------------------------------------------------
 
 FUNCTION SR_DropConstraint(cConstraintName, lFKs)
 
    IF IS_SQLRDD
-      RETURN (Select())->(dbInfo(DBI_INTERNAL_OBJECT)):DropConstraint(dbInfo(DBI_INTERNAL_OBJECT):cFileName, cConstraintName, lFKs)
+      Return (Select())->(dbInfo(DBI_INTERNAL_OBJECT)):DropConstraint(dbInfo(DBI_INTERNAL_OBJECT):cFileName, cConstraintName, lFKs)
    ENDIF
 
-RETURN NIL
+Return NIL
 
 //------------------------------------------------------------------------
 
 FUNCTION SR_ChangeStruct(cTableName, aNewStruct)
 
-   LOCAL oWA
-   LOCAL lOk := .T.
-   LOCAL aToDrop := {}
-   LOCAL aToFix := {}
-   LOCAL i
-   LOCAL n
-   LOCAL cAlias
-   LOCAL nReg
-   LOCAL cTblName
-   LOCAL nAlias
-   LOCAL nOrd
-   LOCAL aDirect := {}
+   Local oWA
+   Local lOk := .T.
+   Local aToDrop := {}
+   Local aToFix := {}
+   Local i
+   Local n
+   Local cAlias
+   Local nReg
+   Local cTblName
+   Local nAlias
+   Local nOrd
+   Local aDirect := {}
 
    IF Select() == 0
       SR_RuntimeErr(, "SR_ChengeStructure: Workarea not in use.")
@@ -264,7 +264,7 @@ FUNCTION SR_ChangeStruct(cTableName, aNewStruct)
       SR_LogFile("changestruct.log", {oWA:cFileName, "Original Structure:", e"\r\n" + sr_showVector(oWA:aFields)})
       SR_LogFile("changestruct.log", {oWA:cFileName, "New Structure:", e"\r\n" + sr_showVector(aNewStruct)})
 
-      FOR i := 1 TO Len(aNewStruct)
+      For i := 1 To Len(aNewStruct)
          aNewStruct[i, 1] := Upper(AllTrim(aNewStruct[i, 1]))
          IF (n := AScan(oWA:aFields, {|x|x[1] == aNewStruct[i, 1]})) > 0
 
@@ -316,9 +316,9 @@ FUNCTION SR_ChangeStruct(cTableName, aNewStruct)
             AAdd(aToFix, AClone(aNewStruct[i]))
             SR_LogFile("changestruct.log", {oWA:cFileName, "Will add column:", aNewStruct[i, 1]})
          ENDIF
-      NEXT i
+      Next i
 
-      FOR i := 1 TO Len(oWA:aFields)
+      For i := 1 To Len(oWA:aFields)
          IF (n := AScan(aNewStruct, {|x|x[1] == oWA:aFields[i, 1]})) == 0
             IF (!oWA:aFields[i, 1] == oWA:cRecnoName) .AND. (!oWA:aFields[i, 1] == oWA:cDeletedName) .AND. oWA:oSql:nSystemID != SQLRDD_RDBMS_IBMDB2
                AAdd(aToDrop, AClone(oWA:aFields[i]))
@@ -326,7 +326,7 @@ FUNCTION SR_ChangeStruct(cTableName, aNewStruct)
             ENDIF
          ENDIF
          HB_SYMBOL_UNUSED(n)
-      NEXT i
+      Next i
       IF Len(aDirect) > 0 .AND. ( ;
               oWA:oSql:nSystemID == SQLRDD_RDBMS_FIREBR ;
          .OR. oWA:oSql:nSystemID == SQLRDD_RDBMS_FIREBR3 ;
@@ -346,13 +346,13 @@ FUNCTION SR_ChangeStruct(cTableName, aNewStruct)
          oWA:AlterColumns(aToFix, .T.)
       ENDIF
 
-      FOR i := 1 TO Len(aToDrop)
+      For i := 1 To Len(aToDrop)
          IF aToDrop[i, 1] == "BACKUP_"
             oWA:DropColumn(aToDrop[i, 1], .F.)
          ELSE
             oWA:DropColumn(aToDrop[i, 1], .T.)
          ENDIF
-      NEXT i
+      Next i
 
       SELECT (nALias)
       DBCloseArea()
@@ -372,7 +372,7 @@ FUNCTION SR_ChangeStruct(cTableName, aNewStruct)
       SR_RuntimeErr(, "SR_ChengeStructure: Not a SQLRDD workarea.")
    ENDIF
 
-RETURN lOk
+Return lOk
 
 //------------------------------------------------------------------------
 
@@ -385,7 +385,7 @@ FUNCTION SR_SetCurrDate(d)
       ENDIF
    ENDIF
 
-RETURN d
+Return d
 
 //------------------------------------------------------------------------
 
@@ -395,7 +395,7 @@ FUNCTION SR_QuickAppend(l)
       l := (Select())->(dbInfo(DBI_INTERNAL_OBJECT)):SetQuickAppend(l)
    ENDIF
 
-RETURN l
+Return l
 
 //------------------------------------------------------------------------
 
@@ -408,23 +408,23 @@ FUNCTION SR_SetColPK(cColName)
       ENDIF
    ENDIF
 
-RETURN cColName
+Return cColName
 
 //------------------------------------------------------------------------
 
 FUNCTION SR_IsWAHist()
 
    IF IS_SQLRDD
-      RETURN (Select())->(dbInfo(DBI_INTERNAL_OBJECT)):lHistoric
+      Return (Select())->(dbInfo(DBI_INTERNAL_OBJECT)):lHistoric
    ENDIF
 
-RETURN .F.
+Return .F.
 
 //------------------------------------------------------------------------
 
 FUNCTION SR_SetReverseIndex(nIndex, lSet)
 
-   LOCAL lOldSet
+   Local lOldSet
 
    IF IS_SQLRDD .AND. nIndex > 0 .AND. nIndex <= Len((Select())->(dbInfo(DBI_INTERNAL_OBJECT)):aIndex)
       lOldSet := (Select())->(dbInfo(DBI_INTERNAL_OBJECT)):aIndex[nIndex, SR_AINDEX_DESCEND_INDEX_ORDER]
@@ -433,7 +433,7 @@ FUNCTION SR_SetReverseIndex(nIndex, lSet)
       ENDIF
    ENDIF
 
-RETURN lOldSet
+Return lOldSet
 
 //------------------------------------------------------------------------
 
@@ -443,7 +443,7 @@ FUNCTION SR_SetNextDt(d)
       (Select())->(dbInfo(DBI_INTERNAL_OBJECT)):SetNextDt(d)
    ENDIF
 
-RETURN NIL
+Return NIL
 
 //------------------------------------------------------------------------
 
@@ -454,7 +454,7 @@ FUNCTION SR_DisableHistoric()
       (Select())->(dbInfo(DBI_INTERNAL_OBJECT)):Refresh()
    ENDIF
 
-RETURN NIL
+Return NIL
 
 //------------------------------------------------------------------------
 
@@ -465,13 +465,13 @@ FUNCTION SR_EnableHistoric()
       (Select())->(dbInfo(DBI_INTERNAL_OBJECT)):Refresh()
    ENDIF
 
-RETURN NIL
+Return NIL
 
 //------------------------------------------------------------------------
 
 FUNCTION SR_GetActiveDt()
 
-RETURN s_DtAtiv
+Return s_DtAtiv
 
 //------------------------------------------------------------------------
 
@@ -479,19 +479,19 @@ FUNCTION SR_SetActiveDt(d)
 
    DEFAULT d TO Date()
 
-RETURN s_DtAtiv := d
+Return s_DtAtiv := d
 
 //------------------------------------------------------------------------
 
 FUNCTION SR_SetActiveDate(d)
 
-   LOCAL dOld := s_DtAtiv
+   Local dOld := s_DtAtiv
 
    IF d != NIL
       s_DtAtiv := d
    ENDIF
 
-RETURN dOld
+Return dOld
 
 //------------------------------------------------------------------------
 
@@ -505,7 +505,7 @@ Return
 
 FUNCTION SR_SetCreateAsHistoric(l)
 
-   LOCAL lOld := s_lCreateAsHistoric
+   Local lOld := s_lCreateAsHistoric
    
    HB_SYMBOL_UNUSED(lOld)
 
@@ -513,13 +513,13 @@ FUNCTION SR_SetCreateAsHistoric(l)
       s_lCreateAsHistoric := l
    ENDIF
 
-RETURN s_lCreateAsHistoric
+Return s_lCreateAsHistoric
 
 //------------------------------------------------------------------------
 
 FUNCTION SR_HasHistoric()
 
-RETURN (s_lHistorico := .T.)
+Return (s_lHistorico := .T.)
 
 //------------------------------------------------------------------------
 
@@ -527,100 +527,100 @@ FUNCTION SR_cDBValue(uData, nSystemID)
 
    default nSystemID TO SR_GetConnection():nSystemID
 
-RETURN SR_SubQuoted(ValType(uData), uData, nSystemID)
+Return SR_SubQuoted(ValType(uData), uData, nSystemID)
 
 //------------------------------------------------------------------------
 
-STATIC FUNCTION SR_SubQuoted(cType, uData, nSystemID)
+Static Function SR_SubQuoted(cType, uData, nSystemID)
 
-   LOCAL cRet
-   LOCAL cOldSet := SET(_SET_DATEFORMAT)
+   Local cRet
+   Local cOldSet := SET(_SET_DATEFORMAT)
 
-   SWITCH cType
+   Switch cType
 
-   CASE "C"
-   CASE "M"
-      SWITCH nSystemID
-      CASE SQLRDD_RDBMS_ORACLE
-         RETURN "'" + RTrim(StrTran(uData, "'", "'||" + "CHR(39)" + "||'")) + "'"
-      CASE SQLRDD_RDBMS_MSSQL7
-         RETURN "'" + RTrim(StrTran(uData, "'", "'" + "'")) + "'"
-      CASE SQLRDD_RDBMS_POSTGR
-         RETURN IIf(SR_GetPostgreSQLEscapeString(), "E'", "'") + StrTran(RTrim(StrTran(uData, "'", "'" + "'")), "\", "\\") + "'"
+   Case "C"
+   Case "M"
+      Switch nSystemID
+      Case SQLRDD_RDBMS_ORACLE
+         Return "'" + RTrim(StrTran(uData, "'", "'||" + "CHR(39)" + "||'")) + "'"
+      Case SQLRDD_RDBMS_MSSQL7
+         Return "'" + RTrim(StrTran(uData, "'", "'" + "'")) + "'"
+      Case SQLRDD_RDBMS_POSTGR
+         Return IIf(SR_GetPostgreSQLEscapeString(), "E'", "'") + StrTran(RTrim(StrTran(uData, "'", "'" + "'")), "\", "\\") + "'"
       SR_OTHERWISE
-         RETURN "'" + RTrim(StrTran(uData, "'", "")) + "'"
-      ENDSWITCH
+         Return "'" + RTrim(StrTran(uData, "'", "")) + "'"
+      EndSwitch
 
-   CASE "D"
-      SWITCH nSystemID
-      CASE SQLRDD_RDBMS_ORACLE
-         RETURN "TO_DATE('" + RTrim(DToS(uData)) + "','YYYYMMDD')"
-      CASE SQLRDD_RDBMS_IBMDB2
-      CASE SQLRDD_RDBMS_ADABAS
-         RETURN "'" + Transform(DToS(uData), "@R 9999-99-99") + "'"
-      CASE SQLRDD_RDBMS_SQLBAS
-         RETURN "'" + SR_dtosDot(uData) + "'"
-      CASE SQLRDD_RDBMS_INFORM
-         RETURN "'" + SR_dtoUS(uData) + "'"
-      CASE SQLRDD_RDBMS_INGRES
-         RETURN "'" + SR_dtoDot(uData) + "'"
-      CASE SQLRDD_RDBMS_FIREBR
-      CASE SQLRDD_RDBMS_FIREBR3
-      CASE SQLRDD_RDBMS_FIREBR4
-      CASE SQLRDD_RDBMS_FIREBR5
-         RETURN "'" + Transform(DToS(uData), "@R 9999/99/99") + "'"
-      CASE SQLRDD_RDBMS_CACHE
-         RETURN "{d '" + Transform(DToS(IIf(Year(uData) < 1850, SToD("18500101"), uData)), "@R 9999-99-99") + "'}"
+   Case "D"
+      Switch nSystemID
+      Case SQLRDD_RDBMS_ORACLE
+         Return "TO_DATE('" + RTrim(DToS(uData)) + "','YYYYMMDD')"
+      Case SQLRDD_RDBMS_IBMDB2
+      Case SQLRDD_RDBMS_ADABAS
+         Return "'" + Transform(DToS(uData), "@R 9999-99-99") + "'"
+      Case SQLRDD_RDBMS_SQLBAS
+         Return "'" + SR_dtosDot(uData) + "'"
+      Case SQLRDD_RDBMS_INFORM
+         Return "'" + SR_dtoUS(uData) + "'"
+      Case SQLRDD_RDBMS_INGRES
+         Return "'" + SR_dtoDot(uData) + "'"
+      Case SQLRDD_RDBMS_FIREBR
+      Case SQLRDD_RDBMS_FIREBR3
+      Case SQLRDD_RDBMS_FIREBR4
+      Case SQLRDD_RDBMS_FIREBR5
+         Return "'" + Transform(DToS(uData), "@R 9999/99/99") + "'"
+      Case SQLRDD_RDBMS_CACHE
+         Return "{d '" + Transform(DToS(IIf(Year(uData) < 1850, SToD("18500101"), uData)), "@R 9999-99-99") + "'}"
       SR_OTHERWISE
-         RETURN "'" + DToS(uData) + "'"
-      ENDSWITCH
+         Return "'" + DToS(uData) + "'"
+      EndSwitch
 
-   CASE "N"
-      RETURN LTrim(Str(uData))
+   Case "N"
+      Return LTrim(Str(uData))
 
-   CASE "L"
-      SWITCH nSystemID
-      CASE SQLRDD_RDBMS_POSTGR
-      CASE SQLRDD_RDBMS_FIREBR3
-      CASE SQLRDD_RDBMS_FIREBR4
-      CASE SQLRDD_RDBMS_FIREBR5
-         RETURN IIf(uData, "true", "false")
-      CASE SQLRDD_RDBMS_INFORM
-         RETURN IIf(uData, "'t'", "'f'")
+   Case "L"
+      Switch nSystemID
+      Case SQLRDD_RDBMS_POSTGR
+      Case SQLRDD_RDBMS_FIREBR3
+      Case SQLRDD_RDBMS_FIREBR4
+      Case SQLRDD_RDBMS_FIREBR5
+         Return IIf(uData, "true", "false")
+      Case SQLRDD_RDBMS_INFORM
+         Return IIf(uData, "'t'", "'f'")
       SR_OTHERWISE
-         RETURN IIf(uData, "1", "0")
-      ENDSWITCH
+         Return IIf(uData, "1", "0")
+      EndSwitch
 
-   CASE "T"
+   Case "T"
       IF Empty(uData)
-         RETURN "NULL"
+         Return "NULL"
       ENDIF
-      SWITCH nSystemID
-      CASE SQLRDD_RDBMS_POSTGR
-         RETURN "'" + Transform(hb_ttos(uData), "@R 9999-99-99 99:99:99") + "'"
-      CASE SQLRDD_RDBMS_ORACLE
-         RETURN " TIMESTAMP '" + Transform(hb_ttos(uData), "@R 9999-99-99 99:99:99") + "'"
+      Switch nSystemID
+      Case SQLRDD_RDBMS_POSTGR
+         Return "'" + Transform(hb_ttos(uData), "@R 9999-99-99 99:99:99") + "'"
+      Case SQLRDD_RDBMS_ORACLE
+         Return " TIMESTAMP '" + Transform(hb_ttos(uData), "@R 9999-99-99 99:99:99") + "'"
       SR_OTHERWISE
          Set(_SET_DATEFORMAT, "yyyy-mm-dd")
          cRet := hb_ttoc(uData)
          Set(_SET_DATEFORMAT, cOldSet)
-         RETURN "'" + cRet + "'"
-      ENDSWITCH
+         Return "'" + cRet + "'"
+      EndSwitch
 
    SR_OTHERWISE
       cRet := SR_STRTOHEX(HB_Serialize(uData))
-      RETURN SR_SubQuoted("C", SR_SQL_SERIALIZED_SIGNATURE + Str(Len(cRet), 10) + cRet, nSystemID)
+      Return SR_SubQuoted("C", SR_SQL_SERIALIZED_SIGNATURE + Str(Len(cRet), 10) + cRet, nSystemID)
 
-   ENDSWITCH
+   EndSwitch
 
-RETURN ""
+Return ""
 
 //------------------------------------------------------------------------
 
 FUNCTION SR_WriteTimeLog(cComm, oCnn, nLimisencos)
 
-   LOCAL nAlAtual := Select()
-   LOCAL TRACE_STRUCT := { ;
+   Local nAlAtual := Select()
+   Local TRACE_STRUCT := { ;
                            { "USUARIO",    "C", 10, 0 },;
                            { "DATA",       "D", 08, 0 },;
                            { "HORA",       "C", 08, 0 },;
@@ -639,13 +639,13 @@ FUNCTION SR_WriteTimeLog(cComm, oCnn, nLimisencos)
          DBCreate("long_qry.dbf", TRACE_STRUCT, "DBFNTX")
       ENDIF
 
-      DO WHILE .T.
+      Do While .T.
          DBUseArea(.T., "DBFNTX", "long_qry.dbf", "LONG_QRY", .T., .F.)
          IF !NetErr()
-            exit
+            Exit
          ENDIF
          hb_idleSleep(500 / 1000)
-      ENDDO
+      EndDo
 
       LONG_QRY->(DBAppend())
       REPLACE LONG_QRY->DATA         WITH Date()
@@ -664,13 +664,13 @@ FUNCTION SR_WriteTimeLog(cComm, oCnn, nLimisencos)
          DBCreate("long_qry.dbf", TRACE_STRUCT, "DBFNTX")
       ENDIF
 
-      DO WHILE .T.
+      Do While .T.
          DBUseArea(.T., "DBFNTX", "long_qry.dbf", "LONG_QRY", .T., .F.)
          IF !NetErr()
-            exit
+            Exit
          ENDIF
          hb_idleSleep(500 / 1000)
-      ENDDO
+      EndDo
 
       LONG_QRY->(DBAppend())
       REPLACE LONG_QRY->DATA         WITH Date()
@@ -686,37 +686,37 @@ FUNCTION SR_WriteTimeLog(cComm, oCnn, nLimisencos)
 
    DBSelectArea(nAlAtual)
 
-RETURN NIL
+Return NIL
 
 //------------------------------------------------------------------------
 
 FUNCTION SR_uCharToVal(cVal, cType, nLen)
 
-   SWITCH cType
-   CASE "C"
+   Switch cType
+   Case "C"
       IF nLen == NIL
-         RETURN cVal
+         Return cVal
       ELSE
-         RETURN PadR(cVal, nLen)
+         Return PadR(cVal, nLen)
       ENDIF
-   CASE "M"
-      RETURN cVal
-   CASE "D"
-      RETURN CToD(cVal)
-   CASE "N"
-      RETURN Val(cVal)
-   CASE "L"
-      RETURN cVal $ "1.T.SYsy.t."
-   ENDSWITCH
+   Case "M"
+      Return cVal
+   Case "D"
+      Return CToD(cVal)
+   Case "N"
+      Return Val(cVal)
+   Case "L"
+      Return cVal $ "1.T.SYsy.t."
+   EndSwitch
 
-RETURN ""
+Return ""
 
 //------------------------------------------------------------------------
 
 FUNCTION SR_WriteDbLog(cComm, oCnn)
 
-   LOCAL nAlAtual := Select()
-   LOCAL TRACE_STRUCT := { ;
+   Local nAlAtual := Select()
+   Local TRACE_STRUCT := { ;
                            { "USUARIO",    "C", 10, 0 },;
                            { "DATA",       "D", 08, 0 },;
                            { "HORA",       "C", 08, 0 },;
@@ -736,13 +736,13 @@ FUNCTION SR_WriteDbLog(cComm, oCnn)
          DBCreate("sqllog.dbf", TRACE_STRUCT, "DBFNTX")
       ENDIF
 
-      DO WHILE .T.
+      Do While .T.
          DBUseArea(.T., "DBFNTX", "sqllog.dbf", "SQLLOG", .T., .F.)
          IF !NetErr()
-            EXIT
+            Exit
          ENDIF
          hb_idleSleep(500 / 1000)
-      ENDDO
+      EndDo
 
       SQLLOG->(DBAppend())
       REPLACE SQLLOG->DATA         WITH Date()
@@ -760,13 +760,13 @@ FUNCTION SR_WriteDbLog(cComm, oCnn)
          DBCreate("sqllog.dbf", TRACE_STRUCT, "DBFNTX")
       ENDIF
 
-      DO WHILE .T.
+      Do While .T.
          DBUseArea(.T., "DBFNTX", "sqllog.dbf", "SQLLOG", .T., .F.)
          IF !NetErr()
-            EXIT
+            Exit
          ENDIF
          hb_idleSleep(500 / 1000)
-      ENDDO
+      EndDo
 
       SQLLOG->(DBAppend())
       REPLACE SQLLOG->DATA         WITH Date()
@@ -781,20 +781,20 @@ FUNCTION SR_WriteDbLog(cComm, oCnn)
 
    DBSelectArea(nAlAtual)
 
-RETURN NIL
+Return NIL
 
 //------------------------------------------------------------------------
 
 FUNCTION SR_ShowVector(a)
 
-   LOCAL cRet := ""
-   LOCAL i
+   Local cRet := ""
+   Local i
 
    IF HB_IsArray(a) 
 
       cRet := "{"
 
-      FOR i := 1 TO Len(a)
+      For i := 1 To Len(a)
 
          IF HB_IsArray(a[i])
             cRet += SR_showvector(a[i]) + IIf(i == Len(a), "", ",") + SR_CRLF
@@ -802,7 +802,7 @@ FUNCTION SR_ShowVector(a)
             cRet += SR_Val2CharQ(a[i]) + IIf(i == Len(a), "", ",")
          ENDIF
 
-      NEXT i
+      Next i
 
       cRet += "}"
 
@@ -812,96 +812,96 @@ FUNCTION SR_ShowVector(a)
 
    ENDIF
 
-RETURN cRet
+Return cRet
 
 //------------------------------------------------------------------------
 
 FUNCTION SR_Val2CharQ(uData)
 
-   LOCAL cType := ValType(uData)
+   Local cType := ValType(uData)
 
-   SWITCH cType
-   CASE "C"
-      //RETURN (["] + uData + ["])
-      RETURN AllTrim(uData)
-   CASE "N"
-      RETURN AllTrim(Str(uData))
-   CASE "D"
-      RETURN DToC(uData)
-   CASE "T"
-      RETURN hb_ttoc(uData)
-   CASE "L"
-      RETURN IIf(uData, ".T.", ".F.")
-   CASE "A"
-      RETURN "{Array}"
-   CASE "O"
-      RETURN "{Object}"
-   CASE "B"
-      RETURN "{||Block}"
+   Switch cType
+   Case "C"
+      //Return (["] + uData + ["])
+      Return AllTrim(uData)
+   Case "N"
+      Return AllTrim(Str(uData))
+   Case "D"
+      Return DToC(uData)
+   Case "T"
+      Return hb_ttoc(uData)
+   Case "L"
+      Return IIf(uData, ".T.", ".F.")
+   Case "A"
+      Return "{Array}"
+   Case "O"
+      Return "{Object}"
+   Case "B"
+      Return "{||Block}"
    SR_OTHERWISE
-      RETURN "NIL"
-   ENDSWITCH
+      Return "NIL"
+   EndSwitch
 
-RETURN "NIL"
+Return "NIL"
 
 //------------------------------------------------------------------------
 
 FUNCTION SR_BlankVar(cType, nLen, nDec)
 
-   LOCAL nVal
+   Local nVal
 
    HB_SYMBOL_UNUSED(nDec) // To remove warning
 
-   SWITCH cType
-   CASE "C"
-   CASE "M"
-      RETURN Space(nLen)
-   CASE "L"
-      RETURN .F.
-   CASE "D"
-      RETURN CToD("")
-   CASE "N"
+   Switch cType
+   Case "C"
+   Case "M"
+      Return Space(nLen)
+   Case "L"
+      Return .F.
+   Case "D"
+      Return CToD("")
+   Case "N"
       IF nDec > 0
-         SWITCH ndec
-         CASE 1
+         Switch ndec
+         Case 1
             nVal := 0.0
-            EXIT
-         CASE 2
+            Exit
+         Case 2
             nVal := 0.00
-            EXIT
-         CASE 3
+            Exit
+         Case 3
             nVal := 0.000
-            EXIT
-         CASE 4
+            Exit
+         Case 4
             nVal := 0.0000
-            EXIT
-         CASE 5
+            Exit
+         Case 5
             nVal := 0.00000
-            EXIT
-         CASE 6
+            Exit
+         Case 6
             nVal := 0.000000
-            EXIT
+            Exit
          SR_OTHERWISE
             nVal := 0.00
-         ENDSWITCH
-         RETURN nVal
+         EndSwitch
+         Return nVal
       ENDIF
-      RETURN 0
-   CASE "T"
-      RETURN hb_datetime(0, 0, 0, 0, 0, 0, 0)
-   ENDSWITCH
+      Return 0
+   Case "T"
+      Return hb_datetime(0, 0, 0, 0, 0, 0, 0)
+   EndSwitch
 
-RETURN ""
+Return ""
 
 //------------------------------------------------------------------------
 
 FUNCTION SR_HistExpression(n, cTable, cPK, CurrDate, nSystem)
 
-   LOCAL cRet
-   LOCAL cAl1
-   LOCAL cAl2
-   LOCAL cAlias
-   LOCAL oCnn
+   Local cRet
+   Local cAl1
+   Local cAl2
+   Local cAlias
+   Local oCnn
 
    oCnn := SR_GetConnection()
 
@@ -930,16 +930,16 @@ FUNCTION SR_HistExpression(n, cTable, cPK, CurrDate, nSystem)
 
    cRet += "))"
 
-RETURN cRet
+Return cRet
 
 //------------------------------------------------------------------------
 
 FUNCTION SR_HistExpressionWhere(n, cTable, cPK, CurrDate, nSystem, cAlias)
 
-   LOCAL cRet
-   LOCAL cAl1
-   LOCAL cAl2
-   LOCAL oCnn
+   Local cRet
+   Local cAl1
+   Local cAl2
+   Local oCnn
 
    oCnn := SR_GetConnection()
 
@@ -967,7 +967,7 @@ FUNCTION SR_HistExpressionWhere(n, cTable, cPK, CurrDate, nSystem, cAlias)
 
    cRet += "))"
 
-RETURN cRet
+Return cRet
 
 //------------------------------------------------------------------------
 
@@ -977,7 +977,7 @@ FUNCTION SR_SetNextSvVers(lVers)
       (Select())->(dbInfo(DBI_INTERNAL_OBJECT)):lVers := lVers
    ENDIF
 
-RETURN NIL
+Return NIL
 
 //------------------------------------------------------------------------
 
@@ -985,20 +985,20 @@ FUNCTION SR_GetRddName(nArea)
 
    DEFAULT nArea TO Select()
 
-   DO CASE
-   CASE Empty(Alias(nArea))
-      RETURN "    "
-   OTHERWISE
-      RETURN (nArea)->(RddName())
-   ENDCASE
+   Do Case
+   Case Empty(Alias(nArea))
+      Return "    "
+   Otherwise
+      Return (nArea)->(RddName())
+   EndCase
 
-RETURN ""
+Return ""
 
 //------------------------------------------------------------------------
 
 FUNCTION SR_IsSQLWorkarea()
 
-RETURN "*" + SR_GetRddName() + "*" $ "*SQLRDD*ODBCRDD*SQLEX*"
+Return "*" + SR_GetRddName() + "*" $ "*SQLRDD*ODBCRDD*SQLEX*"
 
 //------------------------------------------------------------------------
 
@@ -1008,7 +1008,7 @@ FUNCTION SR_OrdCondSet(cForSql, cForxBase)
       (Select())->(dbInfo(DBI_INTERNAL_OBJECT)):OrdSetForClause(cForSql, cForxBase)
    ENDIF
 
-RETURN NIL
+Return NIL
 
 //------------------------------------------------------------------------
 
@@ -1021,69 +1021,69 @@ FUNCTION SR_SetJoin(nAreaTarget, cField, nAlias, nOrderTarget)
 
    SR_RuntimeErr(, "SR_SetJoin() is no longer supported")
 
-RETURN NIL
+Return NIL
 
 //------------------------------------------------------------------------
 
 FUNCTION SR_AddRuleNotNull(cCol)
 
-   LOCAL lRet
+   Local lRet
 
    IF IS_SQLRDD
       lRet := (Select())->(dbInfo(DBI_INTERNAL_OBJECT)):AddRuleNotNull(cCol)
       SR_CleanTabInfoCache()
-      RETURN lRet
+      Return lRet
    ENDIF
 
-RETURN .F.
+Return .F.
 
 //------------------------------------------------------------------------
 
 FUNCTION SR_Deserialize(uData)
 
-   //LOCAL ctemp
-   //LOCAL cdes
-   //LOCALchex
+   //Local ctemp
+   //Local cdes
+   //Localchex
 
    // cTemp := udata
    // altd()
    // cHex := SR_HEXTOSTR(SubStr(uData, 21, Val(SubStr(uData, 11, 10))))
    // cdes := sr_Deserialize1(cHex)
    // tracelog(udata, chex, cdes)
-   // RETURN cdes
+   // Return cdes
 
-RETURN SR_Deserialize1(SR_HEXTOSTR(SubStr(uData, 21, Val(SubStr(uData, 11, 10)))))
+Return SR_Deserialize1(SR_HEXTOSTR(SubStr(uData, 21, Val(SubStr(uData, 11, 10)))))
 
 //------------------------------------------------------------------------
 
 FUNCTION SR_DropRuleNotNull(cCol)
 
-   LOCAL lRet
+   Local lRet
 
    IF IS_SQLRDD
       lRet := (Select())->(dbInfo(DBI_INTERNAL_OBJECT)):DropRuleNotNull(cCol)
       SR_CleanTabInfoCache()
-      RETURN lRet
+      Return lRet
    ENDIF
 
-RETURN .F.
+Return .F.
 
 //------------------------------------------------------------------------
 
 FUNCTION SR_LastSQLError()
 
    IF IS_SQLRDD
-      RETURN (Select())->(dbInfo(DBI_INTERNAL_OBJECT)):oSql:cSQLError
+      Return (Select())->(dbInfo(DBI_INTERNAL_OBJECT)):oSql:cSQLError
    ENDIF
 
-RETURN ""
+Return ""
 
 //------------------------------------------------------------------------
 
 FUNCTION SR_SetFilter(cFlt)
 
-   LOCAL oWA
-   LOCAL uRet
+   Local oWA
+   Local uRet
 
    IF IS_SQLRDD
       oWA := (Select())->(dbInfo(DBI_INTERNAL_OBJECT))
@@ -1096,7 +1096,7 @@ FUNCTION SR_SetFilter(cFlt)
       ENDIF
    ENDIF
 
-RETURN uRet
+Return uRet
 
 //------------------------------------------------------------------------
 
@@ -1106,33 +1106,33 @@ FUNCTION SR_ResetStatistics()
       (Select())->(dbInfo(DBI_INTERNAL_OBJECT)):ResetStatistics()
    ENDIF
 
-RETURN NIL
+Return NIL
 
 //------------------------------------------------------------------------
 
 FUNCTION SR_GetnConnection()
 
    IF IS_SQLRDD
-      RETURN (Select())->(dbInfo(DBI_INTERNAL_OBJECT):oSql:nID)
+      Return (Select())->(dbInfo(DBI_INTERNAL_OBJECT):oSql:nID)
    ENDIF
 
-RETURN 0
+Return 0
 
 //------------------------------------------------------------------------
 
 FUNCTION SR_HasFilters()
 
    IF IS_SQLRDD
-      RETURN (Select())->(dbInfo(DBI_INTERNAL_OBJECT)):HasFilters()
+      Return (Select())->(dbInfo(DBI_INTERNAL_OBJECT)):HasFilters()
    ENDIF
 
-RETURN .F.
+Return .F.
 
 //------------------------------------------------------------------------
 
 FUNCTION SR_dbRefresh()
 
-   LOCAL oWA
+   Local oWA
 
    IF IS_SQLRDD
       oWA := (Select())->(dbInfo(DBI_INTERNAL_OBJECT))
@@ -1144,7 +1144,7 @@ FUNCTION SR_dbRefresh()
       ENDIF
    ENDIF
 
-RETURN NIL
+Return NIL
 
 //------------------------------------------------------------------------
 
@@ -1167,7 +1167,7 @@ ENDCLASS
 
 METHOD SR_SqlFastHash:Haeval(bExpr)
 
-RETURN hb_Heval(::hHash, bExpr)
+Return hb_Heval(::hHash, bExpr)
 
 //------------------------------------------------------------------------
 
@@ -1179,7 +1179,7 @@ METHOD SR_SqlFastHash:New(nPartSize)
    //   HSetPartition(::hHash, nPartSize)
    //ENDIF
 
-RETURN Self
+Return Self
 
 //------------------------------------------------------------------------
 
@@ -1192,13 +1192,13 @@ METHOD SR_SqlFastHash:Insert(uHashKey, xValue)
 
    ::hHash[uHashKey] := xValue
 
-RETURN .T.
+Return .T.
 
 //------------------------------------------------------------------------
 
 METHOD SR_SqlFastHash:Find(uHashKey, nIndex, nPart)
 
-   LOCAL aData
+   Local aData
 
    nIndex := hb_HPos(::hHash, uHashKey)
 
@@ -1212,13 +1212,13 @@ METHOD SR_SqlFastHash:Find(uHashKey, nIndex, nPart)
 
    nPart := 1     // Compatible with old version
 
-RETURN aData
+Return aData
 
 //------------------------------------------------------------------------
 
 METHOD SR_SqlFastHash:Delete(uHashKey)
 
-   LOCAL nIndex := 0
+   Local nIndex := 0
    
    HB_SYMBOL_UNUSED(nIndex)
 
@@ -1226,16 +1226,16 @@ METHOD SR_SqlFastHash:Delete(uHashKey)
 
    IF nIndex > 0
       hb_HDelAt(::hHash, nIndex)
-      RETURN .T.
+      Return .T.
    ENDIF
 
-RETURN .F.
+Return .F.
 
 //------------------------------------------------------------------------
 
 METHOD SR_SqlFastHash:Update(uHashKey, uValue)
 
-   LOCAL nIndex := 0
+   Local nIndex := 0
    
    HB_SYMBOL_UNUSED(nIndex)
 
@@ -1247,10 +1247,10 @@ METHOD SR_SqlFastHash:Update(uHashKey, uValue)
 #else
       hb_HValueAt(::hHash, nIndex, uValue)
 #endif
-      RETURN .T.
+      Return .T.
    ENDIF
 
-RETURN .F.
+Return .F.
 
 //------------------------------------------------------------------------
 
@@ -1264,13 +1264,13 @@ METHOD SR_SqlFastHash:UpdateIndex(nPos, nPart, uValue)
    hb_HValueAt(::hHash, nPos, uValue)
 #endif
 
-RETURN .F.
+Return .F.
 
 //------------------------------------------------------------------------
 
 FUNCTION SR_BeginTransaction(nCnn)
 
-   LOCAL oCnn
+   Local oCnn
 
    IF HB_IsObject(nCnn)
       oCnn := nCnn
@@ -1291,13 +1291,13 @@ FUNCTION SR_BeginTransaction(nCnn)
 
    ENDIF
 
-RETURN NIL
+Return NIL
 
 //------------------------------------------------------------------------
 
 FUNCTION SR_CommitTransaction(nCnn)
 
-   LOCAL oCnn
+   Local oCnn
 
    IF HB_IsObject(nCnn)
       oCnn := nCnn
@@ -1314,14 +1314,14 @@ FUNCTION SR_CommitTransaction(nCnn)
       ENDIF
    ENDIF
 
-RETURN NIL
+Return NIL
 
 //------------------------------------------------------------------------
 
 FUNCTION SR_SetAppSite(nCnn, cSite)
 
-   LOCAL oCnn
-   LOCAL cOld
+   Local oCnn
+   Local cOld
 
    IF HB_IsObject(nCnn)
       oCnn := nCnn
@@ -1336,14 +1336,14 @@ FUNCTION SR_SetAppSite(nCnn, cSite)
       ENDIF
    ENDIF
 
-RETURN cOld
+Return cOld
 
 //------------------------------------------------------------------------
 
 FUNCTION SR_SetConnectionLogChanges(nCnn, nOpt)
 
-   LOCAL oCnn
-   LOCAL nOld
+   Local oCnn
+   Local nOld
 
    IF HB_IsObject(nCnn)
       oCnn := nCnn
@@ -1358,14 +1358,14 @@ FUNCTION SR_SetConnectionLogChanges(nCnn, nOpt)
       ENDIF
    ENDIF
 
-RETURN nOld
+Return nOld
 
 //------------------------------------------------------------------------
 
 FUNCTION SR_SetAppUser(nCnn, cUsername)
 
-   LOCAL oCnn
-   LOCAL cOld
+   Local oCnn
+   Local cOld
 
    IF HB_IsObject(nCnn)
       oCnn := nCnn
@@ -1380,14 +1380,14 @@ FUNCTION SR_SetAppUser(nCnn, cUsername)
       ENDIF
    ENDIF
 
-RETURN cOld
+Return cOld
 
 //------------------------------------------------------------------------
 
 FUNCTION SR_SetALockWait(nCnn, nSeconds)
 
-   LOCAL oCnn
-   LOCAL nOld
+   Local oCnn
+   Local nOld
 
    IF HB_IsObject(nCnn)
       oCnn := nCnn
@@ -1400,13 +1400,13 @@ FUNCTION SR_SetALockWait(nCnn, nSeconds)
       oCnn:nLockWaitTime := nSeconds
    ENDIF
 
-RETURN nOld
+Return nOld
 
 //------------------------------------------------------------------------
 
 FUNCTION SR_RollBackTransaction(nCnn)
 
-   LOCAL oCnn
+   Local oCnn
 
    IF HB_IsObject(nCnn)
       oCnn := nCnn
@@ -1423,13 +1423,13 @@ FUNCTION SR_RollBackTransaction(nCnn)
       ENDIF
    ENDIF
 
-RETURN NIL
+Return NIL
 
 //------------------------------------------------------------------------
 
 FUNCTION SR_TransactionCount(nCnn)
 
-   LOCAL oCnn
+   Local oCnn
 
    IF HB_IsObject(nCnn)
       oCnn := nCnn
@@ -1438,16 +1438,16 @@ FUNCTION SR_TransactionCount(nCnn)
    ENDIF
 
    IF oCnn != NIL
-      RETURN oCnn:nTransacCount
+      Return oCnn:nTransacCount
    ENDIF
 
-RETURN 0
+Return 0
 
 //------------------------------------------------------------------------
 
 FUNCTION SR_EndTransaction(nCnn)
 
-   LOCAL oCnn
+   Local oCnn
 
    IF HB_IsObject(nCnn)
       oCnn := nCnn
@@ -1462,14 +1462,14 @@ FUNCTION SR_EndTransaction(nCnn)
       ENDIF
    ENDIF
 
-RETURN NIL
+Return NIL
 
 //------------------------------------------------------------------------
 
 FUNCTION SR_RuntimeErr(cOperation, cErr)
 
-   LOCAL oErr := ErrorNew()
-   LOCAL cDescr
+   Local oErr := ErrorNew()
+   Local cDescr
 
    DEFAULT cOperation TO "SQLRDD"
    DEFAULT cErr TO "RunTimeError"
@@ -1490,33 +1490,33 @@ FUNCTION SR_RuntimeErr(cOperation, cErr)
 
    _SR_Throw(oErr)
 
-RETURN NIL
+Return NIL
 
 //------------------------------------------------------------------------
 
 FUNCTION SR_dbCount()
 
    IF IS_SQLRDD
-      RETURN (Select())->(dbInfo(DBI_INTERNAL_OBJECT)):KeyCount()
+      Return (Select())->(dbInfo(DBI_INTERNAL_OBJECT)):KeyCount()
    ENDIF
 
-RETURN 0
+Return 0
 
 //------------------------------------------------------------------------
 
 FUNCTION SR_GetStack()
 
-   LOCAL i := 1
-   LOCAL cErrorLog := ""
+   Local i := 1
+   Local cErrorLog := ""
 
-   DO WHILE (i < 70)
+   Do While (i < 70)
       IF !Empty(ProcName(i))
          cErrorLog += SR_CRLF + Trim(ProcName(i)) + "     Linha : " + AllTrim(Str(ProcLine(i)))
       ENDIF
       i++
-   ENDDO
+   EndDo
 
-RETURN cErrorLog
+Return cErrorLog
 
 //------------------------------------------------------------------------
 
@@ -1545,57 +1545,57 @@ RETURN cErrorLog
 
 FUNCTION SR_SQLBINDBYVAL(xMessage, aOptions, cColorNorm, nDelay)
 
-   LOCAL nChoice
-   LOCAL aSay
-   LOCAL nPos
-   LOCAL nWidth
-   LOCAL nOpWidth
-   LOCAL nInitRow
-   LOCAL nInitCol
-   LOCAL nKey
-   LOCAL aPos
-   LOCAL nCurrent
-   LOCAL aHotkey
-   LOCAL aOptionsOK
-   LOCAL cEval
-   LOCAL cColorHigh
+   Local nChoice
+   Local aSay
+   Local nPos
+   Local nWidth
+   Local nOpWidth
+   Local nInitRow
+   Local nInitCol
+   Local nKey
+   Local aPos
+   Local nCurrent
+   Local aHotkey
+   Local aOptionsOK
+   Local cEval
+   Local cColorHigh
 
-   LOCAL nOldRow
-   LOCAL nOldCol
-   LOCAL nOldCursor
-   LOCAL cOldScreen
+   Local nOldRow
+   Local nOldCol
+   Local nOldCursor
+   Local cOldScreen
 
-   LOCAL nOldDispCount
-   LOCAL nCount
-   LOCAL nLen
-   LOCAL sCopy
-   LOCAL lWhile
+   Local nOldDispCount
+   Local nCount
+   Local nLen
+   Local sCopy
+   Local lWhile
 
-   LOCAL cColorStr
-   LOCAL cColorPair1
-   LOCAL cColorPair2
-   LOCAL cColor11
-   LOCAL cColor12
-   LOCAL cColor21
-   LOCAL cColor22
-   LOCAL nCommaSep
-   LOCAL nSlash
+   Local cColorStr
+   Local cColorPair1
+   Local cColorPair2
+   Local cColor11
+   Local cColor12
+   Local cColor21
+   Local cColor22
+   Local nCommaSep
+   Local nSlash
 
 #ifdef HB_COMPAT_C53
-   LOCAL nMRow
-   LOCAL nMCol
+   Local nMRow
+   Local nMCol
 #endif
 
    // TOFIX: Clipper decides at runtime, whether the GT is linked in,
    //        if it is not, the console mode is choosen here. [vszakats]
-   LOCAL lConsole := .F.
+   Local lConsole := .F.
 
 #ifdef HB_C52_UNDOC
 
    DEFAULT s_lNoAlert TO hb_argCheck("NOALERT")
 
    IF s_lNoAlert
-      RETURN NIL
+      Return NIL
    ENDIF
 
 #endif
@@ -1605,72 +1605,72 @@ FUNCTION SR_SQLBINDBYVAL(xMessage, aOptions, cColorNorm, nDelay)
 #ifdef HB_C52_STRICT
 
    IF !ISCHARACTER(xMessage)
-      RETURN NIL
+      Return NIL
    ENDIF
 
-   DO WHILE (nPos := At(";", xMessage)) != 0
+   Do While (nPos := At(";", xMessage)) != 0
       AAdd(aSay, Left(xMessage, nPos - 1))
       xMessage := SubStr(xMessage, nPos + 1)
-   ENDDO
+   EndDo
    AAdd(aSay, xMessage)
 
 #else
 
    IF PCount() == 0
-      RETURN NIL
+      Return NIL
    ENDIF
 
    IF ISARRAY(xMessage)
 
-      FOR EACH cEval IN xMessage
+      For Each cEval In xMessage
          IF ISCHARACTER(cEval)
             AAdd(aSay, cEval)
          ENDIF
-      NEXT
+      Next
 
    ELSE
 
-      SWITCH ValType(xMessage)
-      CASE "C"
-      CASE "M"
-         EXIT
-      CASE "N"
+      Switch ValType(xMessage)
+      Case "C"
+      Case "M"
+         Exit
+      Case "N"
          xMessage := LTrim(Str(xMessage))
-         EXIT
-      CASE "D"
+         Exit
+      Case "D"
          xMessage := DToC(xMessage)
-         EXIT
-      CASE "T"
+         Exit
+      Case "T"
          xMessage := hb_TToC(xMessage)
-         EXIT
-      CASE "L"
+         Exit
+      Case "L"
          xMessage := IIf(xMessage, ".T.", ".F.")
-         EXIT
-      CASE "O"
+         Exit
+      Case "O"
          xMessage := xMessage:className + " Object"
-         EXIT
-      CASE "B"
+         Exit
+      Case "B"
          xMessage := "{||...}"
-         EXIT
+         Exit
       SR_OTHERWISE
          xMessage := "NIL"
-      ENDSWITCH
+      EndSwitch
 
-      DO WHILE (nPos := At(";", xMessage)) != 0
+      Do While (nPos := At(";", xMessage)) != 0
          AAdd(aSay, Left(xMessage, nPos - 1))
          xMessage := SubStr(xMessage, nPos + 1)
-      ENDDO
+      EndDo
       AAdd(aSay, xMessage)
 
-      FOR EACH xMessage IN aSay
+      For Each xMessage In aSay
 
          IF (nLen := Len(xMessage)) > 58
             HB_SYMBOL_UNUSED(nLen)
-            FOR nPos := 58 TO 1 STEP -1
+            For nPos := 58 To 1 Step -1
                IF xMessage[nPos] $ (" " + Chr(9))
-                  EXIT
+                  Exit
                ENDIF
-            NEXT nPos
+            Next nPos
 
             IF nPos == 0
                nPos := 58
@@ -1685,7 +1685,7 @@ FUNCTION SR_SQLBINDBYVAL(xMessage, aOptions, cColorNorm, nDelay)
                aIns(aSay, SR_ENUMINDEX(xMessage) + 1, SubStr(sCopy, nPos + 1), .T.)
             ENDIF
         ENDIF
-      NEXT
+      Next
 
    ENDIF
 
@@ -1820,11 +1820,11 @@ FUNCTION SR_SQLBINDBYVAL(xMessage, aOptions, cColorNorm, nDelay)
 
    // Cleanup the button array
    aOptionsOK := {}
-   FOR EACH cEval IN aOptions
+   For Each cEval In aOptions
       IF ISCHARACTER(cEval) .AND. !Empty(cEval)
          AAdd(aOptionsOK, cEval)
       ENDIF
-   NEXT
+   Next
 
    IF Len(aOptionsOK) == 0
       aOptionsOK := {"Ok"}
@@ -1857,45 +1857,45 @@ FUNCTION SR_SQLBINDBYVAL(xMessage, aOptions, cColorNorm, nDelay)
    IF lConsole
 
       nCount := Len(aSay)
-      FOR EACH cEval IN aSay
+      For Each cEval In aSay
          OutStd(cEval)
          IF SR_ENUMINDEX(cEval) < nCount
             OutStd(hb_OSNewLine())
          ENDIF
-      NEXT
+      Next
 
       OutStd(" (")
       nCount := Len(aOptionsOK)
-      FOR EACH cEval IN aOptionsOK
+      For Each cEval In aOptionsOK
          OutStd(cEval)
          IF SR_ENUMINDEX(cEval) < nCount
             OutStd(", ")
          ENDIF
-      NEXT
+      Next
       OutStd(") ")
 
       // choice loop
       lWhile := .T.
-      DO WHILE lWhile
+      Do While lWhile
 
          nKey := Inkey(nDelay, INKEY_ALL)
 
-         SWITCH nKey
-         CASE 0
+         Switch nKey
+         Case 0
             lWhile := .F.
-            EXIT
-         CASE K_ESC
+            Exit
+         Case K_ESC
             nChoice := 0
             lWhile := .F.
-            EXIT
+            Exit
          SR_OTHERWISE
             IF Upper(Chr(nKey)) $ aHotkey
                nChoice := AScan(aHotkey, {|x|x == Upper(Chr(nKey))})
                lWhile := .F.
             ENDIF
-         ENDSWITCH
+         EndSwitch
 
-      ENDDO
+      EndDo
 
       OutStd(Chr(nKey))
 
@@ -1904,9 +1904,9 @@ FUNCTION SR_SQLBINDBYVAL(xMessage, aOptions, cColorNorm, nDelay)
       // PreExt
       nCount := nOldDispCount := DispCount()
 
-      DO WHILE nCount-- != 0
+      Do While nCount-- != 0
          DispEnd()
-      ENDDO
+      EndDo
 
       // save status
       nOldRow := Row()
@@ -1917,53 +1917,53 @@ FUNCTION SR_SQLBINDBYVAL(xMessage, aOptions, cColorNorm, nDelay)
       // draw box
       DispBox(nInitRow, nInitCol, nInitRow + Len(aSay) + 3, nInitCol + nWidth + 1, B_SINGLE + " ", cColorNorm)
 
-      FOR EACH cEval IN aSay
+      For Each cEval In aSay
          DispOutAt(nInitRow + SR_ENUMINDEX(cEval), nInitCol + 1 + Int(((nWidth - Len(cEval)) / 2) + .5), cEval, cColorNorm)
-      NEXT
+      Next
 
       // choice loop
       lWhile := .T.
-      DO WHILE lWhile
+      Do While lWhile
 
          nCount := Len(aSay)
-         FOR EACH cEval IN aOptionsOK
+         For Each cEval In aOptionsOK
             DispOutAt(nInitRow + nCount + 2, aPos[SR_ENUMINDEX(cEval)], " " + cEval + " ", cColorNorm)
-         NEXT
+         Next
          DispOutAt(nInitRow + nCount + 2, aPos[nChoice], " " + aOptionsOK[nChoice] + " ", cColorHigh)
 
          nKey := Inkey(nDelay, INKEY_ALL)
 
-         SWITCH nKey
-         CASE K_ENTER
-         CASE K_SPACE
-         CASE 0
+         Switch nKey
+         Case K_ENTER
+         Case K_SPACE
+         Case 0
             lWhile := .F.
-            EXIT
-         CASE K_ESC
+            Exit
+         Case K_ESC
             nChoice := 0
             lWhile := .F.
-            EXIT
+            Exit
 #ifdef HB_COMPAT_C53
-         CASE K_LBUTTONDOWN
+         Case K_LBUTTONDOWN
             nMRow := MRow()
             nMCol := MCol()
             nPos := 0
             nCount := Len(aSay)
-            FOR EACH cEval IN aOptionsOK
+            For Each cEval In aOptionsOK
                IF nMRow == nInitRow + nCount + 2 .AND. ;
                   INRANGE(aPos[SR_ENUMINDEX(cEval)], nMCol, aPos[SR_ENUMINDEX(cEval)] + Len(cEval) + 2 - 1)
                   nPos := SR_ENUMINDEX(cEval)
-                  EXIT
+                  Exit
                ENDIF
-            NEXT
+            Next
             IF nPos > 0
                nChoice := nPos
                lWhile := .F.
             ENDIF
-            EXIT
+            Exit
 #endif
-         CASE K_LEFT
-         CASE K_SH_TAB
+         Case K_LEFT
+         Case K_SH_TAB
             IF Len(aOptionsOK) > 1
                nChoice--
                IF nChoice == 0
@@ -1971,9 +1971,9 @@ FUNCTION SR_SQLBINDBYVAL(xMessage, aOptions, cColorNorm, nDelay)
                ENDIF
                nDelay := 0
             ENDIF
-            EXIT
-         CASE K_RIGHT
-         CASE K_TAB
+            Exit
+         Case K_RIGHT
+         Case K_TAB
             IF Len(aOptionsOK) > 1
                nChoice++
                IF nChoice > Len(aOptionsOK)
@@ -1981,15 +1981,15 @@ FUNCTION SR_SQLBINDBYVAL(xMessage, aOptions, cColorNorm, nDelay)
                ENDIF
                nDelay := 0
             ENDIF
-            EXIT
+            Exit
          SR_OTHERWISE
             IF Upper(Chr(nKey)) $ aHotkey
                nChoice := AScan(aHotkey, {|x|x == Upper(Chr(nKey))})
                lWhile := .F.
             ENDIF
-         ENDSWITCH
+         EndSwitch
 
-      ENDDO
+      EndDo
 
       // Restore status
       RestScreen(nInitRow, nInitCol, nInitRow + Len(aSay) + 3, nInitCol + nWidth + 1, cOldScreen)
@@ -1997,20 +1997,20 @@ FUNCTION SR_SQLBINDBYVAL(xMessage, aOptions, cColorNorm, nDelay)
       SetPos(nOldRow, nOldCol)
 
       // PostExt
-      DO WHILE nOldDispCount-- != 0
+      Do While nOldDispCount-- != 0
          DispBegin()
-      ENDDO
+      EndDo
 
    ENDIF
 
-RETURN nChoice
+Return nChoice
 
 //-----------------------------------//
 // 2004/Setp/15 - Eduardo Fernandes
 // Convert number color format to character color format.
-STATIC FUNCTION COLORLETTER(cColor)
+Static Function COLORLETTER(cColor)
 
-   LOCAL nColor
+   Local nColor
 
   IF !IsCharacter(cColor)
      cColor := ""
@@ -2022,36 +2022,36 @@ STATIC FUNCTION COLORLETTER(cColor)
 
   nColor := Abs(Val(cColor))
 
-  SWITCH nColor
-  CASE 0  ; cColor := "N"   ; EXIT
-  CASE 1  ; cColor := "B"   ; EXIT
-  CASE 2  ; cColor := "G"   ; EXIT
-  CASE 3  ; cColor := "BG"  ; EXIT
-  CASE 4  ; cColor := "R"   ; EXIT
-  CASE 5  ; cColor := "RB"  ; EXIT
-  CASE 6  ; cColor := "GR"  ; EXIT
-  CASE 7  ; cColor := "W"   ; EXIT
-  CASE 8  ; cColor := "N+"  ; EXIT
-  CASE 9  ; cColor := "B+"  ; EXIT
-  CASE 10 ; cColor := "G+"  ; EXIT
-  CASE 11 ; cColor := "BG+" ; EXIT
-  CASE 12 ; cColor := "R+"  ; EXIT
-  CASE 13 ; cColor := "RB+" ; EXIT
-  CASE 14 ; cColor := "GR+" ; EXIT
-  CASE 15 ; cColor := "W+"  ; EXIT
+  Switch nColor
+  Case 0  ; cColor := "N"   ; Exit
+  Case 1  ; cColor := "B"   ; Exit
+  Case 2  ; cColor := "G"   ; Exit
+  Case 3  ; cColor := "BG"  ; Exit
+  Case 4  ; cColor := "R"   ; Exit
+  Case 5  ; cColor := "RB"  ; Exit
+  Case 6  ; cColor := "GR"  ; Exit
+  Case 7  ; cColor := "W"   ; Exit
+  Case 8  ; cColor := "N+"  ; Exit
+  Case 9  ; cColor := "B+"  ; Exit
+  Case 10 ; cColor := "G+"  ; Exit
+  Case 11 ; cColor := "BG+" ; Exit
+  Case 12 ; cColor := "R+"  ; Exit
+  Case 13 ; cColor := "RB+" ; Exit
+  Case 14 ; cColor := "GR+" ; Exit
+  Case 15 ; cColor := "W+"  ; Exit
   SR_OTHERWISE
      cColor := "W+" // 15 is the max.
-  ENDSWITCH
+  EndSwitch
 
-RETURN cColor
+Return cColor
 
 //-----------------------------------//
 // 2004/Setp/15 - Eduardo Fernandes
 // Test vality of the color string
-STATIC FUNCTION COLORVALID(cColor)
+Static Function COLORVALID(cColor)
 
    IF !IsCharacter(cColor)
-      RETURN .F.
+      Return .F.
    ENDIF
 
    cColor := StrTran(cColor, " ", "")
@@ -2084,11 +2084,11 @@ STATIC FUNCTION COLORVALID(cColor)
       cColor == "RB" .OR. ;
       cColor == "W"
 
-      RETURN .T.
+      Return .T.
 
    ENDIF
 
-RETURN .F.
+Return .F.
 
 #PRAGMA BEGINDUMP
 
@@ -2115,7 +2115,7 @@ HB_FUNC(SR_PHFILE)
 
 FUNCTION sr_AddToFilter(nRecNo)
 
-   LOCAL oWA
+   Local oWA
 
    IF IS_SQLRDD
       oWA := (Select())->(dbInfo(DBI_INTERNAL_OBJECT))
@@ -2125,11 +2125,11 @@ FUNCTION sr_AddToFilter(nRecNo)
       ENDIF
    ENDIF
 
-RETURN NIL
+Return NIL
 
 FUNCTION sr_clearFilter()
 
-   LOCAL oWa
+   Local oWa
 
    IF IS_SQLRDD
       oWA := (Select())->(dbInfo(DBI_INTERNAL_OBJECT))
@@ -2139,12 +2139,12 @@ FUNCTION sr_clearFilter()
       ENDIF
    ENDIF
 
-RETURN NIL
+Return NIL
 
 FUNCTION SR_SetFieldDefault(cTable, cField, cDefault)
 
-   LOCAL oCnn
-   LOCAL cSql := "ALTER TABLE " + cTable + " ALTER COLUMN " + cField + " SET DEFAULT "
+   Local oCnn
+   Local cSql := "ALTER TABLE " + cTable + " ALTER COLUMN " + cField + " SET DEFAULT "
 
    oCnn := SR_GetConnection()
    IF HB_IsNumeric(cDefault)
@@ -2161,20 +2161,20 @@ FUNCTION SR_SetFieldDefault(cTable, cField, cDefault)
       oCnn:Commit()
    ENDIF
 
-RETURN NIL
+Return NIL
 
 FUNCTION SR_Deserialize1(cSerial, nMaxLen, lRecursive, aObj, aHash, aArray, aBlock)
-RETURN HB_Deserialize(cSerial, nMaxLen, lRecursive, aObj, aHash, aArray, aBlock)
+Return HB_Deserialize(cSerial, nMaxLen, lRecursive, aObj, aHash, aArray, aBlock)
 
 //----------------------------------------------------------------------------//
 // Get/Set s_lPostgreSQLEscapeString
 //----------------------------------------------------------------------------//
 
 FUNCTION SR_GetPostgreSQLEscapeString()
-RETURN s_lPostgreSQLEscapeString
+Return s_lPostgreSQLEscapeString
 
 FUNCTION SR_SetPostgreSQLEscapeString(l)
    s_lPostgreSQLEscapeString := l
-RETURN NIL
+Return NIL
 
 //----------------------------------------------------------------------------//

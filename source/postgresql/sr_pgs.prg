@@ -84,13 +84,13 @@ METHOD SR_PGS:MoreResults(aArray, lTranslate)
    HB_SYMBOL_UNUSED(aArray)
    HB_SYMBOL_UNUSED(lTranslate)
 
-RETURN -1
+Return -1
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_PGS:Getline(aFields, lTranslate, aArray)
 
-   LOCAL i
+   Local i
 
    DEFAULT lTranslate TO .T.
 
@@ -103,14 +103,14 @@ METHOD SR_PGS:Getline(aFields, lTranslate, aArray)
    IF ::aCurrLine == NIL
       SR_PGSLINEPROCESSED(::hDbc, 4096, aFields, ::lQueryOnly, ::nSystemID, lTranslate, aArray)
       ::aCurrLine := aArray
-      RETURN aArray
+      Return aArray
    ENDIF
 
-   FOR i := 1 TO Len(aArray)
+   For i := 1 To Len(aArray)
       aArray[i] := ::aCurrLine[i]
-   NEXT i
+   Next i
 
-RETURN aArray
+Return aArray
 
 //----------------------------------------------------------------------------//
 
@@ -122,7 +122,7 @@ METHOD SR_PGS:FieldGet(nField, aFields, lTranslate)
       SR_PGSLINEPROCESSED(::hDbc, 4096, aFields, ::lQueryOnly, ::nSystemID, lTranslate, ::aCurrLine)
    ENDIF
 
-RETURN ::aCurrLine[nField]
+Return ::aCurrLine[nField]
 
 //----------------------------------------------------------------------------//
 
@@ -140,7 +140,7 @@ METHOD SR_PGS:FetchRaw(lTranslate, aFields)
          "Last command sent to database : " + SR_CRLF + ::cLastComm)
    ENDIF
 
-RETURN ::nRetCode
+Return ::nRetCode
 
 //----------------------------------------------------------------------------//
 
@@ -151,17 +151,17 @@ METHOD SR_PGS:FreeStatement()
    ENDIF
    ::hStmt := NIL
 
-RETURN NIL
+Return NIL
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_PGS:IniFields(lReSelect, cTable, cCommand, lLoadCache, cWhere, cRecnoName, cDeletedName)
 
-   LOCAL nFields
-   LOCAL aFields
-   LOCAL nRet
-   LOCAL cTbl
-   LOCAL cOwner := "public"
+   Local nFields
+   Local aFields
+   Local nRet
+   Local cTbl
+   Local cOwner := "public"
 
    DEFAULT lReSelect TO .T.
    DEFAULT lLoadCache TO .F.
@@ -178,14 +178,14 @@ METHOD SR_PGS:IniFields(lReSelect, cTable, cCommand, lLoadCache, cWhere, cRecnoN
             IIf(::lComments, " /* Open Workarea */", ""), .F.)
       ENDIF
       IF nRet != SQL_SUCCESS .AND. nRet != SQL_SUCCESS_WITH_INFO
-         RETURN NIL
+         Return NIL
       ENDIF
    ENDIF
 
    IF SR_PGSResultStatus(::hStmt) != SQL_SUCCESS
       ::RunTimeErr("", "SqlNumResultCols Error" + SR_CRLF + SR_CRLF + ;
          "Last command sent to database : " + SR_CRLF + ::cLastComm)
-      RETURN NIL
+      Return NIL
    ENDIF
 
    nFields := SR_PGSCols(::hStmt)
@@ -211,33 +211,33 @@ METHOD SR_PGS:IniFields(lReSelect, cTable, cCommand, lLoadCache, cWhere, cRecnoN
       ::FreeStatement()
    ENDIF
 
-RETURN aFields
+Return aFields
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_PGS:LastError()
 
    IF ::hStmt != NIL
-      RETURN "(" + AllTrim(Str(::nRetCode)) + ") " + SR_PGSResStatus(::hDbc) + " - " + SR_PGSErrMsg(::hDbc)
+      Return "(" + AllTrim(Str(::nRetCode)) + ") " + SR_PGSResStatus(::hDbc) + " - " + SR_PGSErrMsg(::hDbc)
    ENDIF
 
-RETURN "(" + AllTrim(Str(::nRetCode)) + ") " + SR_PGSErrMsg(::hDbc)
+Return "(" + AllTrim(Str(::nRetCode)) + ") " + SR_PGSErrMsg(::hDbc)
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_PGS:ConnectRaw(cDSN, cUser, cPassword, nVersion, cOwner, nSizeMaxBuff, lTrace, cConnect, nPrefetch, cTargetDB, ;
    nSelMeth, nEmptyMode, nDateMode, lCounter, lAutoCommit)
 
-   LOCAL hDbc
-   LOCAL nret
-   LOCAL cSystemVers
-   LOCAL aRet := {}
-   LOCAL aVersion
-   LOCAL cmatch
-   LOCAL nstart
-   LOCAL nlen
-   LOCAL s_reEnvVar := HB_RegexComp("(\d+\.\d+\.\d+)")
-   LOCAL cString
+   Local hDbc
+   Local nret
+   Local cSystemVers
+   Local aRet := {}
+   Local aVersion
+   Local cmatch
+   Local nstart
+   Local nlen
+   Local s_reEnvVar := HB_RegexComp("(\d+\.\d+\.\d+)")
+   Local cString
 
    // parameters not used
    HB_SYMBOL_UNUSED(cDSN)
@@ -270,7 +270,7 @@ METHOD SR_PGS:ConnectRaw(cDSN, cUser, cPassword, nVersion, cOwner, nSizeMaxBuff,
    IF nRet != SQL_SUCCESS .AND. nRet != SQL_SUCCESS_WITH_INFO
       ::nRetCode := nRet
       SR_MsgLogFile("Connection Error: " + AllTrim(Str(SR_PGSStatus2(hDbc))) + " (see pgs.ch)")
-      RETURN Self
+      Return Self
    ENDIF
 
    ::cConnect := cConnect
@@ -325,7 +325,7 @@ METHOD SR_PGS:ConnectRaw(cDSN, cUser, cPassword, nVersion, cOwner, nSizeMaxBuff,
       ::Exec("BEGIN", .F.)
    ENDIF
 
-RETURN Self
+Return Self
 
 //----------------------------------------------------------------------------//
 
@@ -342,13 +342,13 @@ METHOD SR_PGS:End()
    ::hEnv := 0
    ::hDbc := NIL
 
-RETURN NIL
+Return NIL
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_PGS:Commit(lNoLog)
 
-   LOCAL nStat
+   Local nStat
 
    ::Super:Commit(lNoLog)
 
@@ -362,28 +362,28 @@ METHOD SR_PGS:Commit(lNoLog)
    //   PQTRANS_ACTIVE  (1) / PQTRANS_UNKNOWN (4) - leave it alone
    nStat := SR_PGSTransStatus(::hDbc)
 
-   SWITCH nStat
-   CASE 0 // PQTRANS_IDLE
+   Switch nStat
+   Case 0 // PQTRANS_IDLE
       ::nRetCode := ::Exec("BEGIN", .F.)
-      EXIT
-   CASE 2 // PQTRANS_INTRANS
+      Exit
+   Case 2 // PQTRANS_INTRANS
       ::nRetCode := ::Exec("COMMIT;BEGIN", .F.)
-      EXIT
-   CASE 3 // PQTRANS_INERROR
+      Exit
+   Case 3 // PQTRANS_INERROR
       ::nRetCode := ::Exec("ROLLBACK;BEGIN", .F.)
-      EXIT
+      Exit
    SR_OTHERWISE
       // PQTRANS_ACTIVE or PQTRANS_UNKNOWN: do not interfere
       ::nRetCode := SQL_SUCCESS
-   ENDSWITCH
+   EndSwitch
 
-RETURN ::nRetCode
+Return ::nRetCode
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_PGS:RollBack()
 
-   LOCAL nStat
+   Local nStat
 
    ::Super:RollBack()
 
@@ -403,7 +403,7 @@ METHOD SR_PGS:RollBack()
       ::Exec("BEGIN", .F.)
    ENDIF
 
-RETURN ::nRetCode
+Return ::nRetCode
 
 //----------------------------------------------------------------------------//
 
@@ -417,7 +417,7 @@ METHOD SR_PGS:ExecuteRaw(cCommand)
 
    ::hStmt := SR_PGSExec(::hDbc, cCommand)
 
-RETURN SR_PGSResultStatus(::hStmt)
+Return SR_PGSResultStatus(::hStmt)
 
 //----------------------------------------------------------------------------//
 
@@ -431,12 +431,12 @@ METHOD SR_PGS:AllocStatement()
       ::lSetNext := .F.
    ENDIF
 
-RETURN SQL_SUCCESS
+Return SQL_SUCCESS
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_PGS:GetAffectedRows()
-RETURN SR_PGSAFFECTEDROWS(::hDbc)
+Return SR_PGSAFFECTEDROWS(::hDbc)
 
 //----------------------------------------------------------------------------//
 

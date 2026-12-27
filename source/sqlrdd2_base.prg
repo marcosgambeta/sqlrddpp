@@ -61,18 +61,18 @@
 #include "srxml.ch" // Culik added to support arrays as xml
 #endif
 
-STATIC s_lUseXmlField := .F.
-STATIC s_lUseJSONField := .F.
+Static s_lUseXmlField := .F.
+Static s_lUseJSONField := .F.
 
-STATIC s_lGoTopOnFirstInteract := .T.
-STATIC s_lUseDTHISTAuto := .F.
-STATIC s_nLineCountResult := 0
-STATIC s_cGlobalOwner := ""
-STATIC s_cMySqlMemoDataType := "MEDIUMBLOB" // TODO: used only by MySQL/MariaDB
-STATIC s_cMySqlNumericDataType := "REAL" // TODO: used only by MySQL/MariaDB
-STATIC s_lUseDBCatalogs := .F.
-STATIC s_lAllowRelationsInIndx := .F.
-STATIC s_lOracleSyntheticVirtual := .T. // TODO: used only by Oracle
+Static s_lGoTopOnFirstInteract := .T.
+Static s_lUseDTHISTAuto := .F.
+Static s_nLineCountResult := 0
+Static s_cGlobalOwner := ""
+Static s_cMySqlMemoDataType := "MEDIUMBLOB" // TODO: used only by MySQL/MariaDB
+Static s_cMySqlNumericDataType := "REAL" // TODO: used only by MySQL/MariaDB
+Static s_lUseDBCatalogs := .F.
+Static s_lAllowRelationsInIndx := .F.
+Static s_lOracleSyntheticVirtual := .T. // TODO: used only by Oracle
 
 //----------------------------------------------------------------------------//
 
@@ -388,18 +388,18 @@ ENDCLASS
 // SR_BASE_WORKAREA class methods
 //----------------------------------------------------------------------------//
 
-// PROCEDURE SR_WORKAREA:WA_ENDED
+// Procedure SR_WORKAREA:WA_ENDED
 //
 //    ? "Cleanup:", "WORKAREA", ::cFileName
 //
-// RETURN
+// Return
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_BASE_WORKAREA:RuntimeErr(cOperation, cErr, nOSCode, nGenCode, SubCode)
 
-   LOCAL oErr := ErrorNew()
-   LOCAL cDescr
+   Local oErr := ErrorNew()
+   Local cDescr
 
    DEFAULT cOperation TO RddName()  // ::ClassName()
    DEFAULT nOSCode TO 0
@@ -432,58 +432,58 @@ METHOD SR_BASE_WORKAREA:RuntimeErr(cOperation, cErr, nOSCode, nGenCode, SubCode)
 
    _SR_Throw(oErr)
 
-RETURN NIL
+Return NIL
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_BASE_WORKAREA:SetColPK(cColName)
 
-   LOCAL nPos := AScan(::aNames, {|x|x == Upper(cColName)})
+   Local nPos := AScan(::aNames, {|x|x == Upper(cColName)})
 
    IF nPos > 0
       ::nPosCOlPK := nPos
       ::cColPK := Upper(cColName)
    ENDIF
 
-RETURN ::cColPK
+Return ::cColPK
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_BASE_WORKAREA:DisableHistoric()
 
-   LOCAL i
+   Local i
 
    ::lHistEnable := .F.
-   FOR i := 1 TO Len(::aIndex)
+   For i := 1 To Len(::aIndex)
       ::aIndex[i, SR_AINDEX_ORDER_SKIP_UP] := NIL
       ::aIndex[i, SR_AINDEX_ORDER_SKIP_DOWN] := NIL
-   NEXT i
+   Next i
 
-RETURN NIL
+Return NIL
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_BASE_WORKAREA:EnableHistoric()
 
-   LOCAL i
+   Local i
 
    ::lHistEnable := .T.
-   FOR i := 1 TO Len(::aIndex)
+   For i := 1 To Len(::aIndex)
       ::aIndex[i, SR_AINDEX_ORDER_SKIP_UP] := NIL
       ::aIndex[i, SR_AINDEX_ORDER_SKIP_DOWN] := NIL
-   NEXT i
+   Next i
 
-RETURN NIL
+Return NIL
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_BASE_WORKAREA:SetQuickAppend(l)
 
-   LOCAL lOld := ::lQuickAppend
+   Local lOld := ::lQuickAppend
 
    ::lQuickAppend := l
 
-RETURN lOld
+Return lOld
 
 //----------------------------------------------------------------------------//
 
@@ -496,55 +496,55 @@ METHOD SR_BASE_WORKAREA:sqlOrderListClear()
    ::lStable := .T.
    ::lOrderValid := .F.
 
-RETURN .T.
+Return .T.
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_BASE_WORKAREA:sqlFilterText()
 
    IF ::cFilter == NIL
-      RETURN ""
+      Return ""
    ENDIF
 
-RETURN ::cFilter
+Return ::cFilter
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_BASE_WORKAREA:sqlRecSize()
 
-   LOCAL i := 0
-   LOCAL aCol
+   Local i := 0
+   Local aCol
 
-   FOR EACH aCol IN ::aFields
+   For Each aCol In ::aFields
       i += aCol[3]
-   NEXT
+   Next
 
-RETURN i
+Return i
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_BASE_WORKAREA:RecnoExpr()
 
-   LOCAL cRet := ""
-   LOCAL aItem
+   Local cRet := ""
+   Local aItem
 
    cRet +=  "( " +::cRecnoname  + " IN ( "
-   FOR EACH aItem IN ::aRecnoFilter
+   For Each aItem In ::aRecnoFilter
       cRet += AllTrim(Str(aItem)) + ","
-   NEXT
+   Next
    cRet := SubStr(cRet, 1, Len(cRet) - 1) + " ) ) "
 
-RETURN cRet
+Return cRet
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_BASE_WORKAREA:HasFilters()
 
    IF !Empty(::cFilter) .OR. !Empty(::cFltUsr) .OR. !Empty(::cFor) .OR. !Empty(::cScope) .OR. (::lHistoric .AND. ::lHistEnable)
-      RETURN .T.
+      Return .T.
    ENDIF
 
-RETURN .F.
+Return .F.
 
 //----------------------------------------------------------------------------//
 
@@ -555,23 +555,23 @@ METHOD SR_BASE_WORKAREA:sqlDrop(cFileName)
    ELSEIF SR_ExistIndex(cFileName)
       SR_DropIndex(cFileName)
    ELSE
-      RETURN .F.
+      Return .F.
    ENDIF
 
-RETURN .T.
+Return .T.
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_BASE_WORKAREA:sqlExists(cFileName)
-RETURN SR_File(cFileName)
+Return SR_File(cFileName)
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_BASE_WORKAREA:sqlOrderListFocus(uOrder, cBag)
 
-   LOCAL nOrder := 0
-   LOCAL i
-   LOCAL aInd
+   Local nOrder := 0
+   Local i
+   Local aInd
 
    HB_SYMBOL_UNUSED(cBag)
 
@@ -581,14 +581,14 @@ METHOD SR_BASE_WORKAREA:sqlOrderListFocus(uOrder, cBag)
          ::cFor := ""
          ::aInfo[SR_AINFO_INDEXORD] := 0
          ::RuntimeErr("19", SR_Msg(19) + SR_Val2Char(uOrder))
-         RETURN 0 // error exit
+         Return 0 // error exit
       ENDIF
    ELSEIF HB_IsNumeric(uOrder)
       nOrder := uOrder
    ENDIF
 
    IF nOrder == ::aInfo[SR_AINFO_INDEXORD]
-      RETURN nOrder
+      Return nOrder
    ENDIF
 
    IF nOrder == 0 .OR. nOrder > Len(::aIndex)
@@ -612,7 +612,7 @@ METHOD SR_BASE_WORKAREA:sqlOrderListFocus(uOrder, cBag)
          ::aInfo[SR_AINFO_NPOSCACHE] := 0
 //      ENDIF
 
-      RETURN 0
+      Return 0
 
    ENDIF
 
@@ -638,19 +638,19 @@ METHOD SR_BASE_WORKAREA:sqlOrderListFocus(uOrder, cBag)
    ENDIF
 
    aInd := ::aIndex[::aInfo[SR_AINFO_INDEXORD], SR_AINDEX_INDEX_FIELDS]
-   FOR i := 1 TO Len(aInd)
+   For i := 1 To Len(aInd)
       ::aSelectList[aInd[i, 2]] := 1
-   NEXT i
+   Next i
 
-RETURN nOrder
+Return nOrder
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_BASE_WORKAREA:sqlOrderDestroy(uOrder, cBag)
 
-   LOCAL nOrder := 0
-   //LOCAL i
-   //LOCAL aInd
+   Local nOrder := 0
+   //Local i
+   //Local aInd
 
    HB_SYMBOL_UNUSED(cBag)
 
@@ -660,11 +660,11 @@ METHOD SR_BASE_WORKAREA:sqlOrderDestroy(uOrder, cBag)
          ::cFor := ""
          ::aInfo[SR_AINFO_INDEXORD] := 0
          ::RuntimeErr("19", SR_Msg(19) + SR_Val2Char(uOrder))
-         RETURN 0
+         Return 0
       ELSE
          SR_DropIndex(::aIndex[nOrder, SR_AINDEX_ORDER_TAG])
          hb_ADel(::aIndex, 12, .T.)
-         RETURN 0
+         Return 0
       ENDIF
    ELSEIF HB_IsNumeric(uOrder)
       nOrder := uOrder
@@ -672,11 +672,11 @@ METHOD SR_BASE_WORKAREA:sqlOrderDestroy(uOrder, cBag)
          ::cFor := ""
          ::aInfo[SR_AINFO_INDEXORD] := 0
          ::RuntimeErr("19", SR_Msg(19) + SR_Val2Char(uOrder))
-         RETURN 0
+         Return 0
       ELSE
          SR_DropIndex(::aIndex[nOrder, SR_AINDEX_ORDER_TAG])
          hb_ADel(::aIndex, 12, .T.)
-         RETURN 0
+         Return 0
       ENDIF
 
    ENDIF
@@ -703,7 +703,7 @@ METHOD SR_BASE_WORKAREA:sqlOrderDestroy(uOrder, cBag)
          ::aInfo[SR_AINFO_NPOSCACHE] := 0
       // ENDIF
 
-      RETURN 0
+      Return 0
 
    ENDIF
 
@@ -729,25 +729,25 @@ METHOD SR_BASE_WORKAREA:sqlOrderDestroy(uOrder, cBag)
    ENDIF
 
    aInd := ::aIndex[::aInfo[SR_AINFO_INDEXORD], SR_AINDEX_INDEX_FIELDS]
-   FOR i := 1 TO Len(aInd)
+   For i := 1 To Len(aInd)
       ::aSelectList[aInd[i, 2]] := 1
-   NEXT i
+   Next i
 #endif
 
-RETURN nOrder
+Return nOrder
 
 //----------------------------------------------------------------------------//
 
 METHOD SR_BASE_WORKAREA:sqlOrderListNum(uOrder)
 
-   LOCAL nOrder := 0
+   Local nOrder := 0
 
    HB_SYMBOL_UNUSED(nOrder)
 
    IF HB_IsChar(uOrder)      // TAG order
       nOrder := AScan(::aIndex, {|x|Upper(AllTrim(x[SR_AINDEX_ORDER_TAG])) == Upper(AllTrim(uOrder))})
       IF nOrder == 0 .OR. nOrder > Len(::aIndex)
-         RETURN 0 // error exit
+         Return 0 // error exit
       ENDIF
    ELSEIF HB_IsNumeric(uOrder)
       nOrder := uOrder
@@ -756,10 +756,10 @@ METHOD SR_BASE_WORKAREA:sqlOrderListNum(uOrder)
    ENDIF
 
    IF nOrder == 0 .OR. nOrder > Len(::aIndex)
-      RETURN 0 // error exit
+      Return 0 // error exit
    ENDIF
 
-RETURN nOrder
+Return nOrder
 
 //----------------------------------------------------------------------------//
 
@@ -767,7 +767,7 @@ METHOD SR_BASE_WORKAREA:sqlOrderCondition(cFor, cWhile, nStart, nNext, uRecord, 
 
    ::aLastOrdCond := {cFor, cWhile, nStart, nNext, uRecord, lRest, lDesc}
 
-RETURN NIL
+Return NIL
 
 //----------------------------------------------------------------------------//
 // Functions
@@ -775,116 +775,116 @@ RETURN NIL
 
 FUNCTION SR_ParseFileName(cInd)
 
-   LOCAL i
-   LOCAL cRet := ""
+   Local i
+   Local cRet := ""
 
-   FOR i := Len(cInd) TO 1 STEP -1
+   For i := Len(cInd) To 1 Step -1
       IF SubStr(cInd, i, 1) == "."
          cRet := ""
-         LOOP
+         Loop
       ENDIF
       IF SubStr(cInd, i, 1) $ "\/:"
-         EXIT
+         Exit
       ENDIF
       cRet := SubStr(cInd, i, 1) + cRet
-   NEXT i
+   Next i
 
-RETURN AllTrim(cRet)
+Return AllTrim(cRet)
 
 FUNCTION SR_CleanTabInfoCache()
 
-   LOCAL oCnn := SR_GetConnection()
+   Local oCnn := SR_GetConnection()
 
    IF HB_IsObject(oCnn)
       oCnn:aTableInfo := {=>}
    ENDIF
 
-RETURN NIL
+Return NIL
 
 //----------------------------------------------------------------------------//
 // Get/Set s_lUseXmlField
 //----------------------------------------------------------------------------//
 
 FUNCTION SR_getUseXmlField()
-RETURN s_lUseXmlField
+Return s_lUseXmlField
 
 FUNCTION SR_SetUseXmlField(l)
    s_lUseXmlField := l
-RETURN NIL
+Return NIL
 
 //----------------------------------------------------------------------------//
 // Get/Set s_lUseJSONField
 //----------------------------------------------------------------------------//
 
 FUNCTION SR_getUseJSON()
-RETURN s_lUseJSONField
+Return s_lUseJSONField
 
 FUNCTION SR_SetUseJSON(l)
    s_lUseJSONField := l
-RETURN NIL
+Return NIL
 
 //----------------------------------------------------------------------------//
 // Get/Set s_lGoTopOnFirstInteract
 //----------------------------------------------------------------------------//
 
 FUNCTION SR_GetlGoTopOnFirstInteract()
-RETURN s_lGoTopOnFirstInteract
+Return s_lGoTopOnFirstInteract
 
 FUNCTION SR_SetlGoTopOnFirstInteract(l)
 
-   LOCAL lOld := s_lGoTopOnFirstInteract
+   Local lOld := s_lGoTopOnFirstInteract
 
    IF l != NIL
       s_lGoTopOnFirstInteract := l
    ENDIF
 
-RETURN lOld
+Return lOld
 
 //----------------------------------------------------------------------------//
 // Get/Set s_lUseDTHISTAuto
 //----------------------------------------------------------------------------//
 
 FUNCTION SR_GetlUseDTHISTAuto()
-RETURN s_lUseDTHISTAuto
+Return s_lUseDTHISTAuto
 
 FUNCTION SR_SetUseDTHISTAuto(l)
 
-   LOCAL lOld := s_lUseDTHISTAuto
+   Local lOld := s_lUseDTHISTAuto
 
    IF l != NIL
       s_lUseDTHISTAuto := l
    ENDIF
 
-RETURN lOld
+Return lOld
 
 //----------------------------------------------------------------------------//
 // Get/Set s_nLineCountResult
 //----------------------------------------------------------------------------//
 
 FUNCTION SR_GetnLineCountResult()
-RETURN s_nLineCountResult
+Return s_nLineCountResult
 
 FUNCTION SR_SetnLineCountResult(l)
 
-   LOCAL lOld := s_nLineCountResult
+   Local lOld := s_nLineCountResult
 
    IF l != NIL
       s_nLineCountResult := l
    ENDIF
 
-RETURN lOld
+Return lOld
 
 //----------------------------------------------------------------------------//
 // Get/Set s_cGlobalOwner
 //----------------------------------------------------------------------------//
 
 FUNCTION SR_GetGlobalOwner()
-RETURN s_cGlobalOwner
+Return s_cGlobalOwner
 
 FUNCTION SR_SetGlobalOwner(cOwner)
 
-   LOCAL cOld := s_cGlobalOwner
-   LOCAL oSql
+   Local cOld := s_cGlobalOwner
+   Local oSql
 
    IF cOwner != NIL
       s_cGlobalOwner := cOwner
@@ -892,93 +892,93 @@ FUNCTION SR_SetGlobalOwner(cOwner)
       IF Empty(s_cGlobalOwner)
          oSql := SR_GetCnn()
          IF HB_IsObject(oSql) .AND. (!Empty(oSql:cOwner))
-            RETURN oSql:cOwner
+            Return oSql:cOwner
          ENDIF
       ENDIF
    ENDIF
 
-RETURN cOld
+Return cOld
 
 //----------------------------------------------------------------------------//
 // Get/Set s_cMySqlMemoDataType (TODO: used only by MySQL/MariaDB)
 //----------------------------------------------------------------------------//
 
 FUNCTION SR_GetMySQLMemoDataType()
-RETURN s_cMySqlMemoDataType
+Return s_cMySqlMemoDataType
 
 FUNCTION SR_SetMySQLMemoDataType(cOpt)
 
-   LOCAL cOld := s_cMySqlMemoDataType
+   Local cOld := s_cMySqlMemoDataType
 
    IF cOpt != NIL
       s_cMySqlMemoDataType := cOpt
    ENDIF
 
-RETURN cOld
+Return cOld
 
 //----------------------------------------------------------------------------//
 // Get/Set s_cMySqlNumericDataType (TODO: used only by MySQL/MariaDB)
 //----------------------------------------------------------------------------//
 
 FUNCTION SR_GetMySQLNumericDataType()
-RETURN s_cMySqlNumericDataType
+Return s_cMySqlNumericDataType
 
 FUNCTION SR_SetMySQLNumericDataType(cOpt)
 
-   LOCAL cOld := s_cMySqlNumericDataType
+   Local cOld := s_cMySqlNumericDataType
 
    IF cOpt != NIL
       s_cMySqlNumericDataType := cOpt
    ENDIF
 
-RETURN cOld
+Return cOld
 
 //----------------------------------------------------------------------------//
 // Get/Set s_lUseDBCatalogs
 //----------------------------------------------------------------------------//
 
 FUNCTION SR_GetlUseDBCatalogs()
-RETURN s_lUseDBCatalogs
+Return s_lUseDBCatalogs
 
 FUNCTION SR_SetlUseDBCatalogs(lSet)
 
-   LOCAL lOld := s_lUseDBCatalogs
+   Local lOld := s_lUseDBCatalogs
 
    IF lSet != NIL
       s_lUseDBCatalogs := lSet
    ENDIF
 
-RETURN lOld
+Return lOld
 
 //----------------------------------------------------------------------------//
 // Get/Set s_lAllowRelationsInIndx
 //----------------------------------------------------------------------------//
 
 FUNCTION SR_GetlAllowRelationsInIndx()
-RETURN s_lAllowRelationsInIndx
+Return s_lAllowRelationsInIndx
 
 FUNCTION SR_SetAllowRelationsInIndx(lSet)
 
-   LOCAL lOld := s_lAllowRelationsInIndx
+   Local lOld := s_lAllowRelationsInIndx
 
    IF lSet != NIL
       s_lAllowRelationsInIndx := lSet
    ENDIF
 
-RETURN lOld
+Return lOld
 
 //----------------------------------------------------------------------------//
 // Get/Set s_lOracleSyntheticVirtual (TODO: used only by Oracle)
 //----------------------------------------------------------------------------//
 
 FUNCTION SR_GetOracleSyntheticVirtual()
-RETURN s_lOracleSyntheticVirtual
+Return s_lOracleSyntheticVirtual
 
 FUNCTION SR_SetOracleSyntheticVirtual(l)
 
    s_lOracleSyntheticVirtual := l
 
-RETURN NIL
+Return NIL
 
 //----------------------------------------------------------------------------//
 
@@ -987,16 +987,16 @@ FUNCTION SR_UseSequences(oCnn)
    DEFAULT oCnn TO SR_GetConnection()
 
    IF HB_IsObject(oCnn)
-      RETURN oCnn:lUseSequences
+      Return oCnn:lUseSequences
    ENDIF
 
-RETURN .T.
+Return .T.
 
 //----------------------------------------------------------------------------//
 
 FUNCTION SR_SetUseSequences(lOpt, oCnn)
 
-   LOCAL lOld := .T.
+   Local lOld := .T.
 
    DEFAULT oCnn TO SR_GetConnection()
 
@@ -1005,15 +1005,15 @@ FUNCTION SR_SetUseSequences(lOpt, oCnn)
       oCnn:lUseSequences := lOpt
    ENDIF
 
-RETURN lOld
+Return lOld
 
 //----------------------------------------------------------------------------//
 
 FUNCTION SR_Serialize1(uVal)
 
-   LOCAL cMemo := SR_STRTOHEX(HB_Serialize(uVal))
+   Local cMemo := SR_STRTOHEX(HB_Serialize(uVal))
 
-RETURN SR_SQL_SERIALIZED_SIGNATURE + Str(Len(cMemo), 10) + cMemo
+Return SR_SQL_SERIALIZED_SIGNATURE + Str(Len(cMemo), 10) + cMemo
 
 //----------------------------------------------------------------------------//
 

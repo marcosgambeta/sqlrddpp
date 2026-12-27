@@ -73,43 +73,43 @@ REQUEST HB_Serialize
 REQUEST SR_WORKAREA
 
 #ifndef __XHARBOUR__
-STATIC s_mutex := hb_mutexcreate()
+Static s_mutex := hb_mutexcreate()
 #endif
-STATIC s_aConnections := {}
-STATIC s_nActiveConnection := 0
+Static s_aConnections := {}
+Static s_nActiveConnection := 0
 
-STATIC s_lTblMgmnt := .F.
-STATIC s_EvalFilters := .F.
-STATIC s_RecnoName := "SR_RECNO"
-STATIC s_DeletedName := "SR_DELETED"
-STATIC s_cCollation := ""
-STATIC s_cToolsOwner := ""
-STATIC s_cIntenalID := NIL
-STATIC s_lFastOpenWA := .T.
-STATIC s_nMaxRowCache := 1000
-STATIC s_nFetchSize := 10
-STATIC s_lSyntheticInd := .F.
-STATIC s_cSynthetiVInd := ""
-STATIC s_lCheckMgmntInd := .T.
-STATIC s_cRDDTemp := "DBFCDX"
+Static s_lTblMgmnt := .F.
+Static s_EvalFilters := .F.
+Static s_RecnoName := "SR_RECNO"
+Static s_DeletedName := "SR_DELETED"
+Static s_cCollation := ""
+Static s_cToolsOwner := ""
+Static s_cIntenalID := NIL
+Static s_lFastOpenWA := .T.
+Static s_nMaxRowCache := 1000
+Static s_nFetchSize := 10
+Static s_lSyntheticInd := .F.
+Static s_cSynthetiVInd := ""
+Static s_lCheckMgmntInd := .T.
+Static s_cRDDTemp := "DBFCDX"
 
-STATIC s_cTblSpaceData := ""
-STATIC s_cTblSpaceIndx := ""
-STATIC s_cTblSpaceLob := ""
+Static s_cTblSpaceData := ""
+Static s_cTblSpaceIndx := ""
+Static s_cTblSpaceLob := ""
 
-STATIC s_hMultilangColumns
-STATIC s_nSyntheticIndexMinimun := 3
+Static s_hMultilangColumns
+Static s_nSyntheticIndexMinimun := 3
 
-STATIC s_lErrorOnGotoToInvalidRecord := .F.
+Static s_lErrorOnGotoToInvalidRecord := .F.
 
-STATIC s_lUseNullsFirst := .T.
+Static s_lUseNullsFirst := .T.
 
-STATIC s_lExpressionIndex := .T.
+Static s_lExpressionIndex := .T.
 
 //----------------------------------------------------------------------------//
 
-PROCEDURE SR_Init()
-RETURN
+Procedure SR_Init()
+Return
 
 //----------------------------------------------------------------------------//
 
@@ -118,10 +118,10 @@ FUNCTION SR_GetCnn(nConnection)
    DEFAULT nConnection TO s_nActiveConnection
 
    IF SR_CheckCnn(nConnection)
-      RETURN s_aConnections[nConnection]
+      Return s_aConnections[nConnection]
    ENDIF
 
-RETURN NIL
+Return NIL
 
 //----------------------------------------------------------------------------//
 
@@ -130,10 +130,10 @@ FUNCTION SR_CheckCnn(nConnection)
    DEFAULT nConnection TO s_nActiveConnection
 
    IF nConnection > Len(s_aConnections) .OR. nConnection == 0
-      RETURN .F.
+      Return .F.
    ENDIF
 
-RETURN .T.
+Return .T.
 
 //----------------------------------------------------------------------------//
 
@@ -143,7 +143,7 @@ FUNCTION SR_GetConnection(nConnection)
 
    SR_CheckConnection(nConnection)
 
-RETURN s_aConnections[nConnection]
+Return s_aConnections[nConnection]
 
 //----------------------------------------------------------------------------//
 
@@ -152,16 +152,16 @@ FUNCTION SR_CheckConnection(nConnection)
    DEFAULT nConnection TO s_nActiveConnection
 
    IF nConnection > Len(s_aConnections) .OR. nConnection == 0 .OR. nConnection < 0
-      RETURN SR_RuntimeErr("SR_CheckConnection()", SR_Msg(7))
+      Return SR_RuntimeErr("SR_CheckConnection()", SR_Msg(7))
    ENDIF
 
-RETURN s_aConnections[nConnection]
+Return s_aConnections[nConnection]
 
 //----------------------------------------------------------------------------//
 
 FUNCTION SR_SetNextQuery(cSql)
 
-   LOCAL cOld
+   Local cOld
 
    SR_CheckConnection(s_nActiveConnection)
    cOld := s_aConnections[s_nActiveConnection]:cNextQuery
@@ -170,61 +170,61 @@ FUNCTION SR_SetNextQuery(cSql)
       s_aConnections[s_nActiveConnection]:cNextQuery := cSql
    ENDIF
 
-RETURN cOld
+Return cOld
 
 //----------------------------------------------------------------------------//
 
 FUNCTION SR_GetSyntheticIndexMinimun()
 
-   LOCAL nRet := s_nSyntheticIndexMinimun
+   Local nRet := s_nSyntheticIndexMinimun
    
    HB_SYMBOL_UNUSED(nRet)
 
    nRet := 10
 
-RETURN nRet
+Return nRet
 
 //----------------------------------------------------------------------------//
 
 FUNCTION SR_SetSyntheticIndexMinimun(nSet)
 
-   LOCAL nOld := s_nSyntheticIndexMinimun
+   Local nOld := s_nSyntheticIndexMinimun
 
    IF HB_IsNumeric(nSet)
       s_nSyntheticIndexMinimun := Min(nSet, 10)
    ENDIF
 
-RETURN nOld
+Return nOld
 
 //----------------------------------------------------------------------------//
 
 FUNCTION SR_CheckMgmntInd(nSet)
 
-   LOCAL nOld := s_lCheckMgmntInd
+   Local nOld := s_lCheckMgmntInd
 
    IF HB_IsLogical(nSet)
       s_lCheckMgmntInd := nSet
    ENDIF
 
-RETURN nOld
+Return nOld
 
 //----------------------------------------------------------------------------//
 
 FUNCTION SR_SetSyntheticIndex(lSet)
 
-   LOCAL lOld := s_lSyntheticInd
+   Local lOld := s_lSyntheticInd
 
    IF HB_IsLogical(lSet)
       s_lSyntheticInd := lSet
    ENDIF
 
-RETURN lOld
+Return lOld
 
 //----------------------------------------------------------------------------//
 
 FUNCTION SR_GetSyntheticIndex()
 
-RETURN s_lSyntheticInd
+Return s_lSyntheticInd
 
 //----------------------------------------------------------------------------//
 
@@ -236,25 +236,25 @@ RETURN s_lSyntheticInd
 
 FUNCTION SR_SetExpressionIndex(lSet)
 
-   LOCAL lOld := s_lExpressionIndex
+   Local lOld := s_lExpressionIndex
 
    IF HB_IsLogical(lSet)
       s_lExpressionIndex := lSet
    ENDIF
 
-RETURN lOld
+Return lOld
 
 //----------------------------------------------------------------------------//
 
 FUNCTION SR_GetExpressionIndex()
 
-RETURN s_lExpressionIndex
+Return s_lExpressionIndex
 
 //----------------------------------------------------------------------------//
 
 FUNCTION SR_SetSVIndex(cSet)
 
-   LOCAL cOld := s_cSynthetiVInd
+   Local cOld := s_cSynthetiVInd
 
    IF HB_IsChar(cSet)
       IF Len(cSet) != 3 .OR. " " $ cSet .OR. "." $ cSet
@@ -263,125 +263,125 @@ FUNCTION SR_SetSVIndex(cSet)
       s_cSynthetiVInd := cSet
    ENDIF
 
-RETURN cOld
+Return cOld
 
 //----------------------------------------------------------------------------//
 
 FUNCTION SR_GetSVIndex()
 
-   LOCAL cRet := s_cSynthetiVInd
+   Local cRet := s_cSynthetiVInd
 
    s_cSynthetiVInd := ""
 
-RETURN cRet
+Return cRet
 
 //----------------------------------------------------------------------------//
 
 FUNCTION SR_SetFastOpen(lSet)
 
-   LOCAL lOld := s_lFastOpenWA
+   Local lOld := s_lFastOpenWA
 
    IF HB_IsLogical(lSet)
       s_lFastOpenWA := lSet
    ENDIF
 
-RETURN lOld
+Return lOld
 
 //----------------------------------------------------------------------------//
 
 FUNCTION SR_SetExclusiveManagement(lSet)
 
-   LOCAL lOld := !s_lFastOpenWA
+   Local lOld := !s_lFastOpenWA
 
    IF HB_IsLogical(lSet)
       s_lFastOpenWA := !lSet
    ENDIF
 
-RETURN lOld
+Return lOld
 
 //----------------------------------------------------------------------------//
 
 FUNCTION SR_SetTblSpaceData(cSet)
 
-   LOCAL cOld := s_cTblSpaceData
-   LOCAL oSql
+   Local cOld := s_cTblSpaceData
+   Local oSql
 
    IF HB_IsChar(cSet)
       s_cTblSpaceData := cSet
    ELSEIF Empty(s_cTblSpaceData)
       oSql := SR_GetConnection()
       IF !Empty(oSql:cDsnTblData)
-         RETURN oSql:cDsnTblData
+         Return oSql:cDsnTblData
       ENDIF
    ENDIF
 
-RETURN cOld
+Return cOld
 
 //----------------------------------------------------------------------------//
 
 FUNCTION SR_SetTblSpaceIndx(cSet)
 
-   LOCAL cOld := s_cTblSpaceIndx
-   LOCAL oSql
+   Local cOld := s_cTblSpaceIndx
+   Local oSql
 
    IF HB_IsChar(cSet)
       s_cTblSpaceIndx := cSet
    ELSEIF Empty(s_cTblSpaceIndx)
       oSql := SR_GetConnection()
       If !Empty(oSql:cDsnTblIndx)
-         RETURN oSql:cDsnTblIndx
+         Return oSql:cDsnTblIndx
       ENDIF
    ENDIF
 
-RETURN cOld
+Return cOld
 
 //----------------------------------------------------------------------------//
 
 FUNCTION SR_SetTblSpaceLob(cSet)
 
-   LOCAL cOld := s_cTblSpaceLob
-   LOCAL oSql
+   Local cOld := s_cTblSpaceLob
+   Local oSql
 
    IF HB_IsChar(cSet)
       s_cTblSpaceLob := cSet
    ELSEIF Empty(s_cTblSpaceLob)
       oSql := SR_GetConnection()
       IF !Empty(oSql:cDsnTblLob)
-         RETURN oSql:cDsnTblLob
+         Return oSql:cDsnTblLob
       ENDIF
    ENDIF
 
-RETURN cOld
+Return cOld
 
 //----------------------------------------------------------------------------//
 
 FUNCTION SR_SetRDDTemp(cSet)
 
-   LOCAL cOld := s_cRDDTemp
+   Local cOld := s_cRDDTemp
 
    IF HB_IsChar(cSet)
       s_cRDDTemp := cSet
    ENDIF
 
-RETURN cOld
+Return cOld
 
 //----------------------------------------------------------------------------//
 
 FUNCTION SR_GetFastOpen()
 
-RETURN s_lFastOpenWA
+Return s_lFastOpenWA
 
 //----------------------------------------------------------------------------//
 
 FUNCTION SR_GetActiveConnection()
 
-RETURN s_nActiveConnection
+Return s_nActiveConnection
 
 //----------------------------------------------------------------------------//
 
 FUNCTION SR_SetActiveConnection(nCnn)
 
-   LOCAL nOld
+   Local nOld
 
    nOld := s_nActiveConnection
    DEFAULT nCnn TO 1
@@ -389,18 +389,18 @@ FUNCTION SR_SetActiveConnection(nCnn)
    IF nCnn != 0 .AND. nCnn <= Len(s_aConnections)
       s_nActiveConnection := nCnn
    ELSE
-      RETURN -1
+      Return -1
    ENDIF
 
-RETURN nOld
+Return nOld
 
 //----------------------------------------------------------------------------//
 
 FUNCTION SR_AddConnection(nType, cDSN, cUser, cPassword, cOwner, lCounter, lAutoCommit, lNoSetEnv, nTimeout)
 
-   LOCAL nRet := -1
-   LOCAL oConnect
-   LOCAL oConnect2
+   Local nRet := -1
+   Local oConnect
+   Local oConnect2
 
 #ifndef __XHARBOUR__
    hb_mutexlock(s_mutex)
@@ -415,128 +415,128 @@ FUNCTION SR_AddConnection(nType, cDSN, cUser, cPassword, cOwner, lCounter, lAuto
    // The macro execution is used to NOT link the connection class if we don't need it
    // The programmer MUST declare the needed connection class using REQUEST in PRG source
 
-   SWITCH nType
-   CASE CONNECT_ODBC
-   CASE CONNECT_ODBC_NOEXLOCK
+   Switch nType
+   Case CONNECT_ODBC
+   Case CONNECT_ODBC_NOEXLOCK
 #ifndef MYSQLRDD
       oConnect := &("SR_ODBC()")
       oConnect2 := &("SR_ODBC()")
 #endif
-      EXIT
-   CASE CONNECT_MYSQL
-   CASE CONNECT_MYSQL_NOEXLOCK
+      Exit
+   Case CONNECT_MYSQL
+   Case CONNECT_MYSQL_NOEXLOCK
       oConnect := &("SR_MYSQL()")
       oConnect2 := &("SR_MYSQL()")
-      EXIT
-   CASE CONNECT_POSTGRES
-   CASE CONNECT_POSTGRES_NOEXLOCK
+      Exit
+   Case CONNECT_POSTGRES
+   Case CONNECT_POSTGRES_NOEXLOCK
 #ifndef MYSQLRDD
       oConnect := &("SR_PGS()")
       oConnect2 := &("SR_PGS()")
 #endif
-      EXIT
-   CASE CONNECT_ORACLE
-   CASE CONNECT_ORACLE_NOEXLOCK
+      Exit
+   Case CONNECT_ORACLE
+   Case CONNECT_ORACLE_NOEXLOCK
 #ifndef MYSQLRDD
       oConnect := &("SR_ORACLE()")
       oConnect2 := &("SR_ORACLE()")
 #endif
-      EXIT
-   CASE CONNECT_ORACLE2
-   CASE CONNECT_ORACLE2_NOEXLOCK
+      Exit
+   Case CONNECT_ORACLE2
+   Case CONNECT_ORACLE2_NOEXLOCK
 #ifndef MYSQLRDD
       oConnect := &("SR_ORACLE2()")
       oConnect2 := &("SR_ORACLE2()")
 #endif
-      EXIT
-   CASE CONNECT_FIREBIRD
-   CASE CONNECT_FIREBIRD_NOEXLOCK
+      Exit
+   Case CONNECT_FIREBIRD
+   Case CONNECT_FIREBIRD_NOEXLOCK
 #ifndef MYSQLRDD
       oConnect := &("SR_FIREBIRD()")
       oConnect2 := &("SR_FIREBIRD()")
 #endif
-      EXIT
-   CASE CONNECT_FIREBIRD3
-   CASE CONNECT_FIREBIRD3_NOEXLOCK
+      Exit
+   Case CONNECT_FIREBIRD3
+   Case CONNECT_FIREBIRD3_NOEXLOCK
 #ifndef MYSQLRDD
       oConnect := &("SR_FIREBIRD3()")
       oConnect2 := &("SR_FIREBIRD3()")
 #endif
-      EXIT
-   CASE CONNECT_FIREBIRD4
-   CASE CONNECT_FIREBIRD4_NOEXLOCK
+      Exit
+   Case CONNECT_FIREBIRD4
+   Case CONNECT_FIREBIRD4_NOEXLOCK
 #ifndef MYSQLRDD
       oConnect := &("SR_FIREBIRD4()")
       oConnect2 := &("SR_FIREBIRD4()")
 #endif
-      EXIT
-   CASE CONNECT_FIREBIRD5
-   CASE CONNECT_FIREBIRD5_NOEXLOCK
+      Exit
+   Case CONNECT_FIREBIRD5
+   Case CONNECT_FIREBIRD5_NOEXLOCK
 #ifndef MYSQLRDD
       oConnect := &("SR_FIREBIRD5()")
       oConnect2 := &("SR_FIREBIRD5()")
 #endif
-      EXIT
+      Exit
    //CASE CONNECT_MARIA (deprecated)
-   CASE CONNECT_MARIADB
+   Case CONNECT_MARIADB
    //CASE CONNECT_MARIA_NOEXLOCK (deprecated)
-   CASE CONNECT_MARIADB_NOEXLOCK
+   Case CONNECT_MARIADB_NOEXLOCK
 #ifndef MYSQLRDD
       //oConnect := &("SR_MARIA()") (deprecated)
       oConnect := &("SR_MARIADB()")
       //oConnect2 := &("SR_MARIA()") (deprecated)
       oConnect2 := &("SR_MARIADB()")
 #endif
-      EXIT
-   CASE CONNECT_ODBC_QUERY_ONLY
+      Exit
+   Case CONNECT_ODBC_QUERY_ONLY
 #ifndef MYSQLRDD
       oConnect := &("SR_ODBC()")
       oConnect:lQueryOnly := .T.
 #endif
-      EXIT
-   CASE CONNECT_ORACLE_QUERY_ONLY
+      Exit
+   Case CONNECT_ORACLE_QUERY_ONLY
 #ifndef MYSQLRDD
       oConnect := &("SR_ORACLE()")
       oConnect:lQueryOnly := .T.
 #endif
-      EXIT
-   CASE CONNECT_ORACLE2_QUERY_ONLY
+      Exit
+   Case CONNECT_ORACLE2_QUERY_ONLY
 #ifndef MYSQLRDD
       oConnect := &("SR_ORACLE2()")
       oConnect:lQueryOnly := .T.
 #endif
-      EXIT
-   CASE CONNECT_MYSQL_QUERY_ONLY
+      Exit
+   Case CONNECT_MYSQL_QUERY_ONLY
       oConnect := &("SR_MYSQL()")
       oConnect:lQueryOnly := .T.
-      EXIT
-   CASE CONNECT_POSTGRES_QUERY_ONLY
+      Exit
+   Case CONNECT_POSTGRES_QUERY_ONLY
 #ifndef MYSQLRDD
       oConnect := &("SR_PGS()")
       oConnect:lQueryOnly := .T.
 #endif
-      EXIT
-   CASE CONNECT_FIREBIRD_QUERY_ONLY
+      Exit
+   Case CONNECT_FIREBIRD_QUERY_ONLY
 #ifndef MYSQLRDD
       oConnect := &("SR_FIREBIRD()")
       oConnect:lQueryOnly := .T.
 #endif
-      EXIT
+      Exit
    //CASE CONNECT_MARIA_QUERY_ONLY (deprecated)
-   CASE CONNECT_MARIADB_QUERY_ONLY
+   Case CONNECT_MARIADB_QUERY_ONLY
 #ifndef MYSQLRDD
       //oConnect := &("SR_MARIA()") (deprecated)
       oConnect := &("SR_MARIADB()")
       oConnect:lQueryOnly := .T.
 #endif
-      EXIT
+      Exit
    SR_OTHERWISE
       SR_MsgLogFile("Invalid connection type in SR_AddConnection() :" + Str(nType))
 #ifndef __XHARBOUR__
       hb_mutexunlock(s_mutex)
 #endif
-      RETURN -1
-   ENDSWITCH
+      Return -1
+   EndSwitch
 
    IF HB_IsObject(oConnect)
       oConnect:Connect("", cUser, cPassword, 1, cOwner, 4000, .F., cDSN, 50, "ANSI", 0, 0, 0, lCounter, lAutoCommit, ;
@@ -546,7 +546,7 @@ FUNCTION SR_AddConnection(nType, cDSN, cUser, cPassword, cOwner, lCounter, lAuto
 #ifndef __XHARBOUR__
       hb_mutexunlock(s_mutex)
 #endif
-      RETURN -1
+      Return -1
    ENDIF
 
    IF oConnect:nSystemID != 0 .AND. oConnect:nSystemID != NIL
@@ -580,14 +580,14 @@ FUNCTION SR_AddConnection(nType, cDSN, cUser, cPassword, cOwner, lCounter, lAuto
 #ifndef __XHARBOUR__
             hb_mutexunlock(s_mutex)
 #endif
-            RETURN -1
+            Return -1
          ENDIF
       ELSE
          IF Empty(SR_SetEnvMinimal(oConnect))
 #ifndef __XHARBOUR__
             hb_mutexunlock(s_mutex)
 #endif
-            RETURN -1
+            Return -1
          ENDIF
       ENDIF
 
@@ -613,7 +613,7 @@ FUNCTION SR_AddConnection(nType, cDSN, cUser, cPassword, cOwner, lCounter, lAuto
    hb_mutexunlock(s_mutex)
 #endif
 
-RETURN nRet
+Return nRet
 
 //----------------------------------------------------------------------------//
 
@@ -621,10 +621,10 @@ FUNCTION SR_ReloadFieldModifiers(oConnect)
 
 #ifdef SQLRDD_TOPCONN
 
-   LOCAL aRet := {}
-   LOCAL aFlds := {}
-   LOCAL aField
-   LOCAL cLast
+   Local aRet := {}
+   Local aFlds := {}
+   Local aField
+   Local cLast
 
    IF oConnect:Exec("SELECT FIELD_TABLE, FIELD_NAME, FIELD_TYPE, FIELD_PREC, FIELD_DEC FROM TOP_FIELD WHERE FIELD_TYPE != 'X' ORDER BY FIELD_TABLE, FIELD_NAME", .F., .T., @aRet) == SQL_SUCCESS
       oConnect:aFieldModifier := {=>}
@@ -632,7 +632,7 @@ FUNCTION SR_ReloadFieldModifiers(oConnect)
       oConnect:nTCCompat := 2
       IF Len(aRet) > 0
          cLast := aRet[1, 1]
-         FOR EACH aField IN aRet
+         For Each aField In aRet
             IF aField[1] != cLast
                IF "." $ cLast
                   cLast := Upper(SubSTr(cLast, At(".", cLast) + 1))
@@ -642,7 +642,7 @@ FUNCTION SR_ReloadFieldModifiers(oConnect)
                cLast := aField[1]
             ENDIF
             AAdd(aFlds, {aField[2], aField[3], aField[4], aField[5]})
-         NEXT
+         Next
          IF "." $ cLast
             cLast := Upper(SubStr(cLast, At(".", cLast) + 1))
          ENDIF
@@ -655,29 +655,29 @@ FUNCTION SR_ReloadFieldModifiers(oConnect)
    HB_SYMBOL_UNUSED(oConnect)
 #endif
 
-RETURN NIL
+Return NIL
 
 //----------------------------------------------------------------------------//
 
-STATIC FUNCTION SR_SetEnvSQLRDD(oConnect)
+Static Function SR_SetEnvSQLRDD(oConnect)
 
-   LOCAL aRet := {}
-   LOCAL cRet := ""
-   LOCAL i
-   LOCAL oCnn
-   LOCAL cStartingVersion
-   //LOCAL cSql (variable not used)
-   LOCAL lOld
+   Local aRet := {}
+   Local cRet := ""
+   Local i
+   Local oCnn
+   Local cStartingVersion
+   //Local cSql (variable not used)
+   Local lOld
 
    HB_SYMBOL_UNUSED(cRet)
 
-   FOR i := 1 TO 2
+   For i := 1 To 2
 
       IF i == 1
          oCnn := oConnect
       ELSEIF i == 2
          IF oConnect:oSqlTransact == NIL
-            EXIT
+            Exit
          ENDIF
          oCnn := oConnect:oSqlTransact
       ENDIF
@@ -685,7 +685,7 @@ STATIC FUNCTION SR_SetEnvSQLRDD(oConnect)
       oCnn:Exec("set session autocommit=0;")
       oCnn:Exec("set session sql_mode = 'PIPES_AS_CONCAT'")
       oCnn:Exec("SET SESSION TRANSACTION ISOLATION LEVEL READ UNCOMMITTED")
-   NEXT i
+   Next i
 
    // check for the control tables
    aRet := {}
@@ -898,29 +898,29 @@ STATIC FUNCTION SR_SetEnvSQLRDD(oConnect)
 
    SR_ReloadMLHash(oConnect)
 
-RETURN cRet
+Return cRet
 
 //----------------------------------------------------------------------------//
 
-STATIC FUNCTION SR_SetEnvMinimal(oConnect)
+Static Function SR_SetEnvMinimal(oConnect)
 
-   //LOCAL aRet := {} (variable not used)
-   LOCAL cRet := "0"
-   LOCAL oCnn
+   //Local aRet := {} (variable not used)
+   Local cRet := "0"
+   Local oCnn
 
    oCnn := oConnect
 
    oCnn:Exec("set session autocommit=0;", .F.)
    oCnn:Exec("SET SESSION TRANSACTION ISOLATION LEVEL READ UNCOMMITTED", .F.)
 
-RETURN cRet
+Return cRet
 
 //----------------------------------------------------------------------------//
 
 FUNCTION SR_ReloadMLHash(oConnect)
 
-   LOCAL aRet := {}
-   LOCAL aCol
+   Local aRet := {}
+   Local aCol
 
    oConnect:Exec("SELECT TABLE_ , COLUMN_, TYPE_, LEN_, DEC_ FROM " + SR_GetToolsOwner() + ;
       "SR_MGMNTLANG", .F., .T., @aRet)
@@ -929,11 +929,11 @@ FUNCTION SR_ReloadMLHash(oConnect)
    s_hMultilangColumns := hb_Hash()
    hb_HAllocate(s_hMultilangColumns, Max(10, Len(aRet)))
 
-   FOR EACH aCol IN aRet
+   For Each aCol In aRet
       s_hMultilangColumns[aCol[1] + aCol[2]] := aCol
-   NEXT
+   Next
 
-RETURN NIL
+Return NIL
 
 //----------------------------------------------------------------------------//
 
@@ -941,127 +941,127 @@ FUNCTION SR_AddToMLHash(aField)
 
    s_hMultilangColumns[PadR(aField[1], 50) + PadR(aField[2], 50)] := aField
 
-RETURN NIL
+Return NIL
 
 //----------------------------------------------------------------------------//
 
 FUNCTION SR_GetMLHash(cTab, cCol)
 
-   LOCAL cKey := PadR(Upper(cTab), 50) + PadR(Upper(cCol), 50)
-   LOCAL nPos := hb_HPos(s_hMultilangColumns, cKey)
+   Local cKey := PadR(Upper(cTab), 50) + PadR(Upper(cCol), 50)
+   Local nPos := hb_HPos(s_hMultilangColumns, cKey)
 
    IF nPos > 0
-      RETURN hb_HValueAt(s_hMultilangColumns, nPos)
+      Return hb_HValueAt(s_hMultilangColumns, nPos)
    ENDIF
 
-RETURN NIL
+Return NIL
 
 //----------------------------------------------------------------------------//
 
 FUNCTION SR_ErrorOnGotoToInvalidRecord(l)
 
-   LOCAL lOld := s_lErrorOnGotoToInvalidRecord
+   Local lOld := s_lErrorOnGotoToInvalidRecord
 
    IF l != NIL
       s_lErrorOnGotoToInvalidRecord := l
    ENDIF
 
-RETURN lOld
+Return lOld
 
 //----------------------------------------------------------------------------//
 
 FUNCTION SR_UseNullsFirst(l)
 
-   LOCAL lOld := s_lUseNullsFirst
+   Local lOld := s_lUseNullsFirst
 
    IF l != NIL
       s_lUseNullsFirst := l
    ENDIF
 
-RETURN lOld
+Return lOld
 
 //----------------------------------------------------------------------------//
 
 FUNCTION SR_TblMgmnt()
-RETURN s_lTblMgmnt
+Return s_lTblMgmnt
 
 //----------------------------------------------------------------------------//
 
 FUNCTION SR_SetTblMgmnt(lOpt)
 
-   LOCAL lOld := s_lTblMgmnt
+   Local lOld := s_lTblMgmnt
 
    s_lTblMgmnt := lOpt
 
-RETURN lOld
+Return lOld
 
 //----------------------------------------------------------------------------//
 
 FUNCTION SR_EvalFilters(lEval)
 
-   LOCAL lOld := s_EvalFilters
+   Local lOld := s_EvalFilters
 
    If lEval != NIL
       s_EvalFilters := lEval
    EndIf
 
-RETURN lOld
+Return lOld
 
 //----------------------------------------------------------------------------//
 
 FUNCTION SR_RecnoName(cName)
 
-   LOCAL cOld := s_RecnoName
+   Local cOld := s_RecnoName
 
    IF cName != NIL
       s_RecnoName := Upper(AllTrim(cName))
    ENDIF
 
-RETURN cOld
+Return cOld
 
 //----------------------------------------------------------------------------//
 
 FUNCTION SR_MaxRowCache(n)
 
-   LOCAL cOld := s_nMaxRowCache
+   Local cOld := s_nMaxRowCache
 
    IF n != NIL
       s_nMaxRowCache := n
    ENDIF
 
-RETURN cOld
+Return cOld
 
 //----------------------------------------------------------------------------//
 
 FUNCTION SR_FetchSize(n)
 
-   LOCAL cOld := s_nFetchSize
+   Local cOld := s_nFetchSize
 
    IF n != NIL
       s_nFetchSize := n
    ENDIF
 
-RETURN cOld
+Return cOld
 
 //----------------------------------------------------------------------------//
 
 FUNCTION SR_DeletedName(cName)
 
-   LOCAL cOld := s_DeletedName
+   Local cOld := s_DeletedName
 
    IF cName != NIL
       s_DeletedName := Upper(AllTrim(cName))
    ENDIF
 
-RETURN cOld
+Return cOld
 
 //----------------------------------------------------------------------------//
 
 FUNCTION SR_ExistTable(cTableName, cOwner, oCnn)
 
-   LOCAL cFileName
-   LOCAL nRet
-   LOCAL aRet
+   Local cFileName
+   Local nRet
+   Local aRet
 
    DEFAULT oCnn TO SR_GetConnection()
    aRet := Eval(SR_GetTableInfoBlock(), cTableName)
@@ -1092,18 +1092,18 @@ FUNCTION SR_ExistTable(cTableName, cOwner, oCnn)
    ENDIF
 
    IF nRet == SQL_SUCCESS .OR. nRet == SQL_SUCCESS_WITH_INFO .OR. nRet == SQL_NO_DATA_FOUND
-      RETURN .T.
+      Return .T.
    ENDIF
 
-RETURN .F.
+Return .F.
 
 //----------------------------------------------------------------------------//
 
 FUNCTION SR_ExistIndex(cIndexName, cOwner)
 
-   LOCAL oCnn
-   LOCAL nRet
-   LOCAL aRet := {}
+   Local oCnn
+   Local nRet
+   Local aRet := {}
 
    HB_SYMBOL_UNUSED(cOwner)
 
@@ -1119,32 +1119,32 @@ FUNCTION SR_ExistIndex(cIndexName, cOwner)
       Upper(AllTrim(cIndexName)) + "'", .F., .T., @aRet)
 
    IF (nRet == SQL_SUCCESS .OR. nRet == SQL_SUCCESS_WITH_INFO) .AND. Len(aRet) > 0
-      RETURN .T.
+      Return .T.
    ENDIF
 
-RETURN .F.
+Return .F.
 
 //----------------------------------------------------------------------------//
 
 FUNCTION SR_File(cTableName)
 
-   LOCAL cTbl := Lower(cTableName)
+   Local cTbl := Lower(cTableName)
 
-   DO CASE
-   CASE ".dbf" $ cTbl .OR. ".dbt" $ cTbl
-      RETURN SR_ExistTable(cTableName)
-   CASE ".ntx" $ cTbl .OR. ".cdx" $ cTbl
-      RETURN SR_ExistIndex(cTableName)
-   ENDCASE
+   Do Case
+   Case ".dbf" $ cTbl .OR. ".dbt" $ cTbl
+      Return SR_ExistTable(cTableName)
+   Case ".ntx" $ cTbl .OR. ".cdx" $ cTbl
+      Return SR_ExistIndex(cTableName)
+   EndCase
 
-RETURN SR_ExistTable(cTableName) .OR. SR_ExistIndex(cTableName)
+Return SR_ExistTable(cTableName) .OR. SR_ExistIndex(cTableName)
 
 //----------------------------------------------------------------------------//
 
 FUNCTION SR_EndConnection(nConnection)
 
-   LOCAL oCnn
-   LOCAL uRet
+   Local oCnn
+   Local uRet
 
 #ifndef __XHARBOUR__
    hb_mutexlock(s_mutex)
@@ -1158,7 +1158,7 @@ FUNCTION SR_EndConnection(nConnection)
 #ifndef __XHARBOUR__
       hb_mutexunlock(s_mutex)
 #endif
-      RETURN NIL
+      Return NIL
    ENDIF
 
    oCnn := s_aConnections[nConnection]
@@ -1183,26 +1183,26 @@ FUNCTION SR_EndConnection(nConnection)
    hb_mutexunlock(s_mutex)
 #endif
 
-RETURN uRet
+Return uRet
 
 //----------------------------------------------------------------------------//
 
 FUNCTION SR_GetConnectionInfo(nConnection, nInfo)
 
-   LOCAL oCnn
+   Local oCnn
 
    DEFAULT nConnection TO s_nActiveConnection
    SR_CheckConnection(nConnection)
    oCnn := SR_GetConnection()
 
-   SWITCH nInfo
-   CASE SQL_DBMS_NAME
-      RETURN oCnn:cTargetDB
-   CASE SQL_DBMS_VER
-      RETURN oCnn:cSystemVers
-   ENDSWITCH
+   Switch nInfo
+   Case SQL_DBMS_NAME
+      Return oCnn:cTargetDB
+   Case SQL_DBMS_VER
+      Return oCnn:cSystemVers
+   EndSwitch
 
-RETURN ""
+Return ""
 
 //----------------------------------------------------------------------------//
 
@@ -1215,7 +1215,7 @@ FUNCTION SR_StartLog(nConnection)
       s_aConnections[nConnection]:oSqlTransact:lTraceToDBF := .T.
    ENDIF
 
-RETURN .T.
+Return .T.
 
 //----------------------------------------------------------------------------//
 
@@ -1228,7 +1228,7 @@ FUNCTION SR_StartTrace(nConnection)
       s_aConnections[nConnection]:oSqlTransact:lTraceToScreen := .T.
    ENDIF
 
-RETURN .T.
+Return .T.
 
 //----------------------------------------------------------------------------//
 
@@ -1241,7 +1241,7 @@ FUNCTION SR_StopLog(nConnection)
       s_aConnections[nConnection]:oSqlTransact:lTraceToDBF := .F.
    ENDIF
 
-RETURN NIL
+Return NIL
 
 //----------------------------------------------------------------------------//
 
@@ -1254,13 +1254,13 @@ FUNCTION SR_StopTrace(nConnection)
       s_aConnections[nConnection]:oSqlTransact:lTraceToScreen := .F.
    ENDIF
 
-RETURN NIL
+Return NIL
 
 //----------------------------------------------------------------------------//
 
 FUNCTION SR_SetTimeTrace(nConnection, nMilisseconds)
 
-   LOCAL nOld
+   Local nOld
 
    DEFAULT nConnection TO s_nActiveConnection
    SR_CheckConnection(nConnection)
@@ -1270,15 +1270,15 @@ FUNCTION SR_SetTimeTrace(nConnection, nMilisseconds)
 
    HB_SYMBOL_UNUSED(nOld)
 
-RETURN NIL
+Return NIL
 
 //----------------------------------------------------------------------------//
 
 Procedure SR_End()
 
-   DO WHILE Len(s_aConnections) > 0
+   Do While Len(s_aConnections) > 0
       SR_EndConnection(Len(s_aConnections))
-   ENDDO
+   EndDo
 
 Return
 
@@ -1286,25 +1286,25 @@ Return
 
 FUNCTION _SR_UnRegister(oWA)
 
-   LOCAL aActiveWAs
-   LOCAL n
+   Local aActiveWAs
+   Local n
 
    aActiveWAs := oWa:oSql:oHashActiveWAs:Find(oWA:cFileName)
 
    IF HB_IsArray(aActiveWAs)
-      DO WHILE (n := AScan(aActiveWAs, {|x|x:nThisArea == oWA:nThisArea})) > 0
+      Do While (n := AScan(aActiveWAs, {|x|x:nThisArea == oWA:nThisArea})) > 0
          ADel(aActiveWAs, n)
          ASize(aActiveWAs, Len(aActiveWAs) - 1)
-      ENDDO
+      EndDo
    ENDIF
 
-RETURN NIL
+Return NIL
 
 //----------------------------------------------------------------------------//
 
 FUNCTION _SR_Register(oWA)
 
-   LOCAL aActiveWAs
+   Local aActiveWAs
 
    aActiveWAs := oWa:oSql:oHashActiveWAs:Find(oWA:cFileName)
 
@@ -1314,19 +1314,19 @@ FUNCTION _SR_Register(oWA)
       oWa:oSql:oHashActiveWAs:Insert(oWA:cFileName, {oWA})
    ENDIF
 
-RETURN NIL
+Return NIL
 
 //----------------------------------------------------------------------------//
 
 FUNCTION _SR_ScanExec(oWA, bExpr)
 
-   LOCAL aActiveWAs := oWa:oSql:oHashActiveWAs:Find(oWA:cFileName)
+   Local aActiveWAs := oWa:oSql:oHashActiveWAs:Find(oWA:cFileName)
 
    IF HB_IsArray(aActiveWAs)
       AEval(aActiveWAs, bExpr)
    ENDIF
 
-RETURN NIL
+Return NIL
 
 //----------------------------------------------------------------------------//
 
@@ -1334,29 +1334,29 @@ FUNCTION _SR_ScanExecAll(bExpr)
 
    SR_GetConnection():oHashActiveWAs:Haeval(bExpr)
 
-RETURN NIL
+Return NIL
 
 //----------------------------------------------------------------------------//
 
 FUNCTION SR_GetUniqueSystemID()
 
-   LOCAL i1
-   LOCAL i2
+   Local i1
+   Local i2
 
    i1 := HB_RANDOMINT(1, 99999999 )
    i2 := HB_RANDOMINT(1, 99999999 )
 
-RETURN AllTrim(SR_Val2Char(SR_GetCurrInstanceID())) + "__" + StrZero(i1, 8) + "__" + StrZero(i2, 8)
+Return AllTrim(SR_Val2Char(SR_GetCurrInstanceID())) + "__" + StrZero(i1, 8) + "__" + StrZero(i2, 8)
 
 //----------------------------------------------------------------------------//
 
 FUNCTION SR_GetInternalID()
 
-   LOCAL i1
-   LOCAL i2
+   Local i1
+   Local i2
 
    IF s_cIntenalID != NIL
-      RETURN s_cIntenalID
+      Return s_cIntenalID
    ENDIF
 
    i1 := HB_RANDOMINT(1, 99999999 )
@@ -1364,35 +1364,35 @@ FUNCTION SR_GetInternalID()
 
    s_cIntenalID := AllTrim(SR_Val2Char(SR_GetCurrInstanceID())) + "__" + StrZero(i1, 8) + "__" + StrZero(i2, 8)
 
-RETURN s_cIntenalID
+Return s_cIntenalID
 
 //----------------------------------------------------------------------------//
 
 FUNCTION SR_SetCollation(cName)
 
-   LOCAL cOld := s_cCollation
+   Local cOld := s_cCollation
 
    IF HB_IsChar(cName)
       s_cCollation := cName
    ENDIF
 
-RETURN cOld
+Return cOld
 
 //----------------------------------------------------------------------------//
 
 FUNCTION SR_DropIndex(cIndexName, cOwner)
 
-   LOCAL oCnn
-   LOCAL cFileName
-   LOCAL nRet
-   LOCAL aRet := {}
-   LOCAL cPhisicalName
-   LOCAL aIndex
-   LOCAL cIdxName
-   LOCAL oWA
-   LOCAL lTag := .F.
-   LOCAL cIndex
-   LOCAL ctempIndex := ""
+   Local oCnn
+   Local cFileName
+   Local nRet
+   Local aRet := {}
+   Local cPhisicalName
+   Local aIndex
+   Local cIdxName
+   Local oWA
+   Local lTag := .F.
+   Local cIndex
+   Local ctempIndex := ""
 
    HB_SYMBOL_UNUSED(ctempIndex)
 
@@ -1430,7 +1430,7 @@ FUNCTION SR_DropIndex(cIndexName, cOwner)
          nRet := oCnn:Exec("SELECT TABLE_, PHIS_NAME_, IDXNAME_, IDXCOL_, IDXFOR_, IDXKEY_ FROM " + ;
             SR_GetToolsOwner() + "SR_MGMNTINDEXES WHERE TAG_ = '" + AllTrim(ctempIndex) + "'", .F., .T., @aRet)
          IF (nRet == SQL_SUCCESS .OR. nRet == SQL_SUCCESS_WITH_INFO) .AND. Len(aRet) == 0
-            RETURN .F.
+            Return .F.
          ELSE
             lTag := .T.
          ENDIF
@@ -1449,7 +1449,7 @@ FUNCTION SR_DropIndex(cIndexName, cOwner)
    ENDIF
    oCnn:Commit()
 
-   FOR EACH aIndex IN aRet
+   For Each aIndex In aRet
       cPhisicalName := RTrim(aIndex[2])
 
       oCnn:Exec("DROP INDEX " + cPhisicalName + " ON " + cOwner + SR_DBQUALIFY(cFileName, oCnn:nSystemID) + ;
@@ -1468,23 +1468,23 @@ FUNCTION SR_DropIndex(cIndexName, cOwner)
 
          TEMPDROPCO->(DBCloseArea())
       ENDIF
-   NEXT
+   Next
 
    oCnn:Commit()
    SR_CleanTabInfoCache()
 
-RETURN .T.
+Return .T.
 
 //----------------------------------------------------------------------------//
 
 FUNCTION SR_DropTable(cFileName, cOwner)
 
-   LOCAL oCnn
-   LOCAL lRet
-   LOCAL aRet //:= {} (value not used)
-   LOCAL cTemp1
-   LOCAL cTemp2
-   LOCAL cTemp3
+   Local oCnn
+   Local lRet
+   Local aRet //:= {} (value not used)
+   Local cTemp1
+   Local cTemp2
+   Local cTemp3
 
    oCnn := SR_GetConnection()
 
@@ -1540,16 +1540,16 @@ FUNCTION SR_DropTable(cFileName, cOwner)
       oCnn:Commit()
    ENDIF
 
-RETURN lRet
+Return lRet
 
 //----------------------------------------------------------------------------//
 
 FUNCTION SR_ListIndex(cFilename)
 
-   LOCAL oCnn
-   LOCAL nRet
-   LOCAL aRet := {}
-   LOCAL i
+   Local oCnn
+   Local nRet
+   Local aRet := {}
+   Local i
 
    oCnn := SR_GetConnection()
 
@@ -1560,22 +1560,22 @@ FUNCTION SR_ListIndex(cFilename)
    nRet := oCnn:Exec("SELECT IDXNAME_,PHIS_NAME_,IDXKEY_,IDXFOR_,IDXCOL_,TAG_,TAGNUM_ FROM " + SR_GetToolsOwner() + ;
       "SR_MGMNTINDEXES WHERE TABLE_ = '" + AllTrim(Upper(cFilename)) + "'", .F., .T., @aRet)
 
-   FOR i := 1 TO Len(aRet)
+   For i := 1 To Len(aRet)
       aRet[i, 1] := AllTrim(aRet[i, 1])
-   NEXT i
+   Next i
 
    HB_SYMBOL_UNUSED(nRet)
 
-RETURN aRet
+Return aRet
 
 //----------------------------------------------------------------------------//
 
 FUNCTION SR_RenameTable(cTable, cNewName, cOwner)
 
-   LOCAL oCnn
-   LOCAL nRet
-   LOCAL aRet := {}
-   LOCAL lOk := .F.
+   Local oCnn
+   Local nRet
+   Local aRet := {}
+   Local lOk := .F.
 
    oCnn := SR_GetConnection()
 
@@ -1605,7 +1605,7 @@ FUNCTION SR_RenameTable(cTable, cNewName, cOwner)
       Upper(cTable) + "'", .F., .T., @aRet)
    IF (nRet == SQL_SUCCESS .OR. nRet == SQL_SUCCESS_WITH_INFO) .AND. Len(aRet) == 0
       // Table does not exist
-      RETURN .F.
+      Return .F.
    ENDIF
 
    aRet := {}
@@ -1614,7 +1614,7 @@ FUNCTION SR_RenameTable(cTable, cNewName, cOwner)
    HB_SYMBOL_UNUSED(nRet)
    IF Len(aRet) > 0
       // Destination EXISTS !!
-      RETURN .F.
+      Return .F.
    ENDIF
 
    nRet := oCnn:Exec("ALTER TABLE " + cOwner + SR_DBQUALIFY(cTable, oCnn:nSystemID) + ;
@@ -1631,22 +1631,22 @@ FUNCTION SR_RenameTable(cTable, cNewName, cOwner)
       oCnn:Commit()
    ENDIF
 
-RETURN lOk
+Return lOk
 
 //----------------------------------------------------------------------------//
 
 FUNCTION SR_ListTables(cOwner)
 
-RETURN (SR_GetConnection()):ListCatTables(cOwner)
+Return (SR_GetConnection()):ListCatTables(cOwner)
 
 //----------------------------------------------------------------------------//
 
 FUNCTION SR_ListCreatedTables()
 
-   LOCAL oCnn
-   LOCAL nRet
-   LOCAL aRet := {}
-   LOCAL aRet2 := {}
+   Local oCnn
+   Local nRet
+   Local aRet := {}
+   Local aRet2 := {}
 
    oCnn := SR_GetConnection()
    nRet := oCnn:Exec("SELECT TABLE_ FROM " + SR_GetToolsOwner() + "SR_MGMNTTABLES", .F., .T., @aRet)
@@ -1655,14 +1655,14 @@ FUNCTION SR_ListCreatedTables()
 
    HB_SYMBOL_UNUSED(nRet)
 
-RETURN aRet2
+Return aRet2
 
 //----------------------------------------------------------------------------//
 
 FUNCTION SR_SetToolsOwner(cOwner)
 
-   LOCAL cOld := s_cToolsOwner
-   LOCAL oSql
+   Local cOld := s_cToolsOwner
+   Local oSql
 
    IF cOwner != NIL
       s_cToolsOwner := cOwner
@@ -1673,27 +1673,27 @@ FUNCTION SR_SetToolsOwner(cOwner)
       IF Empty(s_cToolsOwner)
          oSql := SR_GetConnection()
          IF !Empty(oSql:cOwner)
-            RETURN oSql:cOwner
+            Return oSql:cOwner
          ENDIF
       ENDIF
    ENDIF
 
-RETURN cOld
+Return cOld
 
 //----------------------------------------------------------------------------//
 
 FUNCTION SR_GetToolsOwner()
 
-   LOCAL oSql
+   Local oSql
 
    IF Empty(s_cToolsOwner)
       oSql := SR_GetConnection()
       IF !Empty(oSql:cOwner)
-         RETURN oSql:cOwner
+         Return oSql:cOwner
       ENDIF
    ENDIF
 
-RETURN s_cToolsOwner
+Return s_cToolsOwner
 
 //----------------------------------------------------------------------------//
 
@@ -1749,32 +1749,32 @@ RETURN s_cToolsOwner
 
 FUNCTION SR_SetLocks(uLocks, oCnn, nRetries)
 
-   LOCAL lRet := .T.
-   LOCAL aLocks
-   LOCAL cSql := NIL // to silence warning 'never assigned in function'
-   LOCAL cValue
-   LOCAL aAdded := {}
-   LOCAL nRet
-   LOCAL cIns := NIL // to silence warning 'never assigned in function'
-   LOCAL cDel := NIL // to silence warning 'never assigned in function'
+   Local lRet := .T.
+   Local aLocks
+   Local cSql := NIL // to silence warning 'never assigned in function'
+   Local cValue
+   Local aAdded := {}
+   Local nRet
+   Local cIns := NIL // to silence warning 'never assigned in function'
+   Local cDel := NIL // to silence warning 'never assigned in function'
 
    DEFAULT oCnn TO SR_GetConnection()
    DEFAULT nRetries TO 0
 
    IF oCnn:oSqlTransact == NIL
-      RETURN .T.
+      Return .T.
    ENDIF
 
-   DO CASE
-   CASE HB_IsChar(uLocks)
+   Do Case
+   Case HB_IsChar(uLocks)
       aLocks := {uLocks}
-   CASE HB_IsArray(uLocks)
+   Case HB_IsArray(uLocks)
       aLocks := uLocks
-   OTHERWISE
+   Otherwise
       aLocks := {SR_Val2Char(uLocks)}
-   ENDCASE
+   EndCase
 
-   FOR EACH cValue IN aLocks
+   For Each cValue In aLocks
 
       cValue := SR_Val2Char(cValue)
 
@@ -1788,7 +1788,7 @@ FUNCTION SR_SetLocks(uLocks, oCnn, nRetries)
          oCnn:oSqlTransact:Commit()
 
          IF nRet != SQL_SUCCESS .AND. nRet != SQL_SUCCESS_WITH_INFO
-            DO WHILE nRetries > 0
+            Do While nRetries > 0
                oCnn:oSqlTransact:Exec(cDel, .F.)
                oCnn:oSqlTransact:Commit()
                nRet := oCnn:oSqlTransact:Exec(cIns, .F.)
@@ -1798,9 +1798,9 @@ FUNCTION SR_SetLocks(uLocks, oCnn, nRetries)
                   Inkey(.5)
                   nRetries--
                ELSE
-                  EXIT
+                  Exit
                ENDIF
-            ENDDO
+            EndDo
          ENDIF
       ENDIF
 
@@ -1808,62 +1808,62 @@ FUNCTION SR_SetLocks(uLocks, oCnn, nRetries)
          AAdd(aAdded, cValue)
       ELSE
          lRet := .F.
-         EXIT
+         Exit
       ENDIF
-   NEXT
+   Next
 
    IF !lRet
-      FOR EACH cValue IN aAdded
+      For Each cValue In aAdded
          oCnn:oSqlTransact:Exec(cSql, .F.)
          oCnn:oSqlTransact:Commit()
-      NEXT
+      Next
    ENDIF
 
-RETURN lRet
+Return lRet
 
 //----------------------------------------------------------------------------//
 
 FUNCTION SR_ReleaseLocks(uLocks, oCnn)
 
-   LOCAL lRet := .T.
-   LOCAL aLocks
-   LOCAL cValue
-   LOCAL cSql := NIL // to silence warning 'never assigned in function'
+   Local lRet := .T.
+   Local aLocks
+   Local cValue
+   Local cSql := NIL // to silence warning 'never assigned in function'
 
    DEFAULT oCnn TO SR_GetConnection()
 
    IF oCnn:oSqlTransact == NIL
-      RETURN .F.
+      Return .F.
    ENDIF
 
-   DO CASE
-   CASE HB_IsChar(uLocks)
+   Do Case
+   Case HB_IsChar(uLocks)
       aLocks := {uLocks}
-   CASE HB_IsArray(uLocks)
+   Case HB_IsArray(uLocks)
       aLocks := uLocks
-   OTHERWISE
+   Otherwise
       aLocks := {SR_Val2Char(uLocks)}
-   ENDCASE
+   EndCase
 
-   FOR EACH cValue IN aLocks
+   For Each cValue In aLocks
       cValue := SR_Val2Char(cValue)
       oCnn:oSqlTransact:Exec(cSql, .T.)
       oCnn:oSqlTransact:Commit()
-   NEXT
+   Next
 
-RETURN lRet
+Return lRet
 
 //----------------------------------------------------------------------------//
 
 FUNCTION SR_ListLocks(oCnn, lAll)
 
-   LOCAL aLocks := {}
+   Local aLocks := {}
 
    DEFAULT oCnn TO SR_GetConnection()
    DEFAULT lAll TO .F.
 
    IF oCnn:oSqlTransact == NIL
-      RETURN {}
+      Return {}
    ENDIF
 
    // Housekeeping to avoid wrong info
@@ -1872,95 +1872,95 @@ FUNCTION SR_ListLocks(oCnn, lAll)
    oCnn:oSqlTransact:Exec("SELECT LOCK_, WSID_, SPID_ FROM " + SR_GetToolsOwner() + ;
       "SR_MGMNTLOCKS" + IIf(lAll, " WHERE WSID_ = '" + SR_GetInternalID() + "'", ""), .F., .T., @aLocks)
 
-RETURN aLocks
+Return aLocks
 
 //----------------------------------------------------------------------------//
 
 #if 0
 FUNCTION DetectDBFromDSN(cConnect) // deprecated
 
-RETURN SR_DetectDBFromDSN(cConnect)
+Return SR_DetectDBFromDSN(cConnect)
 #endif
 
 //----------------------------------------------------------------------------//
 
 FUNCTION SR_DetectDBFromDSN(cConnect)
 
-   LOCAL aItem
-   LOCAL cBuff
-   LOCAL aToken
-   LOCAL aCon := hb_atokens(cConnect,";")
+   Local aItem
+   Local cBuff
+   Local aToken
+   Local aCon := hb_atokens(cConnect,";")
 
-   FOR EACH aItem IN aCon
+   For Each aItem In aCon
       aToken := hb_atokens(aItem,"=")
       cBuff := Upper(aToken[1])
 #ifdef __XHARBOUR__
-      DO CASE
+      Do Case
       //CASE cBuff == "OCI"
-      //   RETURN CONNECT_ORACLE
+      //   Return CONNECT_ORACLE
       //CASE cBuff == "OCI2"
-      //   RETURN CONNECT_ORACLE2
+      //   Return CONNECT_ORACLE2
       //CASE cBuff == "PGS"
-      //   RETURN CONNECT_POSTGRES
-      CASE cBuff == "MYSQL"
-         RETURN CONNECT_MYSQL
-      CASE cBuff == "MARIA"
-         //RETURN CONNECT_MARIA (deprecated)
-         RETURN CONNECT_MARIADB
-      CASE cBuff == "MARIADB"
-         RETURN CONNECT_MARIADB
+      //   Return CONNECT_POSTGRES
+      Case cBuff == "MYSQL"
+         Return CONNECT_MYSQL
+      Case cBuff == "MARIA"
+         //Return CONNECT_MARIA (deprecated)
+         Return CONNECT_MARIADB
+      Case cBuff == "MARIADB"
+         Return CONNECT_MARIADB
       //CASE cBuff == "FB" .OR. ;
       //     cBuff == "FIREBIRD" .OR. ;
       //     cBuff == "IB"
-      //   RETURN CONNECT_FIREBIRD
+      //   Return CONNECT_FIREBIRD
       //CASE cBuff == "FB3" .OR. ;
       //     cBuff == "FIREBIRD3"
-      //   RETURN CONNECT_FIREBIRD3
+      //   Return CONNECT_FIREBIRD3
       //CASE cBuff == "FB4" .OR. ;
       //     cBuff == "FIREBIRD4"
-      //   RETURN CONNECT_FIREBIRD4
+      //   Return CONNECT_FIREBIRD4
       //CASE cBuff == "FB5" .OR. ;
       //     cBuff == "FIREBIRD5"
-      //   RETURN CONNECT_FIREBIRD5
-      CASE cBuff == "DSN" .OR. ;
+      //   Return CONNECT_FIREBIRD5
+      Case cBuff == "DSN" .OR. ;
            cBuff == "DRIVER"
-         RETURN CONNECT_ODBC
-      ENDCASE
+         Return CONNECT_ODBC
+      EndCase
 #else
-      SWITCH cBuff
+      Switch cBuff
       //CASE "OCI"
-      //   RETURN CONNECT_ORACLE
+      //   Return CONNECT_ORACLE
       //CASE "OCI2"
-      //   RETURN CONNECT_ORACLE2
+      //   Return CONNECT_ORACLE2
       //CASE "PGS"
-      //   RETURN CONNECT_POSTGRES
-      CASE "MYSQL"
-         RETURN CONNECT_MYSQL
-      CASE "MARIA"
-      CASE "MARIADB"
-         //RETURN CONNECT_MARIA (deprecated)
-         RETURN CONNECT_MARIADB
+      //   Return CONNECT_POSTGRES
+      Case "MYSQL"
+         Return CONNECT_MYSQL
+      Case "MARIA"
+      Case "MARIADB"
+         //Return CONNECT_MARIA (deprecated)
+         Return CONNECT_MARIADB
       //CASE "FB"
       //CASE "FIREBIRD"
       //CASE "IB"
-      //   RETURN CONNECT_FIREBIRD
+      //   Return CONNECT_FIREBIRD
       //CASE "FB3"
       //CASE "FIREBIRD3"
-      //   RETURN CONNECT_FIREBIRD3
+      //   Return CONNECT_FIREBIRD3
       //CASE "FB4"
       //CASE "FIREBIRD4"
-      //   RETURN CONNECT_FIREBIRD4
+      //   Return CONNECT_FIREBIRD4
       //CASE "FB5"
       //CASE "FIREBIRD5"
-      //   RETURN CONNECT_FIREBIRD5
-      CASE "DSN"
-      CASE "DRIVER"
-         RETURN CONNECT_ODBC
-      ENDSWITCH
+      //   Return CONNECT_FIREBIRD5
+      Case "DSN"
+      Case "DRIVER"
+         Return CONNECT_ODBC
+      EndSwitch
 #endif
-   NEXT
+   Next
 
-RETURN SQLRDD_RDBMS_UNKNOW
+Return SQLRDD_RDBMS_UNKNOW
 
 //----------------------------------------------------------------------------//
 
@@ -2140,14 +2140,14 @@ HB_FUNC(SR_SETFIREBIRDUSESHORTASNUM)
 
 FUNCTION SR_Version()
 
-RETURN HB_SR__VERSION_STRING + ", Build " + AllTrim(StrZero(HB_SQLRDD_BUILD, 4)) + ", " + HB_SR__MGMNT_VERSION
+Return HB_SR__VERSION_STRING + ", Build " + AllTrim(StrZero(HB_SQLRDD_BUILD, 4)) + ", " + HB_SR__MGMNT_VERSION
 
 //----------------------------------------------------------------------------//
 
-EXIT PROCEDURE SQLRDD_ShutDown()
+Exit Procedure SQLRDD_ShutDown()
 
    sr_setShutDown(.T.)
 
-RETURN
+Return
 
 //----------------------------------------------------------------------------//

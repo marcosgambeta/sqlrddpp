@@ -89,13 +89,13 @@ METHOD SR_MYSQL:MoreResults(aArray, lTranslate)
    HB_SYMBOL_UNUSED(aArray)
    HB_SYMBOL_UNUSED(lTranslate)
 
-RETURN -1
+Return -1
 
 //-------------------------------------------------------------------------------------------------------------------//
 
 METHOD SR_MYSQL:Getline(aFields, lTranslate, aArray)
 
-   LOCAL i
+   Local i
 
    DEFAULT lTranslate TO .T.
 
@@ -108,14 +108,14 @@ METHOD SR_MYSQL:Getline(aFields, lTranslate, aArray)
    IF ::aCurrLine == NIL
       SR_MYSLINEPROCESSED(::hDbc, 4096, aFields, ::lQueryOnly, ::nSystemID, lTranslate, aArray)
       ::aCurrLine := aArray
-      RETURN aArray
+      Return aArray
    ENDIF
 
-   FOR i := 1 TO Len(aArray)
+   For i := 1 To Len(aArray)
       aArray[i] := ::aCurrLine[i]
-   NEXT i
+   Next i
 
-RETURN aArray
+Return aArray
 
 //-------------------------------------------------------------------------------------------------------------------//
 
@@ -127,7 +127,7 @@ METHOD SR_MYSQL:FieldGet(nField, aFields, lTranslate)
       SR_MYSLINEPROCESSED(::hDbc, 4096, aFields, ::lQueryOnly, ::nSystemID, lTranslate, ::aCurrLine)
    ENDIF
 
-RETURN ::aCurrLine[nField]
+Return ::aCurrLine[nField]
 
 //-------------------------------------------------------------------------------------------------------------------//
 
@@ -146,7 +146,7 @@ METHOD SR_MYSQL:FetchRaw(lTranslate, aFields)
          "Last command sent to database : " + SR_CRLF + ::cLastComm)
    ENDIF
 
-RETURN ::nRetCode
+Return ::nRetCode
 
 //-------------------------------------------------------------------------------------------------------------------//
 
@@ -157,15 +157,15 @@ METHOD SR_MYSQL:FreeStatement()
    ENDIF
    ::hStmt := NIL
 
-RETURN NIL
+Return NIL
 
 //-------------------------------------------------------------------------------------------------------------------//
 
 METHOD SR_MYSQL:IniFields(lReSelect, cTable, cCommand, lLoadCache, cWhere, cRecnoName, cDeletedName)
 
-   LOCAL aFields
-   LOCAL nRet
-   LOCAL aFld
+   Local aFields
+   Local nRet
+   Local aFld
 
    DEFAULT lReSelect TO .T.
    DEFAULT lLoadCache TO .F.
@@ -182,14 +182,14 @@ METHOD SR_MYSQL:IniFields(lReSelect, cTable, cCommand, lLoadCache, cWhere, cRecn
             IIf(::lComments, " /* Open Workarea */", ""), .F.)
       ENDIF
       IF nRet != SQL_SUCCESS .AND. nRet != SQL_SUCCESS_WITH_INFO
-         RETURN NIL
+         Return NIL
       ENDIF
    ENDIF
 
    IF SR_MYSResultStatus(::hDbc) != SQL_SUCCESS
       ::RunTimeErr("", "SqlNumResultCols Error" + SR_CRLF + SR_CRLF + ;
          "Last command sent to database : " + SR_CRLF + ::cLastComm)
-      RETURN NIL
+      Return NIL
    ENDIF
 
    ::nFields := SR_MYSCols(::hDbc)
@@ -203,35 +203,35 @@ METHOD SR_MYSQL:IniFields(lReSelect, cTable, cCommand, lLoadCache, cWhere, cRecn
 
    ::aFields := aFields
 
-   FOR EACH aFld IN ::aFields
+   For Each aFld In ::aFields
       aFld[SR_FIELD_ENUM] := SR_ENUMINDEX(aFld)
-   NEXT
+   Next
 
    IF lReSelect .AND. !lLoadCache
       ::FreeStatement()
    ENDIF
 
-RETURN aFields
+Return aFields
 
 //-------------------------------------------------------------------------------------------------------------------//
 
 METHOD SR_MYSQL:LastError()
 
    IF ::hStmt != NIL
-      RETURN "(" + AllTrim(Str(::nRetCode)) + ") " + SR_MYSResStatus(::hDbc) + " - " + SR_MYSErrMsg(::hDbc)
+      Return "(" + AllTrim(Str(::nRetCode)) + ") " + SR_MYSResStatus(::hDbc) + " - " + SR_MYSErrMsg(::hDbc)
    ENDIF
 
-RETURN "(" + AllTrim(Str(::nRetCode)) + ") " + SR_MYSErrMsg(::hDbc)
+Return "(" + AllTrim(Str(::nRetCode)) + ") " + SR_MYSErrMsg(::hDbc)
 
 //-------------------------------------------------------------------------------------------------------------------//
 
 METHOD SR_MYSQL:ConnectRaw(cDSN, cUser, cPassword, nVersion, cOwner, nSizeMaxBuff, lTrace, cConnect, nPrefetch, cTargetDB, ;
    nSelMeth, nEmptyMode, nDateMode, lCounter, lAutoCommit, nTimeout)
 
-   LOCAL hDbc
-   LOCAL nret
-   LOCAL cSystemVers
-   LOCAL nVersionp
+   Local hDbc
+   Local nret
+   Local cSystemVers
+   Local nVersionp
 
    // parameters not used
    HB_SYMBOL_UNUSED(cDSN)
@@ -255,7 +255,7 @@ METHOD SR_MYSQL:ConnectRaw(cDSN, cUser, cPassword, nVersion, cOwner, nSizeMaxBuf
       ::nRetCode := nRet
       ::nSystemID := 0
       SR_MsgLogFile("Connection Error")
-      RETURN SELF
+      Return SELF
    ENDIF
 
    ::cConnect := cConnect
@@ -271,7 +271,7 @@ METHOD SR_MYSQL:ConnectRaw(cDSN, cUser, cPassword, nVersion, cOwner, nSizeMaxBuf
       ::End()
       ::nSystemID := 0
       ::nRetCode := -1
-      RETURN SELF
+      Return SELF
    ENDIF
 
    ::cSystemName := cTargetDB
@@ -280,7 +280,7 @@ METHOD SR_MYSQL:ConnectRaw(cDSN, cUser, cPassword, nVersion, cOwner, nSizeMaxBuf
    ::cTargetDB := Upper(cTargetDB)
    ::uSid := SR_MYSGETCONNID(hDbc)
 
-RETURN SELF
+Return SELF
 
 //-------------------------------------------------------------------------------------------------------------------//
 
@@ -293,7 +293,7 @@ METHOD SR_MYSQL:End()
       SR_MYSFinish(::hDbc)
    ENDIF
 
-RETURN ::Super:End()
+Return ::Super:End()
 
 //-------------------------------------------------------------------------------------------------------------------//
 
@@ -301,7 +301,7 @@ METHOD SR_MYSQL:Commit(lNoLog)
 
    ::Super:Commit(lNoLog)
 
-RETURN (::nRetCode := SR_MYSCommit(::hDbc))
+Return (::nRetCode := SR_MYSCommit(::hDbc))
 
 //-------------------------------------------------------------------------------------------------------------------//
 
@@ -309,7 +309,7 @@ METHOD SR_MYSQL:RollBack()
 
    ::Super:RollBack()
 
-RETURN (::nRetCode := SR_MYSRollBack(::hDbc))
+Return (::nRetCode := SR_MYSRollBack(::hDbc))
 
 //-------------------------------------------------------------------------------------------------------------------//
 
@@ -323,12 +323,12 @@ METHOD SR_MYSQL:ExecuteRaw(cCommand)
 
    ::hStmt := SR_MYSExec(::hDbc, cCommand)
 
-RETURN SR_MYSResultStatus(::hDbc)
+Return SR_MYSResultStatus(::hDbc)
 
 //-------------------------------------------------------------------------------------------------------------------//
 
 METHOD SR_MYSQL:GetAffectedRows()
-RETURN SR_MYSAFFECTEDROWS(::hDbc)
+Return SR_MYSAFFECTEDROWS(::hDbc)
 
 //-------------------------------------------------------------------------------------------------------------------//
 
