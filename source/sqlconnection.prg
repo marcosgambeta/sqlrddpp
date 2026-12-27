@@ -307,10 +307,8 @@ Return NIL
 METHOD SR_CONNECTION:ListCatTables(cOwner)
 
    Local aRet := {}
-   Local aRet2 //:= {} (value not used)
+   Local aRet2
    Local i
-
-   //HB_SYMBOL_UNUSED(aRet2)
 
    DEFAULT cOwner TO SR_SetGlobalOwner()
 
@@ -423,7 +421,7 @@ Return NIL
 
 METHOD SR_CONNECTION:Exec(cCommand, lMsg, lFetch, aArray, cFile, cAlias, nMaxRecords, lNoRecno, cRecnoName, cDeletedName, lTranslate, nLogMode, cType)
 
-   Local nRet //:= 0 (value not used)
+   Local nRet
    Local i
    Local j
    Local n
@@ -432,8 +430,7 @@ METHOD SR_CONNECTION:Exec(cCommand, lMsg, lFetch, aArray, cFile, cAlias, nMaxRec
    Local aDb
    Local nFieldRec
    Local aFields
-   //Local nBlocks (variable not used)
-   Local nAllocated //:= 0 (value not used)
+   Local nAllocated
    Local nLenMemo
    Local nLinesMemo
    Local aMemo
@@ -634,7 +631,6 @@ METHOD SR_CONNECTION:Exec(cCommand, lMsg, lFetch, aArray, cFile, cAlias, nMaxRec
                nAllocated := SR_ARRAY_BLOCK1
             ENDIF
 
-            //nBlocks := 1 (variable and value not used)
             n := 0
             aFields := ::IniFields(.F.,,,,, cRecnoName, cDeletedName)
 
@@ -694,9 +690,7 @@ Return SQL_SUCCESS
 
 METHOD SR_CONNECTION:Execute(cCommand, lErrMsg, nLogMode, cType, lNeverLog)
 
-   Local nRet //:= 0 (value not used)
-
-   //HB_SYMBOL_UNUSED(nRet)
+   Local nRet
 
    DEFAULT lErrMsg TO .T.
    DEFAULT lNeverLog TO .F.
@@ -1067,9 +1061,7 @@ METHOD SR_CONNECTION:Connect(cDSN, cUser, cPassword, nVersion, cOwner, nSizeMaxB
 
    Local hEnv := NIL
    Local hDbc := NIL
-   //Local cVersion := "" (variable not used)
-   //Local cSystemVers := "" (variable not used)
-   Local cBuff //:= "" (value not used)
+   Local cBuff
    Local aCon
    Local aItem
    Local aToken
@@ -1384,10 +1376,6 @@ Return cType
 //----------------------------------------------------------------------------//
 
 METHOD SR_CONNECTION:SQLLen(nType, nLen, nDec)
-
-   //Local cType := "U" (variable not used)
-
-   //HB_SYMBOL_UNUSED(cType)
 
    DEFAULT nDec TO -1
 
